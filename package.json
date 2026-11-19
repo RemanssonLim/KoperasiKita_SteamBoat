@@ -1,0 +1,30 @@
+{
+  "name": "tugas_project",
+  "version": "1.0.0",
+  "description": "",
+  "main": "app.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  },
+  "dependencies": {
+    "@apollo/server": "^5.5.1",
+    "@as-integrations/express5": "^1.1.2",
+    "audit": "^0.0.6",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.5",
+    "express": "^5.2.1",
+    "fix": "^0.0.6",
+    "graphql": "^16.14.2",
+    "mysql2": "^3.24.5",
+    "npm": "^12.2.0",
+    "sequelize": "^6.37.8"
+  }
+}
