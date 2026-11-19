@@ -1,3 +1,5 @@
+// Contoh Doang / Example Penggunaan
+
 // const express = require("express");
 // const cors = require("cors");
 // const { ApolloServer } = require("@apollo/server");
