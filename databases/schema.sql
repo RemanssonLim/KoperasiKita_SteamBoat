@@ -1,372 +1,392 @@
--- 1. Data Univ Students - BAAK
-CREATE TABLE students (
-    id BIGINT UNSIGNED AUTO_INCREMENT,
-    nim VARCHAR(30) NOT NULL,
-    name VARCHAR(150) NOT NULL,
-    email VARCHAR(150) NULL,
-    major VARCHAR(100) NOT NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-        ON UPDATE CURRENT_TIMESTAMP,
-    deleted_at TIMESTAMP NULL,
-    PRIMARY KEY (id),
-    UNIQUE KEY uq_students_nim (nim)
-) ENGINE=InnoDB;
+CREATE DATABASE IF NOT EXISTS db_koperasi_kampus;
+USE db_koperasi_kampus;
 
--- 2. Type of Roles
-CREATE TABLE roles (
-    id INT UNSIGNED AUTO_INCREMENT,
-    name VARCHAR(50) NOT NULL,
-    description VARCHAR(255) NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-        ON UPDATE CURRENT_TIMESTAMP,
-    PRIMARY KEY (id),
-    UNIQUE KEY uq_roles_name (name)
-) ENGINE=InnoDB;
-
--- 3. Type of Permission
-CREATE TABLE permissions (
-    id INT UNSIGNED AUTO_INCREMENT,
-    code VARCHAR(100) NOT NULL,
-    description VARCHAR(255) NOT NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    PRIMARY KEY (id),
-    UNIQUE KEY uq_permissions_code (code)
-) ENGINE=InnoDB;
-
--- 4. Master Role permission
-CREATE TABLE role_permissions (
-    role_id INT UNSIGNED NOT NULL,
-    permission_id INT UNSIGNED NOT NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    PRIMARY KEY (role_id, permission_id),
-    FOREIGN KEY (role_id)
-        REFERENCES roles(id) ON DELETE CASCADE,
-    FOREIGN KEY (permission_id)
-        REFERENCES permissions(id) ON DELETE CASCADE
-) ENGINE=InnoDB;
-
--- 5. User accounts, cooperative membership, and main app balance
-CREATE TABLE users (
-    id BIGINT UNSIGNED AUTO_INCREMENT,
-    nim VARCHAR(30) NULL,
-    role_id INT UNSIGNED NOT NULL,
-    name VARCHAR(150) NOT NULL,
+-- 1. User accounts, cooperative membership, and verification
+CREATE TABLE pengguna (
+    id INT AUTO_INCREMENT,
+    nama_lengkap VARCHAR(150) NOT NULL,
     email VARCHAR(150) NOT NULL,
-    password VARCHAR(255) NOT NULL,
-    registration_fee DECIMAL(12,2) NOT NULL DEFAULT 50000.00,
-    balance DECIMAL(14,2) NOT NULL DEFAULT 0.00,
-    registration_paid BOOLEAN NOT NULL DEFAULT FALSE,
-    registration_paid_at TIMESTAMP NULL,
-    joined_at DATE NULL,
-    status ENUM(
-        'pending',
-        'active',
-        'rejected',
-        'inactive'
-    ) NOT NULL DEFAULT 'pending',
-    approved_by BIGINT UNSIGNED NULL,
-    approved_at TIMESTAMP NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    kata_sandi VARCHAR(255) NOT NULL,
+    no_hp VARCHAR(20) NOT NULL,
+    peran ENUM('anggota', 'admin_aplikasi', 'kepala_koperasi') NOT NULL DEFAULT 'anggota',
+    kategori_akun ENUM('mahasiswa', 'dosen', 'umum') NOT NULL,
+    nik VARCHAR(16) NOT NULL,
+    nim VARCHAR(30) NULL,
+    status_verifikasi ENUM('BELUM_VERIF', 'MENUNGGU', 'TERVERIFIKASI', 'DITOLAK', 'MENUNGGU_UPGRADE', 'DIBLOKIR') NOT NULL DEFAULT 'BELUM_VERIF',
+    alasan_penolakan TEXT NULL,
+    tanggal_terverifikasi TIMESTAMP NULL,
+    tanggal_tagih_bulanan INT NULL,
+    versi_sesi INT NOT NULL DEFAULT 1,
+    dibuat_pada TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    diubah_pada TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         ON UPDATE CURRENT_TIMESTAMP,
-    deleted_at TIMESTAMP NULL,
+    dihapus_pada TIMESTAMP NULL,
     PRIMARY KEY (id),
-    UNIQUE KEY uq_users_nim (nim),
-    UNIQUE KEY uq_users_email (email),
-    FOREIGN KEY (nim)
-        REFERENCES students(nim) ON DELETE RESTRICT,
-    FOREIGN KEY (role_id)
-        REFERENCES roles(id) ON DELETE RESTRICT,
-    FOREIGN KEY (approved_by)
-        REFERENCES users(id) ON DELETE SET NULL,
-    CHECK (registration_fee >= 0),
-    CHECK (balance >= 0)
+    UNIQUE KEY uq_pengguna_email (email),
+    UNIQUE KEY uq_pengguna_no_hp (no_hp),
+    UNIQUE KEY uq_pengguna_nik (nik),
+    UNIQUE KEY uq_pengguna_nim (nim),
+    CHECK (
+        tanggal_tagih_bulanan IS NULL
+        OR (tanggal_tagih_bulanan >= 1 AND tanggal_tagih_bulanan <= 28)
+    ),
+    CHECK (versi_sesi >= 1)
 ) ENGINE=InnoDB;
 
--- 6. Main app balance transaction history (top-up, marketplace payment, etc.)
-CREATE TABLE wallet_transactions (
-    id BIGINT UNSIGNED AUTO_INCREMENT,
-    user_id BIGINT UNSIGNED NOT NULL,
-    type ENUM('topup', 'marketplace_payment', 'marketplace_sale', 'refund', 'adjustment') NOT NULL,
-    amount DECIMAL(14,2) NOT NULL,
-    balance_before DECIMAL(14,2) NOT NULL,
-    balance_after DECIMAL(14,2) NOT NULL,
-    reference_type VARCHAR(50) NULL,
-    reference_id BIGINT UNSIGNED NULL,
-    description VARCHAR(255) NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    PRIMARY KEY (id),
-    FOREIGN KEY (user_id)
-        REFERENCES users(id) ON DELETE RESTRICT,
-    CHECK (amount > 0),
-    CHECK (balance_before >= 0),
-    CHECK (balance_after >= 0)
-) ENGINE=InnoDB;
-
--- 7. Campus activity approvals / campus integration
-CREATE TABLE campus_approvals (
-    id BIGINT UNSIGNED AUTO_INCREMENT,
-    campus_name VARCHAR(150) NOT NULL,
-    event_name VARCHAR(150) NOT NULL,
-    notes TEXT NULL,
-    status ENUM(
-        'pending',
-        'verified',
-        'rejected'
-    ) NOT NULL DEFAULT 'pending',
-    submitted_by BIGINT UNSIGNED NULL,
-    verified_by BIGINT UNSIGNED NULL,
-    verified_at TIMESTAMP NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+-- 2. Verification documents (KTP, KTM, and initial guarantee transfer proof)
+CREATE TABLE dokumen_verifikasi (
+    id INT AUTO_INCREMENT,
+    id_pengguna INT NOT NULL,
+    jenis_pengajuan ENUM('DAFTAR_BARU', 'UPGRADE_MAHASISWA', 'VERIF_ULANG') NOT NULL,
+    kategori_tujuan ENUM('mahasiswa', 'dosen', 'umum') NOT NULL,
+    foto_ktp VARCHAR(255) NOT NULL,
+    foto_ktm VARCHAR(255) NULL,
+    bukti_transfer_jaminan VARCHAR(255) NULL,
+    status ENUM('MENUNGGU', 'DISETUJUI', 'DITOLAK') NOT NULL DEFAULT 'MENUNGGU',
+    diverifikasi_oleh INT NULL,
+    waktu_verifikasi TIMESTAMP NULL,
+    catatan_admin TEXT NULL,
+    dibuat_pada TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    diubah_pada TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         ON UPDATE CURRENT_TIMESTAMP,
-    deleted_at TIMESTAMP NULL,
+    dihapus_pada TIMESTAMP NULL,
     PRIMARY KEY (id),
-    FOREIGN KEY (submitted_by)
-        REFERENCES users(id) ON DELETE SET NULL,
-    FOREIGN KEY (verified_by)
-        REFERENCES users(id) ON DELETE SET NULL
+    FOREIGN KEY (id_pengguna)
+        REFERENCES pengguna(id) ON DELETE RESTRICT ON UPDATE CASCADE,
+    FOREIGN KEY (diverifikasi_oleh)
+        REFERENCES pengguna(id) ON DELETE SET NULL ON UPDATE CASCADE
 ) ENGINE=InnoDB;
 
--- 8. Campus events (booth & tenant revenue source)
-CREATE TABLE events (
-    id BIGINT UNSIGNED AUTO_INCREMENT,
-    name VARCHAR(150) NOT NULL,
-    description TEXT NULL,
-    location VARCHAR(255) NULL,
-    start_date DATE NOT NULL,
-    end_date DATE NOT NULL,
-    registration_deadline DATETIME NULL,
-    status ENUM(
-        'open',
-        'closed',
-        'completed',
-        'cancelled'
-    ) NOT NULL DEFAULT 'open',
-    created_by BIGINT UNSIGNED NOT NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+-- 3. Member digital wallet (active balance, escrow, guarantee, mandatory savings, arrears)
+CREATE TABLE dompet (
+    id INT AUTO_INCREMENT,
+    id_pengguna INT NOT NULL,
+    saldo_aktif DECIMAL(15,2) NOT NULL DEFAULT 0.00,
+    saldo_tertahan DECIMAL(15,2) NOT NULL DEFAULT 0.00,
+    uang_jaminan DECIMAL(15,2) NOT NULL DEFAULT 0.00,
+    simpanan_wajib DECIMAL(15,2) NOT NULL DEFAULT 0.00,
+    tunggakan_iuran DECIMAL(15,2) NOT NULL DEFAULT 0.00,
+    dibekukan BOOLEAN NOT NULL DEFAULT FALSE,
+    dibuat_pada TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    diubah_pada TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         ON UPDATE CURRENT_TIMESTAMP,
+    dihapus_pada TIMESTAMP NULL,
     PRIMARY KEY (id),
-    FOREIGN KEY (created_by)
-        REFERENCES users(id) ON DELETE RESTRICT,
-    CHECK (end_date >= start_date)
+    UNIQUE KEY uq_dompet_id_pengguna (id_pengguna),
+    FOREIGN KEY (id_pengguna)
+        REFERENCES pengguna(id) ON DELETE RESTRICT ON UPDATE CASCADE,
+    CHECK (saldo_aktif >= 0),
+    CHECK (saldo_tertahan >= 0),
+    CHECK (uang_jaminan >= 0),
+    CHECK (simpanan_wajib >= 0),
+    CHECK (tunggakan_iuran >= 0)
 ) ENGINE=InnoDB;
 
--- 9. Event registrations
-CREATE TABLE event_registrations (
-    id BIGINT UNSIGNED AUTO_INCREMENT,
-    event_id BIGINT UNSIGNED NOT NULL,
-    student_id BIGINT UNSIGNED NOT NULL,
-    stand_name VARCHAR(150) NOT NULL,
-    description TEXT NULL,
-    contact_phone VARCHAR(20) NULL,
-    status ENUM(
-        'pending',
-        'verifying',
-        'approved',
-        'rejected',
-        'cancelled'
-    ) NOT NULL DEFAULT 'pending',
-    notes TEXT NULL,
-    verified_by BIGINT UNSIGNED NULL,
-    verified_at TIMESTAMP NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+-- 4. Immutable wallet ledger / mutation history
+CREATE TABLE mutasi_dompet (
+    id INT AUTO_INCREMENT,
+    kode_mutasi VARCHAR(50) NOT NULL,
+    id_dompet INT NOT NULL,
+    jenis_kantong ENUM('SALDO_AKTIF', 'TERTAHAN', 'JAMINAN', 'SIMPANAN_WAJIB', 'TUNGGAKAN') NOT NULL,
+    arah_dana ENUM('MASUK', 'KELUAR') NOT NULL,
+    nominal DECIMAL(15,2) NOT NULL,
+    saldo_sebelum DECIMAL(15,2) NOT NULL,
+    saldo_sesudah DECIMAL(15,2) NOT NULL,
+    sumber_transaksi ENUM('JAMINAN_AWAL', 'TOPUP', 'TARIK_SALDO', 'BELANJA', 'CAIR_JUALAN', 'IURAN_BULANAN', 'CAIR_PINJAMAN', 'BAYAR_PINJAMAN', 'RESIGN') NOT NULL,
+    id_referensi INT NULL,
+    keterangan VARCHAR(255) NULL,
+    dibuat_pada TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_mutasi_dompet_kode (kode_mutasi),
+    FOREIGN KEY (id_dompet)
+        REFERENCES dompet(id) ON DELETE RESTRICT ON UPDATE CASCADE,
+    CHECK (nominal > 0),
+    CHECK (saldo_sebelum >= 0),
+    CHECK (saldo_sesudah >= 0)
+) ENGINE=InnoDB;
+
+-- 5. Top-up, withdrawal, and resign guarantee refund requests
+CREATE TABLE pengajuan_saldo (
+    id INT AUTO_INCREMENT,
+    kode_pengajuan VARCHAR(50) NOT NULL,
+    id_pengguna INT NOT NULL,
+    jenis_pengajuan ENUM('TOPUP', 'TARIK_SALDO', 'TARIK_JAMINAN_RESIGN') NOT NULL,
+    nominal_pengajuan DECIMAL(15,2) NOT NULL,
+    potongan_pinalti DECIMAL(15,2) NOT NULL DEFAULT 0.00,
+    potongan_tunggakan DECIMAL(15,2) NOT NULL DEFAULT 0.00,
+    nominal_bersih DECIMAL(15,2) NOT NULL,
+    nama_bank VARCHAR(100) NULL,
+    nomor_rekening VARCHAR(50) NULL,
+    nama_pemilik_rekening VARCHAR(150) NULL,
+    bukti_transfer VARCHAR(255) NULL,
+    status ENUM('MENUNGGU', 'DISETUJUI', 'DITOLAK') NOT NULL DEFAULT 'MENUNGGU',
+    diverifikasi_oleh INT NULL,
+    waktu_verifikasi TIMESTAMP NULL,
+    alasan_penolakan TEXT NULL,
+    dibuat_pada TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    diubah_pada TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         ON UPDATE CURRENT_TIMESTAMP,
+    dihapus_pada TIMESTAMP NULL,
     PRIMARY KEY (id),
-    UNIQUE KEY uq_event_student (event_id, student_id),
-    FOREIGN KEY (event_id)
-        REFERENCES events(id) ON DELETE RESTRICT,
-    FOREIGN KEY (student_id)
-        REFERENCES students(id) ON DELETE RESTRICT,
-    FOREIGN KEY (verified_by)
-        REFERENCES users(id) ON DELETE SET NULL
+    UNIQUE KEY uq_pengajuan_saldo_kode (kode_pengajuan),
+    FOREIGN KEY (id_pengguna)
+        REFERENCES pengguna(id) ON DELETE RESTRICT ON UPDATE CASCADE,
+    FOREIGN KEY (diverifikasi_oleh)
+        REFERENCES pengguna(id) ON DELETE SET NULL ON UPDATE CASCADE,
+    CHECK (nominal_pengajuan > 0),
+    CHECK (potongan_pinalti >= 0),
+    CHECK (potongan_tunggakan >= 0),
+    CHECK (nominal_bersih >= 0)
 ) ENGINE=InnoDB;
 
--- 10. Marketplace products & services (categories cleaned up)
-CREATE TABLE products (
-    id BIGINT UNSIGNED AUTO_INCREMENT,
-    seller_nim VARCHAR(30) NOT NULL,
-    event_registration_id BIGINT UNSIGNED NULL,
-    category ENUM(
-        'merchandise',
-        'student_service',
-        'bazaar_umkm',
-        'student_stall',
-        'seminar',
-        'expo',
-        'festival',
-        'ormawa_ukm'
-    ) NOT NULL DEFAULT 'student_stall',
-    name VARCHAR(150) NOT NULL,
-    description TEXT NULL,
-    price DECIMAL(12,2) NOT NULL,
-    stock INT UNSIGNED NOT NULL DEFAULT 0,
-    image_upload VARCHAR(255) NULL,
-    status ENUM(
-        'active',
-        'inactive'
-    ) NOT NULL DEFAULT 'active',
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+-- 6. Monthly mandatory savings & admin fee billing
+CREATE TABLE tagihan_iuran_bulanan (
+    id INT AUTO_INCREMENT,
+    id_pengguna INT NOT NULL,
+    periode_bulan CHAR(7) NOT NULL,
+    nominal_simpanan DECIMAL(15,2) NOT NULL DEFAULT 10000.00,
+    biaya_admin DECIMAL(15,2) NOT NULL DEFAULT 1000.00,
+    total_tagihan DECIMAL(15,2) NOT NULL DEFAULT 11000.00,
+    status ENUM('LUNAS_OTOMATIS', 'TERTUNGGAK', 'LUNAS_SAAT_TOPUP') NOT NULL,
+    tanggal_jatuh_tempo DATE NOT NULL,
+    waktu_lunas TIMESTAMP NULL,
+    dibuat_pada TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    diubah_pada TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         ON UPDATE CURRENT_TIMESTAMP,
-    deleted_at TIMESTAMP NULL,
+    dihapus_pada TIMESTAMP NULL,
     PRIMARY KEY (id),
-    FOREIGN KEY (seller_nim)
-        REFERENCES users(nim) ON DELETE RESTRICT,
-    FOREIGN KEY (event_registration_id)
-        REFERENCES event_registrations(id) ON DELETE SET NULL,
-    CHECK (price >= 0)
+    UNIQUE KEY uq_tagihan_pengguna_periode (id_pengguna, periode_bulan),
+    FOREIGN KEY (id_pengguna)
+        REFERENCES pengguna(id) ON DELETE RESTRICT ON UPDATE CASCADE,
+    CHECK (nominal_simpanan >= 0),
+    CHECK (biaya_admin >= 0),
+    CHECK (total_tagihan >= 0)
 ) ENGINE=InnoDB;
 
--- 11. Marketplace orders (paid exclusively via app balance)
-CREATE TABLE orders (
-    id BIGINT UNSIGNED AUTO_INCREMENT,
-    order_number VARCHAR(50) NOT NULL,
-    buyer_id BIGINT UNSIGNED NOT NULL,
-    seller_nim VARCHAR(30) NOT NULL,
-    total_amount DECIMAL(12,2) NOT NULL DEFAULT 0,
-    pickup_location VARCHAR(255) NULL,
-    buyer_notes TEXT NULL,
-    status ENUM(
-        'unpaid',
-        'paid',
-        'completed',
-        'cancelled'
-    ) NOT NULL DEFAULT 'unpaid',
-    paid_at TIMESTAMP NULL,
-    verified_by BIGINT UNSIGNED NULL,
-    verified_at TIMESTAMP NULL,
-    notes TEXT NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+-- 7. Cooperative treasury summary (single row id = 1)
+CREATE TABLE kas_koperasi (
+    id INT NOT NULL,
+    total_uang_jaminan DECIMAL(15,2) NOT NULL DEFAULT 0.00,
+    total_simpanan_wajib DECIMAL(15,2) NOT NULL DEFAULT 0.00,
+    total_pinjaman_aktif DECIMAL(15,2) NOT NULL DEFAULT 0.00,
+    pendapatan_admin DECIMAL(15,2) NOT NULL DEFAULT 0.00,
+    pendapatan_bunga DECIMAL(15,2) NOT NULL DEFAULT 0.00,
+    pendapatan_pinalti DECIMAL(15,2) NOT NULL DEFAULT 0.00,
+    diubah_pada TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
-    UNIQUE KEY uq_orders_order_number (order_number),
-    FOREIGN KEY (buyer_id)
-        REFERENCES users(id) ON DELETE RESTRICT,
-    FOREIGN KEY (seller_nim)
-        REFERENCES users(nim) ON DELETE RESTRICT,
-    FOREIGN KEY (verified_by)
-        REFERENCES users(id) ON DELETE SET NULL,
-    CHECK (total_amount >= 0)
+    CHECK (id = 1),
+    CHECK (total_uang_jaminan >= 0),
+    CHECK (total_simpanan_wajib >= 0),
+    CHECK (total_pinjaman_aktif >= 0),
+    CHECK (pendapatan_admin >= 0),
+    CHECK (pendapatan_bunga >= 0),
+    CHECK (pendapatan_pinalti >= 0)
 ) ENGINE=InnoDB;
 
--- 12. Product / service items in an order
-CREATE TABLE order_items (
-    id BIGINT UNSIGNED AUTO_INCREMENT,
-    order_id BIGINT UNSIGNED NOT NULL,
-    product_id BIGINT UNSIGNED NOT NULL,
-    product_name VARCHAR(150) NOT NULL,
-    price DECIMAL(12,2) NOT NULL,
-    qty INT UNSIGNED NOT NULL,
-    subtotal DECIMAL(12,2) NOT NULL,
+-- 8. Marketplace products, services, used items, and equipment rentals
+CREATE TABLE produk_marketplace (
+    id INT AUTO_INCREMENT,
+    id_penjual INT NOT NULL,
+    kategori ENUM('MAKANAN_PRODUK', 'JASA_SKILL', 'BARANG_BEKAS', 'SEWA_ALAT') NOT NULL,
+    nama_produk VARCHAR(200) NOT NULL,
+    deskripsi TEXT NULL,
+    harga DECIMAL(15,2) NOT NULL,
+    satuan_harga ENUM('PER_ITEM', 'PER_JAM', 'PER_HARI', 'PER_PAKET') NOT NULL,
+    stok INT NOT NULL DEFAULT 0,
+    deposit_sewa DECIMAL(15,2) NULL DEFAULT 0.00,
+    adalah_po_festival BOOLEAN NOT NULL DEFAULT FALSE,
+    batas_waktu_po TIMESTAMP NULL,
+    foto_produk VARCHAR(255) NULL,
+    status ENUM('AKTIF', 'HABIS', 'DIARSIPKAN', 'DITURUNKAN_ADMIN') NOT NULL DEFAULT 'AKTIF',
+    dibuat_pada TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    diubah_pada TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        ON UPDATE CURRENT_TIMESTAMP,
+    dihapus_pada TIMESTAMP NULL,
     PRIMARY KEY (id),
-    FOREIGN KEY (order_id)
-        REFERENCES orders(id) ON DELETE CASCADE,
-    FOREIGN KEY (product_id)
-        REFERENCES products(id) ON DELETE RESTRICT,
-    CHECK (qty > 0),
-    CHECK (price >= 0),
+    FOREIGN KEY (id_penjual)
+        REFERENCES pengguna(id) ON DELETE RESTRICT ON UPDATE CASCADE,
+    CHECK (harga >= 0),
+    CHECK (stok >= 0),
+    CHECK (deposit_sewa IS NULL OR deposit_sewa >= 0)
+) ENGINE=InnoDB;
+
+-- 9. Marketplace orders and equipment rentals
+CREATE TABLE pesanan_marketplace (
+    id INT AUTO_INCREMENT,
+    kode_pesanan VARCHAR(50) NOT NULL,
+    id_pembeli INT NOT NULL,
+    id_penjual INT NOT NULL,
+    total_bayar DECIMAL(15,2) NOT NULL,
+    komisi_koperasi DECIMAL(15,2) NOT NULL DEFAULT 0.00,
+    status ENUM('DIBAYAR_TERTAHAN', 'DIPROSES', 'DIKIRIM_ATAU_DISEWA', 'SELESAI', 'SENGKETA', 'DIKEMBALIKAN', 'DIBATALKAN') NOT NULL,
+    catatan_pembeli TEXT NULL,
+    mulai_sewa TIMESTAMP NULL,
+    selesai_sewa TIMESTAMP NULL,
+    waktu_selesai TIMESTAMP NULL,
+    batas_rilis_otomatis TIMESTAMP NULL,
+    dibuat_pada TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    diubah_pada TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        ON UPDATE CURRENT_TIMESTAMP,
+    dihapus_pada TIMESTAMP NULL,
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_pesanan_marketplace_kode (kode_pesanan),
+    FOREIGN KEY (id_pembeli)
+        REFERENCES pengguna(id) ON DELETE RESTRICT ON UPDATE CASCADE,
+    FOREIGN KEY (id_penjual)
+        REFERENCES pengguna(id) ON DELETE RESTRICT ON UPDATE CASCADE,
+    CHECK (total_bayar >= 0),
+    CHECK (komisi_koperasi >= 0),
+    CHECK (
+        selesai_sewa IS NULL
+        OR mulai_sewa IS NULL
+        OR selesai_sewa >= mulai_sewa
+    )
+) ENGINE=InnoDB;
+
+-- 10. Order line items
+CREATE TABLE detail_pesanan_marketplace (
+    id INT AUTO_INCREMENT,
+    id_pesanan INT NOT NULL,
+    id_produk INT NOT NULL,
+    nama_produk_saat_beli VARCHAR(200) NOT NULL,
+    harga_satuan_saat_beli DECIMAL(15,2) NOT NULL,
+    jumlah INT NOT NULL,
+    durasi_sewa INT NULL,
+    subtotal DECIMAL(15,2) NOT NULL,
+    dibuat_pada TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    diubah_pada TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        ON UPDATE CURRENT_TIMESTAMP,
+    dihapus_pada TIMESTAMP NULL,
+    PRIMARY KEY (id),
+    FOREIGN KEY (id_pesanan)
+        REFERENCES pesanan_marketplace(id) ON DELETE CASCADE ON UPDATE CASCADE,
+    FOREIGN KEY (id_produk)
+        REFERENCES produk_marketplace(id) ON DELETE RESTRICT ON UPDATE CASCADE,
+    CHECK (harga_satuan_saat_beli >= 0),
+    CHECK (jumlah > 0),
+    CHECK (durasi_sewa IS NULL OR durasi_sewa > 0),
     CHECK (subtotal >= 0)
 ) ENGINE=InnoDB;
 
--- 13. Student organization / committee cash & financial transactions
-CREATE TABLE ukm_transactions (
-    id BIGINT UNSIGNED AUTO_INCREMENT,
-    ukm_name VARCHAR(100) NOT NULL,
-    type ENUM('income', 'expense') NOT NULL,
-    amount DECIMAL(12,2) NOT NULL,
-    notes TEXT NOT NULL,
-    upload_file VARCHAR(255) NULL,
-    created_by BIGINT UNSIGNED NOT NULL,
-    transaction_date DATE NOT NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+-- 11. Loan tiers and interest/penalty rules
+CREATE TABLE tingkat_pinjaman (
+    id INT AUTO_INCREMENT,
+    level_tier INT NOT NULL,
+    nama_tier VARCHAR(100) NOT NULL,
+    plafon_minimal DECIMAL(15,2) NOT NULL,
+    plafon_maksimal DECIMAL(15,2) NOT NULL,
+    tenor_maksimal_bulan INT NOT NULL,
+    bunga_per_bulan DECIMAL(5,2) NOT NULL,
+    denda_per_hari DECIMAL(15,2) NOT NULL,
+    batas_maksimal_denda DECIMAL(5,2) NOT NULL,
+    masa_tenggang_hari INT NOT NULL DEFAULT 3,
+    syarat_simpanan_wajib DECIMAL(15,2) NOT NULL,
+    syarat_lunas_tier_sebelumnya INT NOT NULL DEFAULT 0,
+    dibuat_pada TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    diubah_pada TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         ON UPDATE CURRENT_TIMESTAMP,
-    deleted_at TIMESTAMP NULL,
+    dihapus_pada TIMESTAMP NULL,
     PRIMARY KEY (id),
-    FOREIGN KEY (created_by)
-        REFERENCES users(id) ON DELETE RESTRICT,
-    CHECK (amount > 0)
+    UNIQUE KEY uq_tingkat_pinjaman_level (level_tier),
+    CHECK (level_tier > 0),
+    CHECK (plafon_minimal >= 0),
+    CHECK (plafon_maksimal >= plafon_minimal),
+    CHECK (tenor_maksimal_bulan > 0),
+    CHECK (bunga_per_bulan >= 0),
+    CHECK (denda_per_hari >= 0),
+    CHECK (batas_maksimal_denda >= 0),
+    CHECK (masa_tenggang_hari >= 0),
+    CHECK (syarat_simpanan_wajib >= 0),
+    CHECK (syarat_lunas_tier_sebelumnya >= 0)
 ) ENGINE=InnoDB;
 
-/* NOT FIX
--- 14. Member loans (limit based on membership duration + installments)
-CREATE TABLE loans (
-    id BIGINT UNSIGNED AUTO_INCREMENT,
-    user_id BIGINT UNSIGNED NOT NULL,
-    amount DECIMAL(12,2) NOT NULL,
-    fee DECIMAL(10,2) NOT NULL DEFAULT 5000.00,
-    installment_count INT UNSIGNED NOT NULL DEFAULT 1,
-    reason TEXT NOT NULL,
-    due_date DATE NOT NULL,
-    status ENUM(
-        'pending',
-        'approved',
-        'rejected',
-        'active',
-        'paid'
-    ) NOT NULL DEFAULT 'pending',
-    verified_by BIGINT UNSIGNED NULL,
-    verified_at TIMESTAMP NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+-- 12. Member loans
+CREATE TABLE pinjaman (
+    id INT AUTO_INCREMENT,
+    kode_pinjaman VARCHAR(50) NOT NULL,
+    id_peminjam INT NOT NULL,
+    id_tier INT NOT NULL,
+    pokok_pinjaman DECIMAL(15,2) NOT NULL,
+    tenor_bulan INT NOT NULL,
+    persentase_bunga DECIMAL(5,2) NOT NULL,
+    total_bunga DECIMAL(15,2) NOT NULL,
+    total_harus_dibayar DECIMAL(15,2) NOT NULL,
+    total_sudah_dibayar DECIMAL(15,2) NOT NULL DEFAULT 0.00,
+    total_denda_berjalan DECIMAL(15,2) NOT NULL DEFAULT 0.00,
+    batas_maksimal_denda DECIMAL(15,2) NOT NULL,
+    tujuan_pinjaman TEXT NOT NULL,
+    status ENUM('MENUNGGU_PERSETUJUAN', 'AKTIF', 'LUNAS_TEPAT_WAKTU', 'LUNAS_TERLAMBAT', 'DITOLAK', 'GAGAL_BAYAR') NOT NULL DEFAULT 'MENUNGGU_PERSETUJUAN',
+    disetujui_oleh INT NULL,
+    waktu_disetujui TIMESTAMP NULL,
+    waktu_dicairkan TIMESTAMP NULL,
+    alasan_penolakan TEXT NULL,
+    dibuat_pada TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    diubah_pada TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         ON UPDATE CURRENT_TIMESTAMP,
-    deleted_at TIMESTAMP NULL,
+    dihapus_pada TIMESTAMP NULL,
     PRIMARY KEY (id),
-    FOREIGN KEY (user_id)
-        REFERENCES users(id) ON DELETE RESTRICT,
-    FOREIGN KEY (verified_by)
-        REFERENCES users(id) ON DELETE SET NULL,
-    CHECK (amount > 0),
-    CHECK (fee >= 0),
-    CHECK (installment_count >= 1)
+    UNIQUE KEY uq_pinjaman_kode (kode_pinjaman),
+    FOREIGN KEY (id_peminjam)
+        REFERENCES pengguna(id) ON DELETE RESTRICT ON UPDATE CASCADE,
+    FOREIGN KEY (id_tier)
+        REFERENCES tingkat_pinjaman(id) ON DELETE RESTRICT ON UPDATE CASCADE,
+    FOREIGN KEY (disetujui_oleh)
+        REFERENCES pengguna(id) ON DELETE SET NULL ON UPDATE CASCADE,
+    CHECK (pokok_pinjaman > 0),
+    CHECK (tenor_bulan > 0),
+    CHECK (persentase_bunga >= 0),
+    CHECK (total_bunga >= 0),
+    CHECK (total_harus_dibayar >= 0),
+    CHECK (total_sudah_dibayar >= 0),
+    CHECK (total_denda_berjalan >= 0),
+    CHECK (batas_maksimal_denda >= 0)
 ) ENGINE=InnoDB;
 
--- 15. Loan installment schedules and payments
-CREATE TABLE loan_installments (
-    id BIGINT UNSIGNED AUTO_INCREMENT,
-    loan_id BIGINT UNSIGNED NOT NULL,
-    installment_no INT UNSIGNED NOT NULL,
-    amount DECIMAL(12,2) NOT NULL,
-    due_date DATE NOT NULL,
-    payment_method ENUM('bank_transfer', 'qris', 'cash') NULL,
-    upload_file VARCHAR(255) NULL,
-    status ENUM(
-        'unpaid',
-        'verifying',
-        'paid',
-        'late'
-    ) NOT NULL DEFAULT 'unpaid',
-    paid_at TIMESTAMP NULL,
-    verified_by BIGINT UNSIGNED NULL,
-    verified_at TIMESTAMP NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+-- 13. Loan installment schedules and payments
+CREATE TABLE cicilan_pinjaman (
+    id INT AUTO_INCREMENT,
+    id_pinjaman INT NOT NULL,
+    cicilan_ke INT NOT NULL,
+    tanggal_jatuh_tempo DATE NOT NULL,
+    akhir_masa_tenggang DATE NOT NULL,
+    tagihan_pokok DECIMAL(15,2) NOT NULL,
+    tagihan_bunga DECIMAL(15,2) NOT NULL,
+    tagihan_denda DECIMAL(15,2) NOT NULL DEFAULT 0.00,
+    nominal_terbayar DECIMAL(15,2) NOT NULL DEFAULT 0.00,
+    status ENUM('BELUM_BAYAR', 'TERLAMBAT', 'LUNAS_TEPAT_WAKTU', 'LUNAS_TERLAMBAT') NOT NULL DEFAULT 'BELUM_BAYAR',
+    waktu_bayar TIMESTAMP NULL,
+    dibuat_pada TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    diubah_pada TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         ON UPDATE CURRENT_TIMESTAMP,
+    dihapus_pada TIMESTAMP NULL,
     PRIMARY KEY (id),
-    UNIQUE KEY uq_loan_installment_no (loan_id, installment_no),
-    FOREIGN KEY (loan_id)
-        REFERENCES loans(id) ON DELETE CASCADE,
-    FOREIGN KEY (verified_by)
-        REFERENCES users(id) ON DELETE SET NULL,
-    CHECK (amount > 0)
+    UNIQUE KEY uq_cicilan_pinjaman_ke (id_pinjaman, cicilan_ke),
+    FOREIGN KEY (id_pinjaman)
+        REFERENCES pinjaman(id) ON DELETE CASCADE ON UPDATE CASCADE,
+    CHECK (cicilan_ke > 0),
+    CHECK (akhir_masa_tenggang >= tanggal_jatuh_tempo),
+    CHECK (tagihan_pokok >= 0),
+    CHECK (tagihan_bunga >= 0),
+    CHECK (tagihan_denda >= 0),
+    CHECK (nominal_terbayar >= 0)
 ) ENGINE=InnoDB;
-*/
 
--- 16. System activity logs
-CREATE TABLE activity_logs (
-    id BIGINT UNSIGNED AUTO_INCREMENT,
-    user_id BIGINT UNSIGNED NULL,
-    action VARCHAR(100) NOT NULL,
-    notes TEXT NOT NULL,
-    ip VARCHAR(45) NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+-- 14. System activity logs
+CREATE TABLE log_aktivitas (
+    id INT AUTO_INCREMENT,
+    id_pelaku INT NULL,
+    peran_pelaku VARCHAR(50) NOT NULL,
+    jenis_aksi VARCHAR(100) NOT NULL,
+    nama_tabel VARCHAR(100) NOT NULL,
+    id_data INT NOT NULL,
+    data_sebelum JSON NULL,
+    data_sesudah JSON NULL,
+    alamat_ip VARCHAR(45) NULL,
+    info_perangkat VARCHAR(255) NULL,
+    dibuat_pada TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
-    FOREIGN KEY (user_id)
-        REFERENCES users(id) ON DELETE SET NULL
+    FOREIGN KEY (id_pelaku)
+        REFERENCES pengguna(id) ON DELETE SET NULL ON UPDATE CASCADE,
+    CHECK (id_data > 0)
 ) ENGINE=InnoDB;
