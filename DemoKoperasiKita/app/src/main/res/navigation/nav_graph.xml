@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/navigation_home">
+
+    <fragment
+        android:id="@+id/navigation_home"
+        android:name="com.example.demokoperasikita.ui.home.HomeFragment"
+        android:label="Beranda"
+        tools:layout="@layout/fragment_home" />
+
+    <fragment
+        android:id="@+id/navigation_marketplace"
+        android:name="com.example.demokoperasikita.ui.marketplace.MarketplaceFragment"
+        android:label="Marketplace Kampus"
+        tools:layout="@layout/fragment_marketplace" />
+
+    <fragment
+        android:id="@+id/navigation_wallet"
+        android:name="com.example.demokoperasikita.ui.wallet.WalletFragment"
+        android:label="Dompet KoperasiPay"
+        tools:layout="@layout/fragment_wallet" />
+
+    <fragment
+        android:id="@+id/navigation_loans"
+        android:name="com.example.demokoperasikita.ui.loans.LoansFragment"
+        android:label="Pinjaman Dana Darurat"
+        tools:layout="@layout/fragment_loans" />
+
+    <fragment
+        android:id="@+id/navigation_profile"
+        android:name="com.example.demokoperasikita.ui.profile.ProfileFragment"
+        android:label="Profil Saya"
+        tools:layout="@layout/fragment_profile" />
+
+    <fragment
+        android:id="@+id/kycVerificationFragment"
+        android:name="com.example.demokoperasikita.ui.kyc.KycVerificationFragment"
+        android:label="Aktivasi &amp; Verifikasi KYC"
+        tools:layout="@layout/fragment_kyc_verification" />
+
+    <fragment
+        android:id="@+id/addItemFragment"
+        android:name="com.example.demokoperasikita.ui.marketplace.AddItemFragment"
+        android:label="Buka Lapak Baru"
+        tools:layout="@layout/fragment_add_item" />
+
+    <fragment
+        android:id="@+id/ordersFragment"
+        android:name="com.example.demokoperasikita.ui.marketplace.OrdersFragment"
+        android:label="Pesanan Saya &amp; Escrow"
+        tools:layout="@layout/fragment_orders" />
+
+    <fragment
+        android:id="@+id/topUpFragment"
+        android:name="com.example.demokoperasikita.ui.wallet.TopUpFragment"
+        android:label="Top-Up KoperasiPay"
+        tools:layout="@layout/fragment_top_up" />
+
+    <fragment
+        android:id="@+id/withdrawFragment"
+        android:name="com.example.demokoperasikita.ui.wallet.WithdrawFragment"
+        android:label="Tarik Saldo Aktif"
+        tools:layout="@layout/fragment_withdraw" />
+
+    <fragment
+        android:id="@+id/resignFragment"
+        android:name="com.example.demokoperasikita.ui.wallet.ResignFragment"
+        android:label="Pengunduran Diri (Resign)"
+        tools:layout="@layout/fragment_resign" />
+
+    <fragment
+        android:id="@+id/loanApplyFragment"
+        android:name="com.example.demokoperasikita.ui.loans.LoanApplyFragment"
+        android:label="Pengajuan Pinjaman Darurat"
+        tools:layout="@layout/fragment_loan_apply" />
+
+    <fragment
+        android:id="@+id/auditLogFragment"
+        android:name="com.example.demokoperasikita.ui.profile.AuditLogFragment"
+        android:label="Audit Log Sistem"
+        tools:layout="@layout/fragment_audit_log" />
+
+</navigation>
