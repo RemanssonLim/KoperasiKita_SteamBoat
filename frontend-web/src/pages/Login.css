@@ -1,0 +1,808 @@
+/* =========================
+   HALAMAN UTAMA
+========================= */
+
+.login-page {
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: #eef2f8;
+}
+
+.login-container {
+  display: flex;
+  width: 100%;
+  max-width: 1050px;
+  min-height: 460px;
+  background: #f9f9fc;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 12px 40px rgba(30, 45, 70, 0.12);
+}
+
+/* =========================
+   PANEL HIJAU KIRI
+========================= */
+
+.brand-panel {
+  position: relative;
+  width: 50%;
+  background: linear-gradient(135deg, #005456, #004849);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.brand-content {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 20px;
+  position: relative;
+  z-index: 2;
+}
+
+.brand-logo {
+  width: 75px;
+  height: 90px;
+  flex-shrink: 0;
+}
+
+.brand-text {
+  color: #ffffff;
+  border-left: 1px solid rgba(255, 255, 255, 0.4);
+  padding-left: 18px;
+}
+
+.brand-text h1 {
+  font-size: 28px;
+  font-weight: 700;
+  margin-bottom: 6px;
+  letter-spacing: -0.5px;
+}
+
+.brand-text p {
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.brand-wave {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 40%;
+  pointer-events: none;
+  display: block;
+}
+
+/* =========================
+   PANEL LOGIN KANAN
+========================= */
+
+.form-panel {
+  width: 50%;
+  padding: 32px 40px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.form-panel h2 {
+  color: #101328;
+  font-size: 30px;
+  font-weight: 700;
+  margin-bottom: 6px;
+  letter-spacing: -0.5px;
+}
+
+.login-subtitle {
+  font-size: 14px;
+  line-height: 1.5;
+  color: #62697b;
+  margin-bottom: 24px;
+}
+
+/* LABEL INPUT */
+
+.field-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #101328;
+  margin-bottom: 8px;
+}
+
+.field-label svg {
+  color: #00796b;
+  width: 17px;
+  height: 17px;
+}
+
+/* INPUT EMAIL DAN PASSWORD */
+
+.form-panel input:not([type="checkbox"]) {
+  width: 100%;
+  height: 44px;
+  padding: 0 14px;
+  border: 1.5px solid #c5c9df;
+  border-radius: 10px;
+  background: #f4f5fa;
+  font-size: 14px;
+  color: #101328;
+  outline: none;
+  margin-bottom: 20px;
+  transition: border-color 0.2s;
+}
+
+.form-panel input::placeholder {
+  color: #81899b;
+}
+
+.form-panel input:not([type="checkbox"]):focus {
+  border-color: #7825ae;
+  box-shadow: 0 0 0 3px #7825ae15;
+}
+
+/* PASSWORD */
+
+.password-wrapper {
+  position: relative;
+}
+
+.password-wrapper input {
+  padding-right: 45px !important;
+}
+
+.password-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: absolute;
+  right: 14px;
+  top: 12px;
+  background: transparent;
+  border: none;
+  color: #697386;
+  cursor: pointer;
+}
+
+.password-toggle svg {
+  width: 19px;
+  height: 19px;
+}
+
+/* INGAT SAYA DAN LUPA PASSWORD */
+
+.login-options {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.remember-me {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #101328;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.remember-me input {
+  width: 16px;
+  height: 16px;
+  accent-color: #7825ae;
+  cursor: pointer;
+}
+
+.forgot-password {
+  background: transparent;
+  border: none;
+  font-size: 13px;
+  font-weight: 600;
+  color: #7825ae;
+  cursor: pointer;
+}
+
+.forgot-password:hover {
+  text-decoration: underline;
+}
+
+/* TOMBOL MASUK */
+
+.login-button {
+  width: 100%;
+  height: 46px;
+  background: #7825ae;
+  border: none;
+  border-radius: 10px;
+  color: white;
+  font-size: 17px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.login-button:hover {
+  background: #652094;
+}
+
+.login-button:active {
+  transform: scale(0.99);
+}
+
+/* =========================
+   OVERLAY LUPA KATA SANDI
+========================= */
+
+.forgot-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 24px;
+
+  background: rgba(16, 19, 40, 0.48);
+
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+
+  overflow-y: auto;
+
+  animation: forgotOverlayIn 0.2s ease;
+}
+
+/* =========================
+   MODAL LUPA KATA SANDI
+========================= */
+
+.forgot-modal {
+  position: relative;
+
+  width: 100%;
+  max-width: 440px;
+  max-height: calc(100dvh - 48px);
+
+  padding: 32px;
+
+  background: #f9f9fc;
+
+  border: 1px solid #ffffff;
+  border-radius: 22px;
+
+  box-shadow: 0 25px 70px rgba(16, 19, 40, 0.25);
+
+  box-sizing: border-box;
+
+  overflow-y: auto;
+
+  color: #101328;
+  font-family: inherit;
+
+  animation: forgotModalIn 0.25s ease;
+}
+
+/* TOMBOL TUTUP */
+
+.forgot-close {
+  position: absolute;
+  right: 16px;
+  top: 16px;
+
+  width: 32px;
+  height: 32px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+
+  color: #697386;
+
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.forgot-close:hover {
+  background: #e8e9f1;
+  color: #101328;
+}
+
+/* =========================
+   INDIKATOR TAHAPAN
+========================= */
+
+.forgot-progress {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+
+  margin-top: 6px;
+  margin-bottom: 24px;
+}
+
+.forgot-progress span {
+  width: 32px;
+  height: 5px;
+
+  border-radius: 10px;
+  background: #e0e2ed;
+
+  transition: background 0.2s;
+}
+
+.forgot-progress span.active {
+  background: #7825ae;
+}
+
+/* =========================
+   IKON MODAL
+========================= */
+
+.forgot-icon {
+  width: 76px;
+  height: 76px;
+
+  margin: 0 auto 18px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 50%;
+
+  background: linear-gradient(
+    135deg,
+    #e9f8f3,
+    #d4f0e7
+  );
+
+  color: #006b53;
+}
+
+.forgot-icon.success {
+  width: 90px;
+  height: 90px;
+
+  margin-top: 10px;
+
+  background: #d9f4e8;
+  color: #006b53;
+}
+
+/* JUDUL MODAL */
+
+.forgot-modal h2 {
+  font-size: 25px;
+  font-weight: 700;
+  letter-spacing: -0.6px;
+  line-height: 1.3;
+
+  color: #101328;
+  text-align: center;
+
+  margin: 0 0 10px;
+}
+
+.forgot-subtitle {
+  font-size: 14px;
+  line-height: 1.6;
+
+  color: #62697b;
+  text-align: center;
+
+  margin: 0 0 24px;
+}
+
+.forgot-email {
+  font-size: 14px;
+  font-weight: 600;
+
+  color: #005456;
+  text-align: center;
+
+  overflow-wrap: anywhere;
+
+  margin: -15px 0 20px;
+}
+
+/* =========================
+   FORM LUPA KATA SANDI
+========================= */
+
+.forgot-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.forgot-form label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  font-size: 13px;
+  font-weight: 600;
+
+  color: #101328;
+
+  margin-top: 3px;
+}
+
+.forgot-form label svg {
+  color: #00796b;
+  flex-shrink: 0;
+}
+
+.forgot-form input {
+  width: 100%;
+  height: 46px;
+
+  padding: 0 14px;
+
+  background: #f4f5fa;
+  border: 1.5px solid #c5c9df;
+  border-radius: 10px;
+
+  color: #101328;
+  font-size: 14px;
+  font-family: inherit;
+
+  outline: none;
+  box-sizing: border-box;
+
+  transition: border-color 0.2s,
+              box-shadow 0.2s;
+}
+
+.forgot-form input::placeholder {
+  color: #81899b;
+}
+
+.forgot-form input:focus {
+  border-color: #7825ae;
+  box-shadow: 0 0 0 3px #7825ae15;
+}
+
+/* =========================
+   INPUT KODE OTP
+========================= */
+
+.forgot-form .forgot-otp {
+  height: 58px;
+
+  text-align: center;
+
+  font-size: 27px;
+  font-weight: 600;
+  letter-spacing: 10px;
+
+  padding-left: 24px;
+}
+
+.forgot-otp::placeholder {
+  color: #a6adbc;
+}
+
+/* KIRIM ULANG KODE */
+
+.forgot-resend {
+  align-self: center;
+
+  margin: 5px 0 8px;
+  padding: 5px;
+
+  background: transparent;
+  border: none;
+
+  font-size: 13px;
+  font-weight: 600;
+
+  color: #7825ae;
+
+  cursor: pointer;
+}
+
+.forgot-resend:hover {
+  text-decoration: underline;
+}
+
+/* =========================
+   INPUT PASSWORD BARU
+========================= */
+
+.forgot-password-wrapper {
+  position: relative;
+}
+
+.forgot-password-wrapper input {
+  padding-right: 45px;
+}
+
+.forgot-eye {
+  position: absolute;
+
+  top: 50%;
+  right: 13px;
+
+  transform: translateY(-50%);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: transparent;
+  border: none;
+
+  color: #697386;
+  cursor: pointer;
+}
+
+.forgot-eye:hover {
+  color: #7825ae;
+}
+
+/* =========================
+   TOMBOL UTAMA MODAL
+========================= */
+
+.forgot-primary {
+  width: 100%;
+  min-height: 46px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 12px 16px;
+  margin-top: 10px;
+
+  background: #7825ae;
+  border: none;
+  border-radius: 10px;
+
+  color: #ffffff;
+
+  font-size: 14px;
+  font-weight: 600;
+  font-family: inherit;
+
+  cursor: pointer;
+
+  transition: background 0.2s,
+              transform 0.2s;
+}
+
+.forgot-primary:hover {
+  background: #652094;
+}
+
+.forgot-primary:active {
+  transform: scale(0.98);
+}
+
+/* TOMBOL KEMBALI */
+
+.forgot-back {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  width: 100%;
+
+  margin-top: 20px;
+  padding: 5px;
+
+  background: transparent;
+  border: none;
+
+  color: #005456;
+
+  font-size: 13px;
+  font-weight: 600;
+
+  cursor: pointer;
+}
+
+.forgot-back:hover {
+  color: #00796b;
+  text-decoration: underline;
+}
+
+/* =========================
+   PESAN ERROR DAN INFORMASI
+========================= */
+
+.forgot-error {
+  background: #fff0f0;
+
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+
+  padding: 10px 12px;
+
+  color: #b91c1c;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.forgot-message {
+  background: #e9f8f3;
+
+  border: 1px solid #cce8dc;
+  border-radius: 8px;
+
+  padding: 10px 12px;
+
+  color: #006b53;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.forgot-demo-note {
+  background: #e9f5f0;
+
+  border: 1px solid #cee9dd;
+  border-radius: 10px;
+
+  padding: 12px 14px;
+  margin-bottom: 15px;
+
+  color: #006b53;
+
+  font-size: 12px;
+  line-height: 1.7;
+  text-align: center;
+}
+
+.forgot-demo-note strong {
+  font-weight: 700;
+}
+
+/* =========================
+   ANIMASI POP-UP
+========================= */
+
+@keyframes forgotOverlayIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes forgotModalIn {
+  from {
+    opacity: 0;
+    transform: translateY(15px) scale(0.96);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .forgot-overlay,
+  .forgot-modal {
+    animation: none;
+  }
+}
+
+/* =========================
+   RESPONSIVE LAPTOP
+========================= */
+
+@media (max-width: 900px) {
+  .brand-logo {
+    width: 60px;
+    height: 75px;
+  }
+
+  .brand-text h1 {
+    font-size: 24px;
+  }
+
+  .brand-text p {
+    font-size: 13px;
+  }
+
+  .form-panel {
+    padding: 28px;
+  }
+}
+
+/* =========================
+   RESPONSIVE TABLET
+========================= */
+
+@media (max-width: 768px) {
+  .login-page {
+    padding: 16px;
+  }
+
+  .login-container {
+    flex-direction: column;
+    max-width: 480px;
+  }
+
+  .brand-panel,
+  .form-panel {
+    width: 100%;
+  }
+
+  .brand-panel {
+    min-height: 200px;
+  }
+
+  .form-panel {
+    padding: 28px;
+  }
+
+  .login-options {
+    flex-wrap: wrap;
+  }
+}
+
+/* =========================
+   RESPONSIVE POP-UP MOBILE
+========================= */
+
+@media (max-width: 480px) {
+  .forgot-overlay {
+    padding: 16px;
+  }
+
+  .forgot-modal {
+    max-width: 100%;
+    max-height: calc(100dvh - 32px);
+
+    padding: 28px 22px;
+
+    border-radius: 18px;
+  }
+
+  .forgot-modal h2 {
+    font-size: 22px;
+  }
+
+  .forgot-subtitle {
+    font-size: 13px;
+  }
+
+  .forgot-icon {
+    width: 65px;
+    height: 65px;
+  }
+
+  .forgot-progress {
+    margin-bottom: 20px;
+  }
+
+  .forgot-form .forgot-otp {
+    font-size: 24px;
+    letter-spacing: 8px;
+  }
+}
