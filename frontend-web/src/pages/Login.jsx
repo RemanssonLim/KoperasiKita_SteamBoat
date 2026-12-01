@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+
 import {
   Mail,
   LockKeyhole,
@@ -12,19 +13,32 @@ import {
 } from "lucide-react";
 
 import { useNavigate } from "react-router-dom";
+
+import RegisterModal from "../components/RegisterModal";
+
 import "./Login.css";
 
 export default function Login() {
 
   const navigate = useNavigate();
 
-  /* STATE LOGIN */
+  /* =========================
+     STATE LOGIN
+  ========================= */
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
 
-  /* STATE LUPA KATA SANDI */
+  /* =========================
+     STATE REGISTRASI
+  ========================= */
+
+  const [showRegister, setShowRegister] = useState(false);
+
+  /* =========================
+     STATE LUPA KATA SANDI
+  ========================= */
 
   const [showForgot, setShowForgot] = useState(false);
   const [forgotStep, setForgotStep] = useState(1);
@@ -43,27 +57,56 @@ export default function Login() {
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
 
-  /* LOGIN ADMIN DEMO */
+  /* =========================
+     LOGIN ADMIN DEMO
+  ========================= */
 
   const handleLogin = (e) => {
+
     e.preventDefault();
 
     if (
       email === "admin@koperasikita.id" &&
       password === "admin123"
     ) {
+
       sessionStorage.setItem("adminDemo", "true");
 
       navigate("/dashboard", { replace: true });
+
     } else {
+
       alert("Email atau kata sandi salah.");
+
     }
   };
 
-  /* BUKA POP-UP */
+  /* =========================
+     BUKA REGISTRASI
+  ========================= */
+
+  const openRegister = () => {
+
+    setShowForgot(false);
+    setShowRegister(true);
+
+  };
+
+  /* TUTUP REGISTRASI */
+
+  const closeRegister = () => {
+
+    setShowRegister(false);
+
+  };
+
+  /* =========================
+     BUKA LUPA KATA SANDI
+  ========================= */
 
   const openForgot = () => {
 
+    setShowRegister(false);
     setForgotStep(1);
     setResetEmail(email);
     setOtp("");
@@ -103,7 +146,9 @@ export default function Login() {
     const handleEscape = (e) => {
 
       if (e.key === "Escape") {
+
         closeForgot();
+
       }
 
     };
@@ -111,14 +156,19 @@ export default function Login() {
     window.addEventListener("keydown", handleEscape);
 
     return () => {
+
       window.removeEventListener("keydown", handleEscape);
+
     };
 
   }, [showForgot]);
 
-  /* STEP 1: EMAIL DEMO */
+  /* =========================
+     STEP 1: EMAIL DEMO
+  ========================= */
 
   const handleSendOtp = (e) => {
+
     e.preventDefault();
 
     setError("");
@@ -128,8 +178,10 @@ export default function Login() {
       resetEmail.trim().toLowerCase() !==
       "admin@koperasikita.id"
     ) {
+
       setError("Gunakan alamat email admin demo.");
       return;
+
     }
 
     setOtp("");
@@ -137,29 +189,36 @@ export default function Login() {
 
   };
 
-  /* STEP 2: VERIFIKASI OTP DEMO */
+  /* =========================
+     STEP 2: VERIFIKASI OTP
+  ========================= */
 
   const handleVerifyOtp = (e) => {
+
     e.preventDefault();
 
     setError("");
     setMessage("");
 
     if (otp.length !== 6) {
+
       setError("Masukkan 6 digit kode verifikasi.");
       return;
+
     }
 
     if (otp !== "123456") {
+
       setError("Kode verifikasi demo tidak sesuai.");
       return;
+
     }
 
     setForgotStep(3);
 
   };
 
-  /* KIRIM ULANG OTP DEMO */
+  /* KIRIM ULANG OTP */
 
   const handleResendOtp = () => {
 
@@ -169,27 +228,34 @@ export default function Login() {
 
   };
 
-  /* STEP 3: RESET KATA SANDI DEMO */
+  /* =========================
+     STEP 3: RESET PASSWORD
+  ========================= */
 
   const handleResetPassword = (e) => {
+
     e.preventDefault();
 
     setError("");
 
     if (newPassword.length < 8) {
+
       setError("Kata sandi minimal 8 karakter.");
       return;
+
     }
 
     if (newPassword !== confirmPassword) {
+
       setError("Konfirmasi kata sandi tidak sesuai.");
       return;
+
     }
 
     /*
-      SIMULASI FRONTEND SAJA.
-      Kata sandi baru tidak disimpan di localStorage.
-      Perubahan kata sandi nyata membutuhkan backend.
+      SIMULASI FRONTEND.
+      Kata sandi tidak disimpan ke localStorage.
+      Reset sebenarnya membutuhkan backend.
     */
 
     setNewPassword("");
@@ -198,7 +264,9 @@ export default function Login() {
 
   };
 
-  /* KEMBALI KE STEP SEBELUMNYA */
+  /* =========================
+     KEMBALI KE STEP SEBELUMNYA
+  ========================= */
 
   const handleBack = () => {
 
@@ -206,13 +274,17 @@ export default function Login() {
     setMessage("");
 
     if (forgotStep === 1) {
+
       closeForgot();
+
     } else {
 
       if (forgotStep === 3) {
+
         setNewPassword("");
         setConfirmPassword("");
         setOtp("");
+
       }
 
       setForgotStep((prev) => prev - 1);
@@ -222,14 +294,17 @@ export default function Login() {
   };
 
   return (
+
     <main className="login-page">
 
       <div
         className="login-container"
-        inert={showForgot ? true : undefined}
+        inert={showForgot || showRegister ? true : undefined}
       >
 
-        {/* PANEL KIRI */}
+        {/* =========================
+            PANEL KIRI
+        ========================= */}
 
         <section className="brand-panel">
 
@@ -239,7 +314,9 @@ export default function Login() {
               className="brand-logo"
               viewBox="0 0 100 115"
             >
+
               <defs>
+
                 <linearGradient
                   id="shieldGradient"
                   x1="0"
@@ -247,6 +324,7 @@ export default function Login() {
                   x2="1"
                   y2="1"
                 >
+
                   <stop
                     offset="0%"
                     stopColor="#00D5B8"
@@ -256,7 +334,9 @@ export default function Login() {
                     offset="100%"
                     stopColor="#007F78"
                   />
+
                 </linearGradient>
+
               </defs>
 
               <path
@@ -283,9 +363,13 @@ export default function Login() {
               <h1>KoperasiKita</h1>
 
               <p>
+
                 Koperasi Mahasiswa &amp;
+
                 <br />
+
                 Ekosistem Kampus
+
               </p>
 
             </div>
@@ -299,6 +383,7 @@ export default function Login() {
             viewBox="0 0 600 240"
             preserveAspectRatio="none"
           >
+
             <path
               d="M0 160 C150 20 220 230 370 110
                  S530 0 600 10 V240 H0Z"
@@ -317,14 +402,18 @@ export default function Login() {
 
         </section>
 
-        {/* PANEL KANAN */}
+        {/* =========================
+            PANEL LOGIN KANAN
+        ========================= */}
 
         <section className="form-panel">
 
           <h2>Login Admin</h2>
 
           <p className="login-subtitle">
+
             Masuk untuk mengelola sistem koperasi.
+
           </p>
 
           <form onSubmit={handleLogin}>
@@ -335,8 +424,11 @@ export default function Login() {
               htmlFor="email"
               className="field-label"
             >
+
               <Mail size={20} />
+
               Email Admin
+
             </label>
 
             <input
@@ -357,8 +449,11 @@ export default function Login() {
               htmlFor="password"
               className="field-label"
             >
+
               <LockKeyhole size={20} />
+
               Kata Sandi
+
             </label>
 
             <div className="password-wrapper">
@@ -387,10 +482,12 @@ export default function Login() {
                   setShowPassword(!showPassword)
                 }
               >
+
                 {showPassword
                   ? <EyeOff size={22} />
                   : <Eye size={22} />
                 }
+
               </button>
 
             </div>
@@ -412,7 +509,9 @@ export default function Login() {
                 className="forgot-password"
                 onClick={openForgot}
               >
+
                 Lupa kata sandi?
+
               </button>
 
             </div>
@@ -423,8 +522,29 @@ export default function Login() {
               type="submit"
               className="login-button"
             >
+
               Masuk
+
             </button>
+
+            {/* =========================
+                BELUM PUNYA AKUN
+            ========================= */}
+
+            <div className="login-register">
+
+              <span>Belum punya akun?</span>
+
+              <button
+                type="button"
+                onClick={openRegister}
+              >
+
+                Buat akun
+
+              </button>
+
+            </div>
 
           </form>
 
@@ -432,7 +552,9 @@ export default function Login() {
 
       </div>
 
-      {/* POP-UP LUPA KATA SANDI */}
+      {/* =========================
+          POP-UP LUPA KATA SANDI
+      ========================= */}
 
       {showForgot && (
 
@@ -457,7 +579,9 @@ export default function Login() {
               aria-label="Tutup pop-up"
               onClick={closeForgot}
             >
+
               <X size={23} />
+
             </button>
 
             {/* INDIKATOR STEP */}
@@ -481,7 +605,9 @@ export default function Login() {
 
             )}
 
-            {/* STEP 1: MASUKKAN EMAIL */}
+            {/* =========================
+                STEP 1: MASUKKAN EMAIL
+            ========================= */}
 
             {forgotStep === 1 && (
 
@@ -494,7 +620,9 @@ export default function Login() {
                 </div>
 
                 <h2 id="forgot-title">
+
                   Lupa Kata Sandi?
+
                 </h2>
 
                 <p className="forgot-subtitle">
@@ -523,8 +651,10 @@ export default function Login() {
                     placeholder="admin@koperasikita.id"
                     value={resetEmail}
                     onChange={(e) => {
+
                       setResetEmail(e.target.value);
                       setError("");
+
                     }}
                     autoFocus
                     required
@@ -536,7 +666,9 @@ export default function Login() {
                       className="forgot-error"
                       role="alert"
                     >
+
                       {error}
+
                     </p>
 
                   )}
@@ -545,7 +677,9 @@ export default function Login() {
                     type="submit"
                     className="forgot-primary"
                   >
+
                     Kirim Kode Verifikasi
+
                   </button>
 
                 </form>
@@ -554,7 +688,9 @@ export default function Login() {
 
             )}
 
-            {/* STEP 2: VERIFIKASI OTP */}
+            {/* =========================
+                STEP 2: VERIFIKASI OTP
+            ========================= */}
 
             {forgotStep === 2 && (
 
@@ -567,7 +703,9 @@ export default function Login() {
                 </div>
 
                 <h2 id="forgot-title">
+
                   Verifikasi Kode OTP
+
                 </h2>
 
                 <p className="forgot-subtitle">
@@ -631,7 +769,9 @@ export default function Login() {
                       className="forgot-error"
                       role="alert"
                     >
+
                       {error}
+
                     </p>
 
                   )}
@@ -642,7 +782,9 @@ export default function Login() {
                       className="forgot-message"
                       role="status"
                     >
+
                       {message}
+
                     </p>
 
                   )}
@@ -652,14 +794,18 @@ export default function Login() {
                     className="forgot-resend"
                     onClick={handleResendOtp}
                   >
+
                     Kirim ulang kode
+
                   </button>
 
                   <button
                     type="submit"
                     className="forgot-primary"
                   >
+
                     Verifikasi
+
                   </button>
 
                 </form>
@@ -668,7 +814,9 @@ export default function Login() {
 
             )}
 
-            {/* STEP 3: KATA SANDI BARU */}
+            {/* =========================
+                STEP 3: KATA SANDI BARU
+            ========================= */}
 
             {forgotStep === 3 && (
 
@@ -681,7 +829,9 @@ export default function Login() {
                 </div>
 
                 <h2 id="forgot-title">
+
                   Atur Ulang Kata Sandi
+
                 </h2>
 
                 <p className="forgot-subtitle">
@@ -809,7 +959,9 @@ export default function Login() {
                       className="forgot-error"
                       role="alert"
                     >
+
                       {error}
+
                     </p>
 
                   )}
@@ -818,7 +970,9 @@ export default function Login() {
                     type="submit"
                     className="forgot-primary"
                   >
+
                     Reset Kata Sandi
+
                   </button>
 
                 </form>
@@ -827,7 +981,9 @@ export default function Login() {
 
             )}
 
-            {/* STEP 4: KONFIRMASI BERHASIL */}
+            {/* =========================
+                STEP 4: KONFIRMASI
+            ========================= */}
 
             {forgotStep === 4 && (
 
@@ -840,7 +996,9 @@ export default function Login() {
                 </div>
 
                 <h2 id="forgot-title">
+
                   Simulasi Berhasil!
+
                 </h2>
 
                 <p className="forgot-subtitle">
@@ -863,7 +1021,9 @@ export default function Login() {
                   className="forgot-primary"
                   onClick={closeForgot}
                 >
+
                   Kembali ke Login
+
                 </button>
 
               </>
@@ -897,6 +1057,20 @@ export default function Login() {
 
       )}
 
+      {/* =========================
+          POP-UP REGISTRASI AKUN
+      ========================= */}
+
+      {showRegister && (
+
+        <RegisterModal
+          onClose={closeRegister}
+        />
+
+      )}
+
     </main>
+
   );
+
 }

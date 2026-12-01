@@ -804,5 +804,43 @@
   .forgot-form .forgot-otp {
     font-size: 24px;
     letter-spacing: 8px;
-  }
+  }     
+}
+
+/* =========================
+   BELUM PUNYA AKUN
+========================= */
+
+.login-register {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+
+  margin-top: 22px;
+  padding-top: 18px;
+
+  border-top: 1px solid #dfe2eb;
+
+  color: #62697b;
+  font-size: 13px;
+}
+
+.login-register button {
+  padding: 0;
+
+  background: transparent;
+  border: none;
+
+  font-size: 13px;
+  font-weight: 600;
+  font-family: inherit;
+
+  color: #7825ae;
+  cursor: pointer;
+}
+
+.login-register button:hover {
+  text-decoration: underline;
 }
