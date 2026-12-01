@@ -1,0 +1,1047 @@
+/* =========================
+   LAYOUT UTAMA ADMIN
+========================= */
+
+.admin-layout {
+  --sidebar-width: 250px;
+  --admin-green: #006b53;
+  --admin-purple: #9168b6;
+  --admin-bg: #eef2f8;
+
+  display: flex;
+  min-height: 100dvh;
+  background: var(--admin-bg);
+  color: #101328;
+  font-family: "Inter", sans-serif;
+}
+
+.admin-main {
+  margin-left: var(--sidebar-width);
+  width: calc(100% - var(--sidebar-width));
+  min-width: 0;
+}
+
+.admin-layout [hidden] {
+  display: none !important;
+}
+
+/* =========================
+   SIDEBAR
+========================= */
+
+.admin-sidebar {
+  position: fixed;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: var(--sidebar-width);
+  background: linear-gradient(
+    155deg,
+    #005456,
+    #003f42
+  );
+  color: white;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+  overflow-y: auto;
+  z-index: 100;
+  scrollbar-width: thin;
+  scrollbar-color: #398b89 transparent;
+}
+
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 22px 20px 28px;
+  position: relative;
+  z-index: 2;
+}
+
+.sidebar-logo {
+  width: 48px;
+  height: 58px;
+  flex-shrink: 0;
+}
+
+.sidebar-brand h2 {
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.6px;
+  margin-bottom: 4px;
+}
+
+.sidebar-brand p {
+  font-size: 12px;
+  line-height: 1.45;
+  color: #e4f7f6;
+}
+
+.sidebar-label {
+  font-size: 13px;
+  font-weight: 600;
+  margin: 0 22px 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #ffffff25;
+}
+
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  padding: 0 12px 18px;
+  gap: 3px;
+  position: relative;
+  z-index: 2;
+}
+
+.sidebar-menu {
+  width: 100%;
+  min-height: 43px;
+  padding: 10px 17px;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  border: none;
+  border-radius: 9px;
+  color: white;
+  background: transparent;
+  text-align: left;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.sidebar-menu svg {
+  flex-shrink: 0;
+}
+
+.sidebar-menu:hover {
+  background: #ffffff15;
+}
+
+.sidebar-menu.active {
+  background: linear-gradient(
+    120deg,
+    #8741ba,
+    #9168b6
+  );
+  box-shadow: 0 3px 12px #00000015;
+}
+
+.sidebar-wave {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 150px;
+  pointer-events: none;
+}
+
+/* SCROLLBAR SIDEBAR */
+
+.admin-sidebar::-webkit-scrollbar {
+  width: 5px;
+}
+
+.admin-sidebar::-webkit-scrollbar-thumb {
+  background: #398b89;
+  border-radius: 10px;
+}
+
+.admin-sidebar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* =========================
+   HEADER ADMIN
+========================= */
+
+.admin-header {
+  height: 64px;
+  background: #f3f5fc;
+  border-bottom: 1px solid #d6e0ee;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  padding: 0 24px;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  box-shadow: 0 3px 12px #33415508;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.header-wrapper {
+  position: relative;
+}
+
+.notification-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  color: #101328;
+  cursor: pointer;
+}
+
+.header-divider {
+  width: 1px;
+  height: 30px;
+  background: #cbd5e1;
+}
+
+.admin-profile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: transparent;
+  border: none;
+  color: #101328;
+  cursor: pointer;
+  text-align: left;
+}
+
+.admin-profile:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.profile-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #005456;
+  color: white;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.profile-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.profile-info strong {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.profile-info span {
+  font-size: 12px;
+}
+
+/* DROPDOWN PROFIL & NOTIFIKASI */
+
+.profile-dropdown,
+.notification-dropdown {
+  position: absolute;
+  top: calc(100% + 16px);
+  right: 0;
+  width: 240px;
+  background: white;
+  border: 1px solid #d6e0ee;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px #10132815;
+  padding: 14px;
+  z-index: 150;
+}
+
+.dropdown-info {
+  padding: 8px 4px 14px;
+  border-bottom: 1px solid #e4e8ef;
+}
+
+.dropdown-info strong {
+  font-size: 14px;
+}
+
+.dropdown-info p {
+  font-size: 12px;
+  color: #697386;
+  margin-top: 5px;
+}
+
+.profile-dropdown button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: none;
+  background: transparent;
+  padding: 12px 4px 4px;
+  color: #dc2626;
+  cursor: pointer;
+}
+
+.notification-dropdown h4 {
+  font-size: 15px;
+}
+
+.notification-empty {
+  padding: 24px 0;
+  text-align: center;
+  color: #94a3b8;
+}
+
+.notification-empty p {
+  font-size: 13px;
+  margin-top: 10px;
+}
+
+/* =========================
+   KONTEN DASHBOARD
+========================= */
+
+.dashboard-content {
+  padding: 18px 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+  min-width: 0;
+}
+
+.dashboard-heading h1 {
+  font-size: 27px;
+  font-weight: 700;
+  letter-spacing: -0.7px;
+  margin-bottom: 5px;
+}
+
+.dashboard-heading p {
+  font-size: 14px;
+  color: #475569;
+  line-height: 1.5;
+}
+
+/* =========================
+   KARTU RINGKASAN
+========================= */
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.summary-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 96px;
+  padding: 15px 12px;
+  border: 1px solid #ffffff;
+  border-radius: 14px;
+  min-width: 0;
+}
+
+.summary-card.green {
+  background: linear-gradient(
+    135deg,
+    #e9f8f3,
+    #d4f0e7
+  );
+}
+
+.summary-card.purple {
+  background: linear-gradient(
+    135deg,
+    #f3eefb,
+    #e8d9f8
+  );
+}
+
+.summary-card.red {
+  background: linear-gradient(
+    135deg,
+    #fff1f2,
+    #fce1e5
+  );
+}
+
+.summary-icon {
+  width: 51px;
+  height: 51px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.green .summary-icon {
+  color: #006b53;
+  background: #cceee2;
+}
+
+.purple .summary-icon {
+  color: #9168b6;
+  background: #e4d2f6;
+}
+
+.red .summary-icon {
+  color: #dc2626;
+  background: #fecdd3;
+}
+
+.summary-info {
+  min-width: 0;
+}
+
+.summary-info h3 {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  margin-bottom: 7px;
+}
+
+.summary-info strong {
+  font-size: 24px;
+  font-weight: 700;
+}
+
+/* NOMINAL DINAMIS */
+
+.dashboard-content .summary-info strong {
+  font-size: clamp(15px, 1.5vw, 24px);
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+}
+
+/* =========================
+   GRID TABEL
+========================= */
+
+.dashboard-middle-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.07fr);
+  gap: 15px;
+}
+
+.dashboard-table-card {
+  min-width: 0;
+  background: #f9fafc;
+  border: 1px solid #d6e0ee;
+  border-radius: 14px;
+  padding: 13px;
+  box-shadow: 0 4px 8px #1e293b08;
+}
+
+.table-card-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.table-title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.table-title svg {
+  color: #0db223;
+  flex-shrink: 0;
+}
+
+.table-title h2 {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.4px;
+}
+
+.view-all {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  border: none;
+  background: transparent;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: #7825ae;
+  cursor: pointer;
+}
+
+.view-all:hover {
+  text-decoration: underline;
+}
+
+/* =========================
+   TABEL DASHBOARD
+========================= */
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 12px;
+}
+
+.admin-table thead th {
+  background: #e7ebf3;
+  padding: 10px 9px;
+  font-size: 11px;
+  font-weight: 700;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.admin-table thead th:first-child {
+  border-radius: 7px 0 0 7px;
+}
+
+.admin-table thead th:last-child {
+  border-radius: 0 7px 7px 0;
+}
+
+.admin-table tbody td {
+  vertical-align: middle;
+}
+
+/* =========================
+   DATA DINAMIS DASHBOARD
+========================= */
+
+.dashboard-data-row td {
+  padding: 13px 9px;
+  border-bottom: 1px solid #e2e8f0;
+  font-size: 12px;
+  vertical-align: middle;
+  line-height: 1.5;
+}
+
+.dashboard-data-row:hover {
+  background: #f2f5fa;
+}
+
+.dashboard-data-row:last-child td {
+  border-bottom: none;
+}
+
+/* TOMBOL TINJAU */
+
+.dashboard-review {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 11px;
+  border: 1px solid #9168b6;
+  border-radius: 6px;
+  background: transparent;
+  color: #8054a9;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.dashboard-review:hover {
+  background: #ede3fa;
+}
+
+/* =========================
+   STATUS TRANSAKSI
+========================= */
+
+.dashboard-status {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.dashboard-status.berhasil {
+  background: #d5f6de;
+  color: #087b29;
+}
+
+.dashboard-status.diproses,
+.dashboard-status.menunggu {
+  background: #fff1bd;
+  color: #946200;
+}
+
+.dashboard-status.ditolak,
+.dashboard-status.gagal {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.dashboard-status.aktif,
+.dashboard-status.disetujui,
+.dashboard-status.selesai {
+  background: #d5f6de;
+  color: #087b29;
+}
+
+.dashboard-status.dibatalkan {
+  background: #e5e7eb;
+  color: #64748b;
+}
+
+/* =========================
+   EMPTY STATE
+========================= */
+
+.empty-state {
+  min-height: 127px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 16px 10px;
+}
+
+.empty-state svg {
+  color: #b5c0d1;
+  margin-bottom: 10px;
+}
+
+.empty-state h3 {
+  color: #657084;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 5px;
+}
+
+.empty-state p {
+  color: #788397;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.dashboard-content > .dashboard-table-card
+.empty-state {
+  min-height: 132px;
+}
+
+/* =========================
+   MENU PERSETUJUAN
+========================= */
+
+.approval-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 100px;
+  min-width: 0;
+  padding: 15px;
+  border: 1px solid #d6e0ee;
+  border-radius: 14px;
+  background: #f9fafc;
+  color: #101328;
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.approval-card:hover {
+  background: #ede5f6;
+  border-color: #9168b6;
+}
+
+.approval-card strong {
+  font-size: 13px;
+}
+
+.approval-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  background: #dff4ea;
+  color: #006b53;
+  flex-shrink: 0;
+}
+
+.approval-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.approval-info strong {
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.approval-info p {
+  margin-top: 5px;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.approval-card > svg {
+  flex-shrink: 0;
+  color: #9168b6;
+}
+
+/* =========================
+   HALAMAN SEMENTARA
+========================= */
+
+.coming-soon {
+  min-height: 350px;
+  background: #f9fafc;
+  border: 1px solid #d6e0ee;
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 14px;
+  padding: 24px;
+  color: #64748b;
+}
+
+.coming-soon h2 {
+  font-size: 20px;
+  color: #101328;
+}
+
+.coming-soon p {
+  font-size: 14px;
+}
+
+.coming-soon button {
+  border: none;
+  border-radius: 8px;
+  background: #7825ae;
+  color: white;
+  padding: 12px 18px;
+  cursor: pointer;
+}
+
+/* =========================
+   RESPONSIVE LAPTOP
+========================= */
+
+@media (max-width: 1200px) {
+
+  .admin-layout {
+    --sidebar-width: 225px;
+  }
+
+  .sidebar-brand {
+    padding: 20px 15px 24px;
+  }
+
+  .sidebar-brand h2 {
+    font-size: 18px;
+  }
+
+  .sidebar-brand p {
+    font-size: 11px;
+  }
+
+  .sidebar-menu {
+    font-size: 13px;
+    gap: 12px;
+  }
+
+  .summary-card {
+    gap: 8px;
+    padding: 12px 10px;
+  }
+
+  .summary-icon {
+    width: 43px;
+    height: 43px;
+  }
+
+  .summary-icon svg {
+    width: 26px;
+    height: 26px;
+  }
+
+  .summary-info h3 {
+    font-size: 12px;
+  }
+
+  .table-title h2 {
+    font-size: 15px;
+  }
+
+  .dashboard-data-row td {
+    font-size: 11px;
+    padding: 11px 8px;
+  }
+
+  .approval-card {
+    padding: 12px;
+    gap: 8px;
+  }
+
+  .approval-icon {
+    width: 40px;
+    height: 40px;
+  }
+
+  .approval-info strong {
+    font-size: 12px;
+  }
+
+}
+
+/* =========================
+   RESPONSIVE TABLET
+========================= */
+
+@media (max-width: 1050px) {
+
+  .summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dashboard-middle-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard-content .summary-info strong {
+    font-size: 20px;
+  }
+
+}
+
+/* =========================
+   RESPONSIVE MOBILE
+========================= */
+
+@media (max-width: 700px) {
+
+  .admin-layout {
+    --sidebar-width: 65px;
+  }
+
+  .sidebar-brand {
+    justify-content: center;
+    padding: 15px 0;
+  }
+
+  .sidebar-logo {
+    width: 35px;
+    height: 43px;
+  }
+
+  .sidebar-brand > div,
+  .sidebar-label,
+  .sidebar-menu span,
+  .sidebar-wave {
+    display: none;
+  }
+
+  .sidebar-nav {
+    padding: 8px;
+  }
+
+  .sidebar-menu {
+    justify-content: center;
+    padding: 12px 0;
+  }
+
+  .dashboard-content {
+    padding: 12px;
+  }
+
+  .dashboard-heading h1 {
+    font-size: 23px;
+  }
+
+  .summary-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .profile-info {
+    display: none;
+  }
+
+  .admin-header {
+    padding: 0 15px;
+  }
+
+  .table-card-heading {
+    flex-wrap: wrap;
+  }
+
+  .dashboard-data-row td {
+    white-space: nowrap;
+  }
+
+  .dashboard-content .summary-info strong {
+    font-size: 22px;
+  }
+
+  .approval-card {
+    min-height: 85px;
+  }
+
+  .header-actions {
+    gap: 12px;
+  }
+
+}
+
+/* =========================
+   REVISI SIDEBAR DASHBOARD
+========================= */
+
+.admin-layout {
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0;
+  padding: 0;
+}
+
+.admin-sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+
+  width: var(--sidebar-width);
+  height: 100vh;
+  height: 100dvh;
+
+  margin: 0;
+  padding: 0;
+  border: none;
+  box-sizing: border-box;
+
+  background: linear-gradient(
+    155deg,
+    #005456,
+    #003f42
+  );
+
+  display: flex;
+  flex-direction: column;
+
+  overflow-x: hidden;
+  overflow-y: hidden;
+
+  scrollbar-width: none;
+  isolation: isolate;
+}
+
+.admin-sidebar::-webkit-scrollbar {
+  display: none;
+  width: 0;
+}
+
+/* BAGIAN LOGO DAN BRAND */
+
+.sidebar-brand {
+  flex-shrink: 0;
+  position: relative;
+  z-index: 2;
+}
+
+.sidebar-label {
+  flex-shrink: 0;
+  position: relative;
+  z-index: 2;
+}
+
+/* NAVIGASI SIDEBAR */
+
+.sidebar-nav {
+  flex: 1;
+  min-height: 0;
+
+  display: flex;
+  flex-direction: column;
+
+  overflow-y: auto;
+  overflow-x: hidden;
+
+  padding-bottom: 18px;
+
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+
+  position: relative;
+  z-index: 2;
+}
+
+.sidebar-nav::-webkit-scrollbar {
+  display: none;
+  width: 0;
+}
+
+/* MENU SIDEBAR */
+
+.sidebar-menu {
+  flex-shrink: 0;
+  box-sizing: border-box;
+}
+
+.sidebar-menu.active {
+  background: linear-gradient(
+    120deg,
+    #8741ba,
+    #9168b6
+  );
+
+  box-shadow: 0 3px 12px #00000015;
+}
+
+/* MOTIF GELOMBANG BAGIAN BAWAH */
+
+.sidebar-wave {
+  position: absolute;
+
+  left: 0;
+  right: 0;
+  bottom: -1px;
+
+  width: 100%;
+  height: 150px;
+
+  margin: 0;
+  padding: 0;
+
+  display: block;
+
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* KONTEN UTAMA */
+
+.admin-main {
+  min-height: 100dvh;
+  box-sizing: border-box;
+}
+
+/* RESPONSIVE MOBILE */
+
+@media (max-width: 700px) {
+  .sidebar-wave {
+    display: none;
+  }
+
+  .sidebar-nav {
+    padding: 8px;
+  }
+}
