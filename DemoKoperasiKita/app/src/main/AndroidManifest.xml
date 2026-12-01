@@ -12,15 +12,28 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.DemoKoperasiKita">
 
+        <!-- SPLASH SCREEN -->
+
         <activity
-            android:name=".ui.auth.LoginActivity"
-            android:exported="true"
-            android:windowSoftInputMode="adjustResize">
+            android:name=".ui.auth.SplashActivity"
+            android:exported="true">
+
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
+
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+
         </activity>
+
+        <!-- LOGIN PENGGUNA -->
+
+        <activity
+            android:name=".ui.auth.LoginActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- BERANDA PENGGUNA -->
 
         <activity
             android:name=".MainActivity"
