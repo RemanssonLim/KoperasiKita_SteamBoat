@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- MENU AKTIF -->
+
+    <item
+        android:state_checked="true"
+        android:color="@color/kk_teal" />
+
+    <!-- MENU TIDAK AKTIF -->
+
+    <item
+        android:color="@color/kk_text_secondary" />
+
+</selector>

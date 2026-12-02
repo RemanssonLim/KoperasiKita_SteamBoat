@@ -40,6 +40,12 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
+        <!-- NOTIFIKASI PENGGUNA -->
+
+        <activity
+            android:name=".ui.notification.NotificationActivity"
+            android:exported="false" />
+
     </application>
 
 </manifest>

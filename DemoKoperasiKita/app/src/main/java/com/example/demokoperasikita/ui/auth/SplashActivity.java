@@ -8,6 +8,7 @@ import android.os.Looper;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.demokoperasikita.R;
+import com.example.demokoperasikita.utils.WindowInsetsHelper;
 
 public class SplashActivity extends AppCompatActivity {
 
@@ -32,6 +33,17 @@ public class SplashActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
 
         setContentView(R.layout.activity_kk_splash);
+
+        // =====================================
+        // SAFE AREA PIXEL 10
+        // =====================================
+
+        WindowInsetsHelper.apply(
+                this,
+                R.color.kk_teal_dark,
+                false,
+                false
+        );
 
         if (getSupportActionBar() != null) {
             getSupportActionBar().hide();
