@@ -3,6 +3,7 @@ package com.example.demokoperasikita.adapter;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -19,55 +20,277 @@ import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 
-public class MutationAdapter extends RecyclerView.Adapter<MutationAdapter.ViewHolder> {
+public class MutationAdapter extends
+        RecyclerView.Adapter<MutationAdapter.ViewHolder> {
 
-    private final List<Mutation> mutations = new ArrayList<>();
-    private final SimpleDateFormat dateFormat = new SimpleDateFormat("dd MMM yyyy HH:mm", new Locale("in", "ID"));
+    private final List<Mutation> mutations =
+            new ArrayList<>();
 
-    public void setMutations(List<Mutation> newMutations) {
+    private final SimpleDateFormat dateFormat =
+            new SimpleDateFormat(
+                    "dd MMM yyyy HH:mm",
+                    new Locale("id", "ID")
+            );
+
+    // =========================================
+    // UPDATE DATA MUTASI
+    // =========================================
+
+    public void setMutations(
+            List<Mutation> newMutations
+    ) {
+
         mutations.clear();
-        if (newMutations != null) mutations.addAll(newMutations);
+
+        if (newMutations != null) {
+
+            mutations.addAll(newMutations);
+        }
+
         notifyDataSetChanged();
     }
 
+    // =========================================
+    // BUAT ITEM MUTASI
+    // =========================================
+
     @NonNull
     @Override
-    public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_mutation, parent, false);
+    public ViewHolder onCreateViewHolder(
+            @NonNull ViewGroup parent,
+            int viewType
+    ) {
+
+        View view =
+                LayoutInflater.from(parent.getContext())
+                        .inflate(
+                                R.layout.item_mutation,
+                                parent,
+                                false
+                        );
+
         return new ViewHolder(view);
     }
 
+    // =========================================
+    // TAMPILKAN DATA MUTASI
+    // =========================================
+
     @Override
-    public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
-        Mutation m = mutations.get(position);
-        holder.tvMutationDesc.setText(m.getDescription());
-        holder.tvMutationDate.setText(dateFormat.format(new Date(m.getTimestamp())));
+    public void onBindViewHolder(
+            @NonNull ViewHolder holder,
+            int position
+    ) {
 
-        boolean isCredit = "TOPUP".equals(m.getType()) || "ESCROW_RELEASE".equals(m.getType()) || "LOAN_DISBURSE".equals(m.getType()) || "RESIGN_REFUND".equals(m.getType());
+        Mutation mutation =
+                mutations.get(position);
 
-        String prefix = isCredit ? "+ " : "- ";
-        holder.tvMutationAmount.setText(prefix + KoperasiDemoRepository.formatRupiah(m.getAmount()));
+        // DESKRIPSI TRANSAKSI
+
+        holder.tvMutationDesc.setText(
+                mutation.getDescription()
+        );
+
+        // TANGGAL TRANSAKSI
+
+        holder.tvMutationDate.setText(
+
+                dateFormat.format(
+
+                        new Date(
+                                mutation.getTimestamp()
+                        )
+                )
+        );
+
+        // =====================================
+        // CEK TIPE TRANSAKSI
+        // LOGIKA BAWAAN PROJECT
+        // =====================================
+
+        String type =
+                mutation.getType();
+
+        boolean isCredit =
+
+                "TOPUP".equals(type)
+
+                        || "ESCROW_RELEASE".equals(type)
+
+                        || "LOAN_DISBURSE".equals(type)
+
+                        || "RESIGN_REFUND".equals(type);
+
+        // FORMAT NOMINAL
+
+        String prefix =
+                isCredit ? "+ " : "- ";
+
+        String amount =
+                prefix
+                        + KoperasiDemoRepository.formatRupiah(
+                        mutation.getAmount()
+                );
+
+        holder.tvMutationAmount.setText(amount);
+
+        // =====================================
+        // WARNA DAN IKON TRANSAKSI
+        // =====================================
 
         if (isCredit) {
-            holder.tvMutationAmount.setTextColor(ContextCompat.getColor(holder.itemView.getContext(), R.color.status_green));
+
+            applyCreditStyle(holder);
+
         } else {
-            holder.tvMutationAmount.setTextColor(ContextCompat.getColor(holder.itemView.getContext(), R.color.status_red));
+
+            applyDebitStyle(holder);
         }
     }
 
+    // =========================================
+    // TRANSAKSI MASUK
+    // =========================================
+
+    private void applyCreditStyle(
+            ViewHolder holder
+    ) {
+
+        int greenColor =
+                ContextCompat.getColor(
+                        holder.itemView.getContext(),
+                        R.color.kk_success
+                );
+
+        // IKON
+
+        holder.ivMutationIcon.setImageResource(
+                R.drawable.ic_kk_mutation_in
+        );
+
+        // BACKGROUND IKON
+
+        holder.ivMutationIcon.setBackgroundResource(
+                R.drawable.bg_kk_mutation_credit
+        );
+
+        // WARNA NOMINAL
+
+        holder.tvMutationAmount.setTextColor(
+                greenColor
+        );
+
+        // JENIS TRANSAKSI
+
+        holder.tvMutationType.setText(
+                "Saldo Masuk"
+        );
+
+        holder.tvMutationType.setTextColor(
+                greenColor
+        );
+    }
+
+    // =========================================
+    // TRANSAKSI KELUAR
+    // =========================================
+
+    private void applyDebitStyle(
+            ViewHolder holder
+    ) {
+
+        int redColor =
+                ContextCompat.getColor(
+                        holder.itemView.getContext(),
+                        R.color.kk_error
+                );
+
+        // IKON
+
+        holder.ivMutationIcon.setImageResource(
+                R.drawable.ic_kk_mutation_out
+        );
+
+        // BACKGROUND IKON
+
+        holder.ivMutationIcon.setBackgroundResource(
+                R.drawable.bg_kk_mutation_debit
+        );
+
+        // WARNA NOMINAL
+
+        holder.tvMutationAmount.setTextColor(
+                redColor
+        );
+
+        // JENIS TRANSAKSI
+
+        holder.tvMutationType.setText(
+                "Saldo Keluar"
+        );
+
+        holder.tvMutationType.setTextColor(
+                redColor
+        );
+    }
+
+    // =========================================
+    // JUMLAH ITEM
+    // =========================================
+
     @Override
     public int getItemCount() {
+
         return mutations.size();
     }
 
-    static class ViewHolder extends RecyclerView.ViewHolder {
-        TextView tvMutationDesc, tvMutationDate, tvMutationAmount;
+    // =========================================
+    // VIEW HOLDER
+    // =========================================
 
-        public ViewHolder(@NonNull View itemView) {
+    static class ViewHolder extends
+            RecyclerView.ViewHolder {
+
+        ImageView ivMutationIcon;
+
+        TextView tvMutationDesc;
+
+        TextView tvMutationDate;
+
+        TextView tvMutationAmount;
+
+        TextView tvMutationType;
+
+        public ViewHolder(
+                @NonNull View itemView
+        ) {
+
             super(itemView);
-            tvMutationDesc = itemView.findViewById(R.id.tvMutationDesc);
-            tvMutationDate = itemView.findViewById(R.id.tvMutationDate);
-            tvMutationAmount = itemView.findViewById(R.id.tvMutationAmount);
+
+            ivMutationIcon =
+                    itemView.findViewById(
+                            R.id.ivMutationIcon
+                    );
+
+            tvMutationDesc =
+                    itemView.findViewById(
+                            R.id.tvMutationDesc
+                    );
+
+            tvMutationDate =
+                    itemView.findViewById(
+                            R.id.tvMutationDate
+                    );
+
+            tvMutationAmount =
+                    itemView.findViewById(
+                            R.id.tvMutationAmount
+                    );
+
+            tvMutationType =
+                    itemView.findViewById(
+                            R.id.tvMutationType
+                    );
         }
     }
 }

@@ -4,8 +4,8 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -23,82 +23,339 @@ import com.example.demokoperasikita.repository.KoperasiDemoRepository;
 public class WalletFragment extends Fragment {
 
     private KoperasiDemoRepository repository;
-    private TextView tvWalletBalance, tvWalletDetail;
+
+    private TextView tvWalletBalance;
+    private TextView tvWalletDetail;
+
+    private TextView tvWalletEscrow;
+    private TextView tvWalletJaminan;
+    private TextView tvWalletSimpanan;
+
+    private LinearLayout layoutEmptyWallet;
+
+    private RecyclerView rvMutations;
+
     private MutationAdapter adapter;
 
     @Nullable
     @Override
-    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
-        return inflater.inflate(R.layout.fragment_wallet, container, false);
+    public View onCreateView(
+            @NonNull LayoutInflater inflater,
+            @Nullable ViewGroup container,
+            @Nullable Bundle savedInstanceState
+    ) {
+
+        return inflater.inflate(
+                R.layout.fragment_wallet,
+                container,
+                false
+        );
     }
 
     @Override
-    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+    public void onViewCreated(
+            @NonNull View view,
+            @Nullable Bundle savedInstanceState
+    ) {
+
         super.onViewCreated(view, savedInstanceState);
+
         repository = KoperasiDemoRepository.getInstance();
 
-        tvWalletBalance = view.findViewById(R.id.tvWalletBalance);
-        tvWalletDetail = view.findViewById(R.id.tvWalletDetail);
+        initializeViews(view);
 
-        RecyclerView rvMutations = view.findViewById(R.id.rvMutations);
-        rvMutations.setLayoutManager(new LinearLayoutManager(requireContext()));
-        adapter = new MutationAdapter();
-        rvMutations.setAdapter(adapter);
+        setupRecyclerView();
 
-        view.findViewById(R.id.btnTopUp).setOnClickListener(v -> {
-            User u = repository.getCurrentUser().getValue();
-            if (u == null || !u.isVerified()) {
-                showKycRequiredDialog();
-            } else {
-                Navigation.findNavController(view).navigate(R.id.topUpFragment);
-            }
-        });
-
-        view.findViewById(R.id.btnWithdraw).setOnClickListener(v -> {
-            User u = repository.getCurrentUser().getValue();
-            if (u == null || !u.isVerified()) {
-                showKycRequiredDialog();
-            } else {
-                Navigation.findNavController(view).navigate(R.id.withdrawFragment);
-            }
-        });
-
-        view.findViewById(R.id.btnResign).setOnClickListener(v -> {
-            User u = repository.getCurrentUser().getValue();
-            if (u == null || !u.isVerified()) {
-                showKycRequiredDialog();
-            } else {
-                Navigation.findNavController(view).navigate(R.id.resignFragment);
-            }
-        });
+        setupNavigation(view);
 
         observeRepository();
     }
 
-    private void observeRepository() {
-        repository.getCurrentUser().observe(getViewLifecycleOwner(), user -> {
-            if (user == null) return;
-            tvWalletBalance.setText(KoperasiDemoRepository.formatRupiah(user.getSaldoAktif()));
+    // =========================================
+    // INISIALISASI KOMPONEN
+    // =========================================
 
-            String detail = "Escrow: " + KoperasiDemoRepository.formatRupiah(user.getSaldoTertahan())
-                    + " • Jaminan: " + KoperasiDemoRepository.formatRupiah(user.getUangJaminan())
-                    + " • Simpanan: " + KoperasiDemoRepository.formatRupiah(user.getSimpananWajib());
-            tvWalletDetail.setText(detail);
-        });
+    private void initializeViews(View view) {
 
-        repository.getMutations().observe(getViewLifecycleOwner(), mutations -> {
-            adapter.setMutations(mutations);
-        });
+        tvWalletBalance =
+                view.findViewById(R.id.tvWalletBalance);
+
+        tvWalletDetail =
+                view.findViewById(R.id.tvWalletDetail);
+
+        tvWalletEscrow =
+                view.findViewById(R.id.tvWalletEscrow);
+
+        tvWalletJaminan =
+                view.findViewById(R.id.tvWalletJaminan);
+
+        tvWalletSimpanan =
+                view.findViewById(R.id.tvWalletSimpanan);
+
+        layoutEmptyWallet =
+                view.findViewById(R.id.layoutEmptyWallet);
+
+        rvMutations =
+                view.findViewById(R.id.rvMutations);
     }
 
+    // =========================================
+    // RECYCLER VIEW
+    // =========================================
+
+    private void setupRecyclerView() {
+
+        rvMutations.setLayoutManager(
+
+                new LinearLayoutManager(requireContext())
+        );
+
+        rvMutations.setNestedScrollingEnabled(false);
+
+        adapter = new MutationAdapter();
+
+        rvMutations.setAdapter(adapter);
+    }
+
+    // =========================================
+    // NAVIGASI MENU KOPERASIPAY
+    // =========================================
+
+    private void setupNavigation(View view) {
+
+        // TOP UP
+
+        view.findViewById(R.id.btnTopUp)
+                .setOnClickListener(v -> {
+
+                    navigateIfVerified(
+                            view,
+                            R.id.topUpFragment
+                    );
+                });
+
+        // TARIK SALDO
+
+        view.findViewById(R.id.btnWithdraw)
+                .setOnClickListener(v -> {
+
+                    navigateIfVerified(
+                            view,
+                            R.id.withdrawFragment
+                    );
+                });
+
+        // RESIGN
+
+        view.findViewById(R.id.btnResign)
+                .setOnClickListener(v -> {
+
+                    navigateIfVerified(
+                            view,
+                            R.id.resignFragment
+                    );
+                });
+    }
+
+    // =========================================
+    // VALIDASI KYC SEBELUM TRANSAKSI
+    // =========================================
+
+    private void navigateIfVerified(
+            View view,
+            int destination
+    ) {
+
+        User user =
+                repository.getCurrentUser().getValue();
+
+        if (user == null || !user.isVerified()) {
+
+            showKycRequiredDialog();
+
+        } else {
+
+            Navigation.findNavController(view)
+                    .navigate(destination);
+        }
+    }
+
+    // =========================================
+    // OBSERVE DATA REPOSITORY
+    // =========================================
+
+    private void observeRepository() {
+
+        repository.getCurrentUser().observe(
+
+                getViewLifecycleOwner(),
+
+                user -> {
+
+                    if (user == null) {
+
+                        clearWalletData();
+
+                        return;
+                    }
+
+                    updateWalletData(user);
+                }
+        );
+
+        // RIWAYAT MUTASI SALDO
+
+        repository.getMutations().observe(
+
+                getViewLifecycleOwner(),
+
+                mutations -> {
+
+                    if (mutations == null) {
+
+                        adapter.setMutations(
+                                java.util.Collections.emptyList()
+                        );
+
+                        showEmptyState(true);
+
+                        return;
+                    }
+
+                    adapter.setMutations(mutations);
+
+                    showEmptyState(
+                            mutations.isEmpty()
+                    );
+                }
+        );
+    }
+
+    // =========================================
+    // UPDATE DATA SALDO
+    // =========================================
+
+    private void updateWalletData(User user) {
+
+        // SALDO AKTIF
+
+        tvWalletBalance.setText(
+
+                KoperasiDemoRepository.formatRupiah(
+                        user.getSaldoAktif()
+                )
+        );
+
+        tvWalletDetail.setText(
+                "Saldo tersedia untuk transaksi"
+        );
+
+        // SALDO ESCROW
+
+        tvWalletEscrow.setText(
+
+                KoperasiDemoRepository.formatRupiah(
+                        user.getSaldoTertahan()
+                )
+        );
+
+        // UANG JAMINAN
+
+        tvWalletJaminan.setText(
+
+                KoperasiDemoRepository.formatRupiah(
+                        user.getUangJaminan()
+                )
+        );
+
+        // SIMPANAN WAJIB
+
+        tvWalletSimpanan.setText(
+
+                KoperasiDemoRepository.formatRupiah(
+                        user.getSimpananWajib()
+                )
+        );
+    }
+
+    // =========================================
+    // DATA KOSONG
+    // =========================================
+
+    private void clearWalletData() {
+
+        tvWalletBalance.setText("—");
+
+        tvWalletDetail.setText(
+                "Data saldo tidak tersedia"
+        );
+
+        tvWalletEscrow.setText("—");
+
+        tvWalletJaminan.setText("—");
+
+        tvWalletSimpanan.setText("—");
+    }
+
+    // =========================================
+    // EMPTY STATE RIWAYAT
+    // =========================================
+
+    private void showEmptyState(boolean empty) {
+
+        layoutEmptyWallet.setVisibility(
+
+                empty
+                        ? View.VISIBLE
+                        : View.GONE
+        );
+
+        rvMutations.setVisibility(
+
+                empty
+                        ? View.GONE
+                        : View.VISIBLE
+        );
+    }
+
+    // =========================================
+    // DIALOG VERIFIKASI KYC
+    // =========================================
+
     private void showKycRequiredDialog() {
+
         new AlertDialog.Builder(requireContext())
+
                 .setTitle("Aktivasi KYC Diperlukan")
-                .setMessage("Fitur Dompet (Top-Up, Withdraw, Resign) hanya dapat digunakan oleh akun yang telah terverifikasi. Selesaikan verifikasi dokumen terlebih dahulu.")
-                .setPositiveButton("Lengkapi KYC", (dialog, which) -> {
-                    Navigation.findNavController(requireView()).navigate(R.id.kycVerificationFragment);
-                })
-                .setNegativeButton("Nanti", null)
+
+                .setMessage(
+
+                        "Fitur Top Up, Tarik Saldo, dan Resign "
+                                + "hanya dapat digunakan oleh akun "
+                                + "yang telah terverifikasi.\n\n"
+                                + "Silakan lengkapi verifikasi "
+                                + "identitas terlebih dahulu."
+                )
+
+                .setPositiveButton(
+
+                        "Lengkapi KYC",
+
+                        (dialog, which) -> {
+
+                            Navigation.findNavController(
+                                    requireView()
+                            ).navigate(
+                                    R.id.kycVerificationFragment
+                            );
+                        }
+                )
+
+                .setNegativeButton(
+                        "Nanti",
+                        null
+                )
+
                 .show();
     }
 }

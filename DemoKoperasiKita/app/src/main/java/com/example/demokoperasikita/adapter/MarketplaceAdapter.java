@@ -3,6 +3,7 @@ package com.example.demokoperasikita.adapter;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -11,87 +12,411 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.demokoperasikita.R;
 import com.example.demokoperasikita.model.MarketplaceItem;
 import com.example.demokoperasikita.repository.KoperasiDemoRepository;
+
 import com.google.android.material.button.MaterialButton;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
-public class MarketplaceAdapter extends RecyclerView.Adapter<MarketplaceAdapter.ViewHolder> {
+public class MarketplaceAdapter extends
+        RecyclerView.Adapter<MarketplaceAdapter.ViewHolder> {
+
+    // ========================================
+    // INTERFACE CLICK
+    // ========================================
 
     public interface OnItemClickListener {
+
         void onItemClick(MarketplaceItem item);
     }
 
-    private final List<MarketplaceItem> items = new ArrayList<>();
+    private final List<MarketplaceItem> items =
+            new ArrayList<>();
+
     private final OnItemClickListener listener;
 
-    public MarketplaceAdapter(OnItemClickListener listener) {
+    // ========================================
+    // CONSTRUCTOR
+    // ========================================
+
+    public MarketplaceAdapter(
+            OnItemClickListener listener
+    ) {
+
         this.listener = listener;
     }
 
-    public void setItems(List<MarketplaceItem> newItems) {
+    // ========================================
+    // UPDATE DATA
+    // ========================================
+
+    public void setItems(
+            List<MarketplaceItem> newItems
+    ) {
+
         items.clear();
-        if (newItems != null) items.addAll(newItems);
+
+        if (newItems != null) {
+
+            for (MarketplaceItem item : newItems) {
+
+                if (item != null) {
+
+                    items.add(item);
+                }
+            }
+        }
+
         notifyDataSetChanged();
     }
 
+    // ========================================
+    // CREATE VIEW HOLDER
+    // ========================================
+
     @NonNull
     @Override
-    public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_marketplace, parent, false);
+    public ViewHolder onCreateViewHolder(
+            @NonNull ViewGroup parent,
+            int viewType
+    ) {
+
+        View view = LayoutInflater
+                .from(parent.getContext())
+                .inflate(
+                        R.layout.item_marketplace,
+                        parent,
+                        false
+                );
+
         return new ViewHolder(view);
     }
 
-    @Override
-    public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
-        MarketplaceItem item = items.get(position);
-        holder.tvTitle.setText(item.getTitle());
-        holder.tvCategory.setText(item.getCategory());
-        holder.tvDescription.setText(item.getDescription());
-        holder.tvSeller.setText("Penjual: " + item.getSellerName());
+    // ========================================
+    // BIND DATA PRODUK
+    // ========================================
 
-        String priceText = KoperasiDemoRepository.formatRupiah(item.getPrice());
-        if (item.getRentalUnit() != null && !item.getRentalUnit().isEmpty()) {
-            priceText += " / " + item.getRentalUnit().toLowerCase();
-            holder.btnBuy.setText("SEWA SEKARANG");
-        } else {
-            holder.btnBuy.setText("BELI SEKARANG");
-        }
-        holder.tvPrice.setText(priceText);
+    @Override
+    public void onBindViewHolder(
+            @NonNull ViewHolder holder,
+            int position
+    ) {
+
+        MarketplaceItem item = items.get(position);
+
+        // NAMA PRODUK
+
+        holder.tvTitle.setText(
+                safeText(
+                        item.getTitle(),
+                        "Produk Marketplace"
+                )
+        );
+
+        // DESKRIPSI PRODUK
+
+        holder.tvDescription.setText(
+                safeText(
+                        item.getDescription(),
+                        "Tidak ada deskripsi."
+                )
+        );
+
+        // INFORMASI PENJUAL
+
+        holder.tvSeller.setText(
+                safeText(
+                        item.getSellerName(),
+                        "Anggota Koperasi"
+                )
+        );
+
+        // KATEGORI
+
+        String category = safeText(
+                item.getCategory(),
+                "Lainnya"
+        );
+
+        applyCategoryStyle(
+                holder,
+                category
+        );
+
+        // FESTIVAL KAMPUS
 
         if (item.isFestivalItem()) {
-            holder.tvFestivalBadge.setVisibility(View.VISIBLE);
+
+            holder.tvFestivalBadge.setVisibility(
+                    View.VISIBLE
+            );
+
+            holder.tvFestivalBadge.setText(
+                    "PO Festival"
+            );
+
+            holder.tvFestivalBadge
+                    .setContentDescription(
+                            "PO Festival Kampus, Gratis Sewa Lapak"
+                    );
+
         } else {
-            holder.tvFestivalBadge.setVisibility(View.GONE);
+
+            holder.tvFestivalBadge.setVisibility(
+                    View.GONE
+            );
+
+            holder.tvFestivalBadge
+                    .setContentDescription(null);
         }
 
-        holder.btnBuy.setOnClickListener(v -> {
-            if (listener != null) listener.onItemClick(item);
-        });
+        // HARGA PRODUK
 
-        holder.itemView.setOnClickListener(v -> {
-            if (listener != null) listener.onItemClick(item);
-        });
+        String priceText =
+                KoperasiDemoRepository.formatRupiah(
+                        item.getPrice()
+                );
+
+        // PRODUK RENTAL
+
+        String rentalUnit = item.getRentalUnit();
+
+        boolean isRental =
+                rentalUnit != null
+                        && !rentalUnit.trim().isEmpty();
+
+        if (isRental) {
+
+            priceText += "\n/ "
+                    + rentalUnit.toLowerCase(
+                    Locale.ROOT
+            );
+
+            holder.btnBuy.setText(
+                    "Sewa Sekarang"
+            );
+
+        } else {
+
+            holder.btnBuy.setText(
+                    "Beli Sekarang"
+            );
+        }
+
+        holder.tvPrice.setText(priceText);
+
+        // CLICK TOMBOL BELI
+
+        holder.btnBuy.setOnClickListener(
+                v -> dispatchItemClick(holder)
+        );
+
+        // CLICK SELURUH CARD
+
+        holder.itemView.setOnClickListener(
+                v -> dispatchItemClick(holder)
+        );
+    }
+
+    // ========================================
+    // STYLE BERDASARKAN KATEGORI
+    // ========================================
+
+    private void applyCategoryStyle(
+            ViewHolder holder,
+            String category
+    ) {
+
+        String normalized = category
+                .trim()
+                .toLowerCase(Locale.ROOT);
+
+        switch (normalized) {
+
+            case "produk & makanan harian":
+
+                holder.tvCategory.setText(
+                        "Produk & Kuliner"
+                );
+
+                holder.ivMarketCategoryIcon
+                        .setImageResource(
+                                R.drawable.ic_kk_market_food
+                        );
+
+                break;
+
+            case "jasa & skill":
+
+                holder.tvCategory.setText(
+                        "Jasa & Skill"
+                );
+
+                holder.ivMarketCategoryIcon
+                        .setImageResource(
+                                R.drawable.ic_kk_market_service
+                        );
+
+                break;
+
+            case "barang bekas (preloved)":
+
+                holder.tvCategory.setText(
+                        "Barang Preloved"
+                );
+
+                holder.ivMarketCategoryIcon
+                        .setImageResource(
+                                R.drawable.ic_kk_market_preloved
+                        );
+
+                break;
+
+            case "sewa alat (p2p rental)":
+
+                holder.tvCategory.setText(
+                        "Sewa Alat"
+                );
+
+                holder.ivMarketCategoryIcon
+                        .setImageResource(
+                                R.drawable.ic_kk_market_rental
+                        );
+
+                break;
+
+            default:
+
+                holder.tvCategory.setText(
+                        category
+                );
+
+                holder.ivMarketCategoryIcon
+                        .setImageResource(
+                                R.drawable.ic_kk_store
+                        );
+
+                break;
+        }
+    }
+
+    // ========================================
+    // CLICK HANDLER
+    // ========================================
+
+    private void dispatchItemClick(
+            ViewHolder holder
+    ) {
+
+        int position =
+                holder.getBindingAdapterPosition();
+
+        if (position == RecyclerView.NO_POSITION) {
+
+            return;
+        }
+
+        if (position >= items.size()) {
+
+            return;
+        }
+
+        if (listener != null) {
+
+            listener.onItemClick(
+                    items.get(position)
+            );
+        }
+    }
+
+    // ========================================
+    // HELPER
+    // ========================================
+
+    private String safeText(
+            String value,
+            String fallback
+    ) {
+
+        if (value == null
+                || value.trim().isEmpty()) {
+
+            return fallback;
+        }
+
+        return value;
     }
 
     @Override
     public int getItemCount() {
+
         return items.size();
     }
 
-    static class ViewHolder extends RecyclerView.ViewHolder {
-        TextView tvFestivalBadge, tvCategory, tvTitle, tvDescription, tvPrice, tvSeller;
+    // ========================================
+    // VIEW HOLDER
+    // ========================================
+
+    static class ViewHolder
+            extends RecyclerView.ViewHolder {
+
+        ImageView ivMarketCategoryIcon;
+
+        TextView tvFestivalBadge;
+        TextView tvCategory;
+        TextView tvTitle;
+        TextView tvDescription;
+        TextView tvPrice;
+        TextView tvSeller;
+
         MaterialButton btnBuy;
 
-        public ViewHolder(@NonNull View itemView) {
+        public ViewHolder(
+                @NonNull View itemView
+        ) {
+
             super(itemView);
-            tvFestivalBadge = itemView.findViewById(R.id.tvFestivalBadge);
-            tvCategory = itemView.findViewById(R.id.tvCategory);
-            tvTitle = itemView.findViewById(R.id.tvTitle);
-            tvDescription = itemView.findViewById(R.id.tvDescription);
-            tvPrice = itemView.findViewById(R.id.tvPrice);
-            tvSeller = itemView.findViewById(R.id.tvSeller);
-            btnBuy = itemView.findViewById(R.id.btnBuy);
+
+            ivMarketCategoryIcon =
+                    itemView.findViewById(
+                            R.id.ivMarketCategoryIcon
+                    );
+
+            tvFestivalBadge =
+                    itemView.findViewById(
+                            R.id.tvFestivalBadge
+                    );
+
+            tvCategory =
+                    itemView.findViewById(
+                            R.id.tvCategory
+                    );
+
+            tvTitle =
+                    itemView.findViewById(
+                            R.id.tvTitle
+                    );
+
+            tvDescription =
+                    itemView.findViewById(
+                            R.id.tvDescription
+                    );
+
+            tvPrice =
+                    itemView.findViewById(
+                            R.id.tvPrice
+                    );
+
+            tvSeller =
+                    itemView.findViewById(
+                            R.id.tvSeller
+                    );
+
+            btnBuy =
+                    itemView.findViewById(
+                            R.id.btnBuy
+                    );
         }
     }
 }
