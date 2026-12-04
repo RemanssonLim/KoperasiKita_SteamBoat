@@ -45,6 +45,10 @@ public class HomeFragment extends Fragment {
 
     private LinearProgressIndicator progressKasPool;
 
+    // =========================================
+    // CREATE VIEW
+    // =========================================
+
     @Nullable
     @Override
     public View onCreateView(
@@ -255,15 +259,21 @@ public class HomeFragment extends Fragment {
                     if (user == null) {
 
                         tvUserName.setText("Anggota");
+
                         tvUserCategory.setText("");
+
                         tvStatusBadge.setVisibility(View.GONE);
 
                         cardKycBanner.setVisibility(View.GONE);
+
                         cardArrearsBanner.setVisibility(View.GONE);
 
                         tvSaldoAktif.setText("—");
+
                         tvSaldoTertahan.setText("—");
+
                         tvUangJaminan.setText("—");
+
                         tvSimpananWajib.setText("—");
 
                         return;
@@ -387,10 +397,23 @@ public class HomeFragment extends Fragment {
                 getViewLifecycleOwner(),
                 pool -> {
 
-                    if (pool == null) return;
+                    if (pool == null) {
+
+                        tvPoolPercentage.setText("—");
+
+                        tvKasPoolDetail.setText(
+                                "Data kas belum tersedia."
+                        );
+
+                        progressKasPool.setProgress(0);
+
+                        return;
+                    }
 
                     double pct =
                             pool.getUsagePercentage();
+
+                    // PERSENTASE KAS
 
                     tvPoolPercentage.setText(
 
@@ -401,77 +424,75 @@ public class HomeFragment extends Fragment {
                             )
                     );
 
-                    progressKasPool.setProgress(
+                    // PROGRESS BAR
 
-                            (int) Math.max(
-                                    0,
-                                    Math.min(pct, 100)
-                            )
+                    int progress = (int) Math.max(
+                            0,
+                            Math.min(pct, 100)
+                    );
+
+                    progressKasPool.setProgressCompat(
+                            progress,
+                            true
                     );
 
                     // WARNA INDIKATOR KAS
 
+                    int indicatorColor;
+
                     if (pct >= 75) {
 
-                        progressKasPool.setIndicatorColor(
-
+                        indicatorColor =
                                 ContextCompat.getColor(
                                         requireContext(),
                                         R.color.kk_error
-                                )
-                        );
-
-                        tvPoolPercentage.setTextColor(
-
-                                ContextCompat.getColor(
-                                        requireContext(),
-                                        R.color.kk_error
-                                )
-                        );
+                                );
 
                     } else {
 
-                        progressKasPool.setIndicatorColor(
-
+                        indicatorColor =
                                 ContextCompat.getColor(
                                         requireContext(),
                                         R.color.kk_teal
-                                )
-                        );
-
-                        tvPoolPercentage.setTextColor(
-
-                                ContextCompat.getColor(
-                                        requireContext(),
-                                        R.color.kk_teal
-                                )
-                        );
+                                );
                     }
 
+                    progressKasPool.setIndicatorColor(
+                            indicatorColor
+                    );
+
+                    tvPoolPercentage.setTextColor(
+                            indicatorColor
+                    );
+
+                    // =================================
                     // RINCIAN KAS KOPERASI
+                    // =================================
+
+                    String totalKas =
+                            KoperasiDemoRepository.formatRupiah(
+                                    pool.getTotalKas()
+                            );
+
+                    String pinjamanAktif =
+                            KoperasiDemoRepository.formatRupiah(
+                                    pool.getTotalPinjamanAktif()
+                            );
+
+                    String batasPinjaman =
+                            KoperasiDemoRepository.formatRupiah(
+                                    pool.getPoolLimit75()
+                            );
 
                     String poolText =
 
-                            "Total Kas: "
+                            "Total Kas: " + totalKas
 
-                                    + KoperasiDemoRepository
-                                    .formatRupiah(
-                                            pool.getTotalKas()
-                                    )
+                                    + "\n\nPinjaman Aktif: "
+                                    + pinjamanAktif
 
-                                    + "\nPinjaman Aktif: "
-
-                                    + KoperasiDemoRepository
-                                    .formatRupiah(
-                                            pool.getTotalPinjamanAktif()
-                                    )
-
-                                    + "\nBatas Maksimal 75%: "
-
-                                    + KoperasiDemoRepository
-                                    .formatRupiah(
-                                            pool.getPoolLimit75()
-                                    );
+                                    + "\n\nBatas Maksimal 75%: "
+                                    + batasPinjaman;
 
                     tvKasPoolDetail.setText(poolText);
                 }

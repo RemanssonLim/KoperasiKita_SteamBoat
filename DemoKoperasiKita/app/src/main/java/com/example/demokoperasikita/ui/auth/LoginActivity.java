@@ -11,11 +11,14 @@ import android.util.Patterns;
 import android.view.KeyEvent;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowManager;
 import android.widget.CheckBox;
 import android.widget.EditText;
+import android.widget.LinearLayout;
 import android.widget.RadioGroup;
+import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -39,9 +42,11 @@ public class LoginActivity extends AppCompatActivity {
     private static final String KEY_EMAIL = "saved_email";
     private static final String KEY_REMEMBER = "remember_me";
 
-    // OTP KHUSUS SIMULASI UI
-
     private static final String DEMO_OTP = "123456";
+
+    // =========================================
+    // ON CREATE
+    // =========================================
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -50,15 +55,17 @@ public class LoginActivity extends AppCompatActivity {
 
         setContentView(R.layout.activity_login);
 
-        // =========================================
-        // SAFE AREA PIXEL 10
-        // =========================================
+        // =====================================
+        // SAFE AREA LOGIN
+        // ATAS HIJAU, BAWAH PUTIH
+        // =====================================
 
         WindowInsetsHelper.apply(
                 this,
                 R.color.kk_teal_dark,
+                R.color.kk_surface,
                 false,
-                false
+                true
         );
 
         if (getSupportActionBar() != null) {
@@ -93,19 +100,19 @@ public class LoginActivity extends AppCompatActivity {
                 }
         );
 
-        // TOMBOL MASUK
+        // LOGIN
 
         findViewById(R.id.btnLogin)
                 .setOnClickListener(v ->
                         handleManualLogin());
 
-        // LUPA KATA SANDI
+        // LUPA PASSWORD
 
         findViewById(R.id.tvForgotPassword)
                 .setOnClickListener(v ->
                         showForgotPasswordDialog());
 
-        // REGISTRASI
+        // REGISTER
 
         findViewById(R.id.tvRegister)
                 .setOnClickListener(v ->
@@ -294,8 +301,6 @@ public class LoginActivity extends AppCompatActivity {
         EditText etForgotEmail =
                 dialogView.findViewById(R.id.etForgotEmail);
 
-        // ISI EMAIL DARI LOGIN JIKA TERSEDIA
-
         etForgotEmail.setText(
                 etEmail.getText().toString().trim()
         );
@@ -310,7 +315,7 @@ public class LoginActivity extends AppCompatActivity {
         dialogView.findViewById(R.id.tvForgotBack)
                 .setOnClickListener(v -> dialog.dismiss());
 
-        // TOMBOL KIRIM OTP
+        // KIRIM OTP
 
         dialogView.findViewById(R.id.btnSendOtp)
                 .setOnClickListener(v -> {
@@ -376,8 +381,6 @@ public class LoginActivity extends AppCompatActivity {
 
         tvOtpEmail.setText(email);
 
-        // ENAM INPUT OTP
-
         EditText[] otpFields = {
 
                 dialogView.findViewById(R.id.otp1),
@@ -388,16 +391,14 @@ public class LoginActivity extends AppCompatActivity {
                 dialogView.findViewById(R.id.otp6)
         };
 
-        // PERPINDAHAN OTOMATIS ANTAR KOLOM
-
         setupOtpFields(otpFields);
 
-        // TOMBOL SILANG
+        // TUTUP DIALOG
 
         dialogView.findViewById(R.id.btnCloseOtp)
                 .setOnClickListener(v -> dialog.dismiss());
 
-        // KEMBALI KE INPUT EMAIL
+        // KEMBALI
 
         dialogView.findViewById(R.id.tvOtpBack)
                 .setOnClickListener(v -> {
@@ -407,7 +408,7 @@ public class LoginActivity extends AppCompatActivity {
                     showForgotPasswordDialog();
                 });
 
-        // KIRIM ULANG OTP SIMULASI
+        // KIRIM ULANG OTP
 
         dialogView.findViewById(R.id.tvResendOtp)
                 .setOnClickListener(v -> {
@@ -483,7 +484,7 @@ public class LoginActivity extends AppCompatActivity {
     }
 
     // =========================================
-    // PERPINDAHAN OTOMATIS INPUT OTP
+    // PERPINDAHAN OTOMATIS OTP
     // =========================================
 
     private void setupOtpFields(EditText[] otpFields) {
@@ -528,8 +529,7 @@ public class LoginActivity extends AppCompatActivity {
                     }
             );
 
-            // KEMBALI KE KOLOM SEBELUMNYA
-            // SAAT MENEKAN BACKSPACE
+            // BACKSPACE
 
             otpFields[i].setOnKeyListener(
                     (v, keyCode, event) -> {
@@ -583,7 +583,7 @@ public class LoginActivity extends AppCompatActivity {
         dialogView.findViewById(R.id.btnCloseReset)
                 .setOnClickListener(v -> dialog.dismiss());
 
-        // SIMPAN KATA SANDI - SIMULASI UI
+        // RESET PASSWORD SIMULASI
 
         dialogView.findViewById(R.id.btnResetPassword)
                 .setOnClickListener(v -> {
@@ -641,7 +641,7 @@ public class LoginActivity extends AppCompatActivity {
     }
 
     // =========================================
-    // STEP 4 : SIMULASI SELESAI
+    // STEP 4 : SIMULASI RESET SELESAI
     // =========================================
 
     private void showResetSuccessDialog(String email) {
@@ -793,6 +793,8 @@ public class LoginActivity extends AppCompatActivity {
                         return;
                     }
 
+                    // CEK PERSETUJUAN SYARAT
+
                     if (!cbTerms.isChecked()) {
 
                         new AlertDialog.Builder(this)
@@ -826,6 +828,8 @@ public class LoginActivity extends AppCompatActivity {
 
                         kategori = "umum";
                     }
+
+                    // REGISTRASI REPOSITORY ASLI
 
                     if (repository.register(
                             nama,
@@ -901,71 +905,219 @@ public class LoginActivity extends AppCompatActivity {
     }
 
     // =========================================
-    // SYARAT DAN KETENTUAN
+    // SYARAT DAN KETENTUAN - DESAIN BARU
     // =========================================
 
     private void showTermsDialog() {
 
-        String termsContent =
+        View dialogView = LayoutInflater.from(this)
+                .inflate(
+                        R.layout.dialog_terms_conditions,
+                        null
+                );
 
-                "SYARAT & KETENTUAN KOPERASIKITA (T&C)\n\n"
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setView(dialogView)
+                .create();
 
-                        + "1. KEANGGOTAAN & VERIFIKASI "
-                        + "(BR-01, BR-02, BR-03):\n"
+        LinearLayout container =
+                dialogView.findViewById(
+                        R.id.containerTerms
+                );
 
-                        + "• Pendaftaran awal berstatus BELUM_VERIF. "
+        // =====================================
+        // 01. KEANGGOTAAN DAN VERIFIKASI
+        // =====================================
+
+        addTermsSection(
+                container,
+
+                "01",
+
+                "Keanggotaan & Verifikasi",
+
+                "BR-01, BR-02, BR-03",
+
+                "• Pendaftaran awal berstatus BELUM_VERIF. "
                         + "Pembelian, Top-Up, dan Pinjaman "
-                        + "memerlukan Verifikasi KYC.\n"
+                        + "memerlukan Verifikasi KYC."
 
-                        + "• Mahasiswa wajib mengunggah NIK, Foto KTP, "
-                        + "NIM, Foto KTM, dan Bukti Transfer Jaminan "
-                        + "awal Rp 25.000.\n"
+                        + "\n\n• Mahasiswa wajib mengunggah NIK, "
+                        + "Foto KTP, NIM, Foto KTM, dan Bukti "
+                        + "Transfer Jaminan awal Rp25.000."
 
-                        + "• Dosen & Umum wajib NIK, Foto KTP, "
-                        + "dan Bukti Jaminan Rp 25.000.\n\n"
+                        + "\n\n• Dosen & Umum wajib NIK, "
+                        + "Foto KTP, dan Bukti Jaminan Rp25.000."
+        );
 
-                        + "2. DOMPET KOPERASIPAY & IURAN BULANAN "
-                        + "(BR-04, BR-06, BR-07):\n"
+        // =====================================
+        // 02. KOPERASIPAY DAN IURAN BULANAN
+        // =====================================
 
-                        + "• Mahasiswa terverifikasi dikenakan "
-                        + "Iuran Wajib Rp 11.000/bulan "
-                        + "(Rp 10.000 Simpanan Wajib + "
-                        + "Rp 1.000 Biaya Admin).\n"
+        addTermsSection(
+                container,
 
-                        + "• Jika saldo kurang saat auto-debit, "
-                        + "tunggakan bertambah dan menu Pinjaman "
-                        + "terkunci sementara.\n"
+                "02",
 
-                        + "• Penarikan jaminan (Resign) < 30 hari "
-                        + "dikenakan penalti 30% "
-                        + "(pencairan Rp 17.500). "
-                        + "Resign >= 30 hari cair 100% utuh.\n\n"
+                "KoperasiPay & Iuran Bulanan",
 
-                        + "3. MARKETPLACE & REKBER ESCROW "
-                        + "(BR-05, BR-11):\n"
+                "BR-04, BR-06, BR-07",
 
-                        + "• Pembayaran marketplace langsung "
-                        + "dipotong dari Saldo Aktif dengan komisi 0%.\n"
+                "• Mahasiswa terverifikasi dikenakan "
+                        + "Iuran Wajib Rp11.000/bulan."
 
-                        + "• Dana ditahan di Saldo Escrow Penjual "
-                        + "sampai Pembeli mengonfirmasi "
-                        + "'Pesanan Selesai'.\n\n"
+                        + "\n\n  Rp10.000 Simpanan Wajib"
+                        + "\n  Rp1.000 Biaya Admin"
 
-                        + "4. PINJAMAN DANA DARURAT MAHASISWA "
-                        + "(BR-08, BR-09, BR-10):\n"
+                        + "\n\n• Jika saldo kurang saat auto-debit, "
+                        + "tunggakan bertambah dan menu "
+                        + "Pinjaman terkunci sementara."
 
-                        + "• Khusus Mahasiswa Terverifikasi "
-                        + "dengan Plafon Personal max 2x "
-                        + "(Jaminan + Simpanan Wajib).\n"
+                        + "\n\n• Penarikan jaminan (Resign) "
+                        + "kurang dari 30 hari dikenakan "
+                        + "penalti 30%."
 
-                        + "• Pengaman Kas Koperasi membatasi "
-                        + "total pinjaman aktif max 75% "
-                        + "dari total Kas Koperasi.";
+                        + "\n\n  Pencairan: Rp17.500."
 
-        new AlertDialog.Builder(this)
-                .setTitle("Syarat & Ketentuan (T&C)")
-                .setMessage(termsContent)
-                .setPositiveButton("Saya Mengerti", null)
-                .show();
+                        + "\n\n• Resign setelah 30 hari atau lebih "
+                        + "cair 100% utuh."
+        );
+
+        // =====================================
+        // 03. MARKETPLACE DAN ESCROW
+        // =====================================
+
+        addTermsSection(
+                container,
+
+                "03",
+
+                "Marketplace & Escrow",
+
+                "BR-05, BR-11",
+
+                "• Pembayaran marketplace langsung "
+                        + "dipotong dari Saldo Aktif "
+                        + "dengan komisi 0%."
+
+                        + "\n\n• Dana ditahan di Saldo Escrow "
+                        + "Penjual sampai Pembeli "
+                        + "mengonfirmasi 'Pesanan Selesai'."
+        );
+
+        // =====================================
+        // 04. PINJAMAN DANA DARURAT
+        // =====================================
+
+        addTermsSection(
+                container,
+
+                "04",
+
+                "Pinjaman Dana Darurat Mahasiswa",
+
+                "BR-08, BR-09, BR-10",
+
+                "• Khusus Mahasiswa Terverifikasi "
+                        + "dengan Plafon Personal maksimal 2x "
+                        + "(Jaminan + Simpanan Wajib)."
+
+                        + "\n\n• Pengaman Kas Koperasi membatasi "
+                        + "total pinjaman aktif maksimal 75% "
+                        + "dari total Kas Koperasi."
+        );
+
+        // TOMBOL SILANG
+
+        dialogView.findViewById(R.id.btnCloseTerms)
+                .setOnClickListener(v -> dialog.dismiss());
+
+        // TOMBOL SAYA MENGERTI
+
+        dialogView.findViewById(R.id.btnUnderstandTerms)
+                .setOnClickListener(v -> dialog.dismiss());
+
+        // UKURAN SCROLL RESPONSIF
+
+        ScrollView scrollTerms =
+                dialogView.findViewById(R.id.scrollTerms);
+
+        int screenHeight = getResources()
+                .getDisplayMetrics().heightPixels;
+
+        float density = getResources()
+                .getDisplayMetrics().density;
+
+        int maxHeight = (int) (340 * density);
+
+        int responsiveHeight = (int) (screenHeight * 0.40f);
+
+        ViewGroup.LayoutParams params =
+                scrollTerms.getLayoutParams();
+
+        params.height = Math.min(
+                maxHeight,
+                responsiveHeight
+        );
+
+        scrollTerms.setLayoutParams(params);
+
+        // TAMPILKAN DIALOG
+
+        dialog.show();
+
+        configureDialog(dialog);
+
+        scrollTerms.scrollTo(0, 0);
+    }
+
+    // =========================================
+    // MEMBUAT KARTU SYARAT DAN KETENTUAN
+    // =========================================
+
+    private void addTermsSection(
+            LinearLayout container,
+            String number,
+            String title,
+            String rule,
+            String body
+    ) {
+
+        View sectionView = LayoutInflater.from(this)
+                .inflate(
+                        R.layout.item_terms_section,
+                        container,
+                        false
+                );
+
+        TextView tvNumber =
+                sectionView.findViewById(
+                        R.id.tvTermsNumber
+                );
+
+        TextView tvTitle =
+                sectionView.findViewById(
+                        R.id.tvTermsTitle
+                );
+
+        TextView tvRule =
+                sectionView.findViewById(
+                        R.id.tvTermsRule
+                );
+
+        TextView tvBody =
+                sectionView.findViewById(
+                        R.id.tvTermsBody
+                );
+
+        tvNumber.setText(number);
+
+        tvTitle.setText(title);
+
+        tvRule.setText(rule);
+
+        tvBody.setText(body);
+
+        container.addView(sectionView);
     }
 }

@@ -1,10 +1,15 @@
 package com.example.demokoperasikita.ui.profile;
 
 import android.content.Intent;
+import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.Window;
+import android.view.WindowManager;
+import android.widget.ScrollView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -168,6 +173,7 @@ public class ProfileFragment extends Fragment {
                 });
 
         // CONTROL DEMO
+        // TETAP MENGGUNAKAN CODING LAMA
 
         view.findViewById(R.id.btnProfileAdminDemo)
                 .setOnClickListener(v -> {
@@ -379,74 +385,85 @@ public class ProfileFragment extends Fragment {
     }
 
     // =========================================
-    // PENGATURAN
+    // CUSTOM DIALOG PENGATURAN
     // =========================================
 
     private void showSettingsDialog() {
 
-        if (activeDialog != null) return;
+        if (!isAdded() || activeDialog != null) {
 
-        String[] menus = {
+            return;
+        }
 
-                "Notifikasi",
-
-                "Privasi dan Data",
-
-                "Tentang KoperasiKita"
-        };
-
-        activeDialog =
-                new AlertDialog.Builder(requireContext())
-
-                        .setTitle(
-                                "Pengaturan"
-                        )
-
-                        .setItems(
-                                menus,
-                                (dialog, which) -> {
-
-                                    if (which == 0) {
-
-                                        Intent intent =
-                                                new Intent(
-                                                        requireContext(),
-                                                        NotificationActivity.class
-                                                );
-
-                                        startActivity(intent);
-
-                                    } else if (which == 1) {
-
-                                        showPrivacyInformation();
-
-                                    } else if (which == 2) {
-
-                                        showAboutApplication();
-                                    }
-                                }
-                        )
-
-                        .setNegativeButton(
-                                "Tutup",
+        View dialogView =
+                LayoutInflater.from(requireContext())
+                        .inflate(
+                                R.layout.dialog_settings,
                                 null
-                        )
+                        );
 
+        AlertDialog dialog =
+                new AlertDialog.Builder(requireContext())
+                        .setView(dialogView)
                         .create();
 
-        activeDialog.setOnDismissListener(dialog -> {
+        // TOMBOL SILANG
 
-            if (activeDialog == dialog) {
+        dialogView.findViewById(R.id.btnCloseSettings)
+                .setOnClickListener(v -> {
 
-                activeDialog = null;
-            }
-        });
+                    dismissActiveDialog();
+                });
 
-        activeDialog.show();
+        // TOMBOL TUTUP
+
+        dialogView.findViewById(R.id.btnSettingsDone)
+                .setOnClickListener(v -> {
+
+                    dismissActiveDialog();
+                });
+
+        // NOTIFIKASI
+
+        dialogView.findViewById(R.id.btnSettingsNotification)
+                .setOnClickListener(v -> {
+
+                    dismissActiveDialog();
+
+                    Intent intent =
+                            new Intent(
+                                    requireContext(),
+                                    NotificationActivity.class
+                            );
+
+                    startActivity(intent);
+                });
+
+        // PRIVASI DAN DATA
+
+        dialogView.findViewById(R.id.btnSettingsPrivacy)
+                .setOnClickListener(v -> {
+
+                    dismissActiveDialog();
+
+                    showPrivacyInformation();
+                });
+
+        // TENTANG KOPERASIKITA
+
+        dialogView.findViewById(R.id.btnSettingsAbout)
+                .setOnClickListener(v -> {
+
+                    dismissActiveDialog();
+
+                    showAboutApplication();
+                });
+
+        showCustomDialog(dialog);
     }
 
     // =========================================
-    // PRIVASI
+    // PRIVASI DAN DATA
     // =========================================
 
     private void showPrivacyInformation() {
@@ -455,20 +472,27 @@ public class ProfileFragment extends Fragment {
 
                 "Privasi dan Data",
 
-                "KoperasiKita saat ini berjalan "
+                "Informasi keamanan data anggota",
+
+                "PERLINDUNGAN IDENTITAS"
+
+                        + "\n\nNIK disamarkan pada halaman profil "
+                        + "untuk mengurangi paparan data identitas."
+
+                        + "\n\nPENGGUNAAN DATA"
+
+                        + "\n\nKoperasiKita saat ini berjalan "
                         + "dalam mode simulasi."
 
-                        + "\n\nNIK disamarkan pada halaman "
-                        + "profil untuk mengurangi "
-                        + "paparan data identitas."
+                        + "\n\nGunakan akun, identitas, dokumen, "
+                        + "dan saldo dummy selama pengujian aplikasi."
 
-                        + "\n\nGunakan akun, identitas, "
-                        + "dokumen, dan saldo dummy "
-                        + "selama pengujian aplikasi."
+                        + "\n\nKEAMANAN APLIKASI"
 
-                        + "\n\nPengelolaan keamanan data "
-                        + "produksi belum diimplementasikan "
-                        + "pada halaman ini."
+                        + "\n\nPengelolaan keamanan data produksi "
+                        + "belum diimplementasikan pada halaman ini.",
+
+                "Informasi Privasi KoperasiKita"
         );
     }
 
@@ -480,43 +504,172 @@ public class ProfileFragment extends Fragment {
 
         showInformationDialog(
 
-                "Tentang KoperasiKita",
+                "KoperasiKita",
 
-                "KoperasiKita"
+                "Ekosistem Koperasi Kampus",
 
-                        + "\nEkosistem Koperasi Kampus"
+                "TENTANG KAMI"
 
-                        + "\n\nAplikasi anggota koperasi "
-                        + "untuk pengelolaan simpanan, "
-                        + "KoperasiPay, pinjaman dana darurat, "
-                        + "serta marketplace berbasis Escrow."
+                        + "\n\nKoperasiKita merupakan aplikasi "
+                        + "anggota koperasi untuk mendukung "
+                        + "ekosistem ekonomi di lingkungan kampus."
 
-                        + "\n\nStatus: Mode Simulasi"
+                        + "\n\nFITUR APLIKASI"
 
-                        + "\n\n© 2026 KoperasiKita"
+                        + "\n\n• Simpanan Anggota"
+
+                        + "\n• Dompet Digital KoperasiPay"
+
+                        + "\n• Pinjaman Dana Darurat"
+
+                        + "\n• Marketplace Kampus"
+
+                        + "\n• Transaksi Berbasis Escrow"
+
+                        + "\n• Verifikasi Keanggotaan KYC"
+
+                        + "\n\nSTATUS APLIKASI"
+
+                        + "\n\nAplikasi saat ini berjalan "
+                        + "dalam mode simulasi.",
+
+                "© 2026 KoperasiKita"
         );
     }
 
+    // =========================================
+    // CUSTOM DIALOG INFORMASI
+    // =========================================
+
     private void showInformationDialog(
             String title,
-            String message
+            String subtitle,
+            String message,
+            String footer
     ) {
 
-        activeDialog =
-                new AlertDialog.Builder(requireContext())
+        if (!isAdded() || activeDialog != null) {
 
-                        .setTitle(title)
+            return;
+        }
 
-                        .setMessage(message)
-
-                        .setPositiveButton(
-                                "Mengerti",
+        View dialogView =
+                LayoutInflater.from(requireContext())
+                        .inflate(
+                                R.layout.dialog_settings_information,
                                 null
-                        )
+                        );
 
+        AlertDialog dialog =
+                new AlertDialog.Builder(requireContext())
+                        .setView(dialogView)
                         .create();
 
-        activeDialog.setOnDismissListener(dialog -> {
+        TextView tvTitle =
+                dialogView.findViewById(
+                        R.id.tvSettingsInfoTitle
+                );
+
+        TextView tvSubtitle =
+                dialogView.findViewById(
+                        R.id.tvSettingsInfoSubtitle
+                );
+
+        TextView tvMessage =
+                dialogView.findViewById(
+                        R.id.tvSettingsInfoMessage
+                );
+
+        TextView tvFooter =
+                dialogView.findViewById(
+                        R.id.tvSettingsInfoFooter
+                );
+
+        tvTitle.setText(title);
+
+        tvSubtitle.setText(subtitle);
+
+        tvMessage.setText(message);
+
+        tvFooter.setText(footer);
+
+        // KEMBALI KE PENGATURAN
+
+        dialogView.findViewById(R.id.btnInfoBack)
+                .setOnClickListener(v -> {
+
+                    dismissActiveDialog();
+
+                    showSettingsDialog();
+                });
+
+        // TUTUP INFORMASI
+
+        dialogView.findViewById(R.id.btnInfoClose)
+                .setOnClickListener(v -> {
+
+                    dismissActiveDialog();
+                });
+
+        // TOMBOL MENGERTI
+
+        dialogView.findViewById(R.id.btnInfoDone)
+                .setOnClickListener(v -> {
+
+                    dismissActiveDialog();
+
+                    showSettingsDialog();
+                });
+
+        // UKURAN SCROLL RESPONSIF
+
+        ScrollView scrollInfo =
+                dialogView.findViewById(
+                        R.id.scrollSettingsInfo
+                );
+
+        int screenHeight =
+                getResources()
+                        .getDisplayMetrics()
+                        .heightPixels;
+
+        float density =
+                getResources()
+                        .getDisplayMetrics()
+                        .density;
+
+        int maxHeight =
+                (int) (240 * density);
+
+        int responsiveHeight =
+                (int) (screenHeight * 0.32f);
+
+        ViewGroup.LayoutParams params =
+                scrollInfo.getLayoutParams();
+
+        params.height = Math.min(
+                maxHeight,
+                responsiveHeight
+        );
+
+        scrollInfo.setLayoutParams(params);
+
+        showCustomDialog(dialog);
+
+        scrollInfo.scrollTo(0, 0);
+    }
+
+    // =========================================
+    // PENGATURAN CUSTOM DIALOG
+    // =========================================
+
+    private void showCustomDialog(
+            AlertDialog dialog
+    ) {
+
+        activeDialog = dialog;
+
+        dialog.setOnDismissListener(d -> {
 
             if (activeDialog == dialog) {
 
@@ -524,7 +677,64 @@ public class ProfileFragment extends Fragment {
             }
         });
 
-        activeDialog.show();
+        dialog.show();
+
+        Window window = dialog.getWindow();
+
+        if (window != null) {
+
+            window.setBackgroundDrawable(
+
+                    new ColorDrawable(
+                            Color.TRANSPARENT
+                    )
+            );
+
+            int screenWidth =
+                    getResources()
+                            .getDisplayMetrics()
+                            .widthPixels;
+
+            float density =
+                    getResources()
+                            .getDisplayMetrics()
+                            .density;
+
+            int maxWidth =
+                    (int) (420 * density);
+
+            int dialogWidth = Math.min(
+
+                    (int) (screenWidth * 0.92),
+
+                    maxWidth
+            );
+
+            window.setLayout(
+
+                    dialogWidth,
+
+                    WindowManager.LayoutParams.WRAP_CONTENT
+            );
+
+            window.addFlags(
+                    WindowManager.LayoutParams.FLAG_DIM_BEHIND
+            );
+
+            window.setDimAmount(0.60f);
+        }
+    }
+
+    private void dismissActiveDialog() {
+
+        AlertDialog dialog = activeDialog;
+
+        activeDialog = null;
+
+        if (dialog != null) {
+
+            dialog.dismiss();
+        }
     }
 
     // =========================================
@@ -725,12 +935,7 @@ public class ProfileFragment extends Fragment {
     @Override
     public void onDestroyView() {
 
-        if (activeDialog != null) {
-
-            activeDialog.dismiss();
-        }
-
-        activeDialog = null;
+        dismissActiveDialog();
 
         super.onDestroyView();
     }

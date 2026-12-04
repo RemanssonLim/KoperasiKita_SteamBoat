@@ -5,8 +5,8 @@
     <solid android:color="@color/kk_surface" />
 
     <corners
-        android:topLeftRadius="30dp"
-        android:topRightRadius="30dp"
+        android:topLeftRadius="28dp"
+        android:topRightRadius="28dp"
         android:bottomLeftRadius="0dp"
         android:bottomRightRadius="0dp" />
 
