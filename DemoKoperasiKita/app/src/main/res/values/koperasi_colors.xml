@@ -6,6 +6,9 @@
     <color name="kk_teal_dark">#003F42</color>
     <color name="kk_teal_light">#007F78</color>
 
+    <!-- WARNA BAWAH SPLASH -->
+    <color name="kk_splash_bottom">#269A8E</color>
+
     <!-- UNGU -->
     <color name="kk_purple">#7825AE</color>
     <color name="kk_purple_secondary">#9168B6</color>

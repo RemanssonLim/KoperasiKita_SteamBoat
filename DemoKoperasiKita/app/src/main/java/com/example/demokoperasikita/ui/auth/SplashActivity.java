@@ -24,7 +24,6 @@ public class SplashActivity extends AppCompatActivity {
 
         startActivity(intent);
         finish();
-
     };
 
     @Override
@@ -34,13 +33,12 @@ public class SplashActivity extends AppCompatActivity {
 
         setContentView(R.layout.activity_kk_splash);
 
-        // =====================================
-        // SAFE AREA PIXEL 10
-        // =====================================
+        // SAFE AREA SPLASH SCREEN
 
         WindowInsetsHelper.apply(
                 this,
                 R.color.kk_teal_dark,
+                R.color.kk_splash_bottom,
                 false,
                 false
         );
@@ -50,7 +48,6 @@ public class SplashActivity extends AppCompatActivity {
         }
 
         handler.postDelayed(openLogin, 2000);
-
     }
 
     @Override
@@ -59,6 +56,5 @@ public class SplashActivity extends AppCompatActivity {
         handler.removeCallbacks(openLogin);
 
         super.onDestroy();
-
     }
 }

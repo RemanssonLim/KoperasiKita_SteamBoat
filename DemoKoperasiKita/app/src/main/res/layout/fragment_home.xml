@@ -16,9 +16,7 @@
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
-        <!-- =========================
-             HEADER PENGGUNA
-        ========================== -->
+        <!-- HEADER PENGGUNA -->
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -72,9 +70,7 @@
 
         </LinearLayout>
 
-        <!-- =========================
-             KONTEN BERANDA
-        ========================== -->
+        <!-- KONTEN BERANDA -->
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -191,9 +187,7 @@
 
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- =========================
-                 KARTU SALDO KOPERASIPAY
-            ========================== -->
+            <!-- KARTU SALDO KOPERASIPAY -->
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -242,6 +236,8 @@
                     android:layout_height="wrap_content"
                     android:orientation="horizontal">
 
+                    <!-- TOP UP -->
+
                     <LinearLayout
                         android:id="@+id/btnNavTopUp"
                         android:layout_width="0dp"
@@ -272,6 +268,8 @@
 
                     </LinearLayout>
 
+                    <!-- TARIK SALDO -->
+
                     <LinearLayout
                         android:id="@+id/btnNavWithdraw"
                         android:layout_width="0dp"
@@ -299,6 +297,8 @@
                             android:textSize="12sp" />
 
                     </LinearLayout>
+
+                    <!-- DOMPET -->
 
                     <LinearLayout
                         android:id="@+id/btnNavWallet"
@@ -333,9 +333,7 @@
 
             </LinearLayout>
 
-            <!-- =========================
-                 LAYANAN KOPERASI
-            ========================== -->
+            <!-- LAYANAN KOPERASI -->
 
             <TextView
                 android:layout_width="wrap_content"
@@ -505,7 +503,7 @@
 
                 </com.google.android.material.card.MaterialCardView>
 
-                <!-- LAPAK -->
+                <!-- BUKA LAPAK -->
 
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/btnNavStore"
@@ -556,9 +554,7 @@
 
             </LinearLayout>
 
-            <!-- =========================
-                 RINGKASAN DANA
-            ========================== -->
+            <!-- RINGKASAN DANA -->
 
             <TextView
                 android:id="@+id/tvRingkasanDana"
@@ -784,12 +780,10 @@
 
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- =========================
-                 KESEHATAN KAS KOPERASI
-            ========================== -->
+            <!-- INFORMASI KOPERASI -->
 
             <TextView
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="24dp"
                 android:layout_marginBottom="12dp"
@@ -798,11 +792,13 @@
                 android:textSize="18sp"
                 android:textStyle="bold" />
 
+            <!-- KARTU KESEHATAN KAS -->
+
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 app:cardBackgroundColor="@color/kk_white"
-                app:cardCornerRadius="14dp"
+                app:cardCornerRadius="18dp"
                 app:cardElevation="0dp"
                 app:strokeWidth="0dp">
 
@@ -810,7 +806,9 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="16dp">
+                    android:padding="18dp">
+
+                    <!-- HEADER KARTU -->
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -818,93 +816,312 @@
                         android:gravity="center_vertical"
                         android:orientation="horizontal">
 
-                        <TextView
+                        <FrameLayout
+                            android:layout_width="46dp"
+                            android:layout_height="46dp"
+                            android:background="@drawable/bg_kk_info">
+
+                            <ImageView
+                                android:layout_width="26dp"
+                                android:layout_height="26dp"
+                                android:layout_gravity="center"
+                                android:src="@drawable/ic_wallet"
+                                android:importantForAccessibility="no"
+                                app:tint="@color/kk_teal" />
+
+                        </FrameLayout>
+
+                        <LinearLayout
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="Kesehatan Kas Koperasi"
-                            android:textColor="@color/kk_text_primary"
-                            android:textSize="14sp"
-                            android:textStyle="bold" />
+                            android:layout_marginStart="12dp"
+                            android:orientation="vertical">
 
-                        <TextView
-                            android:id="@+id/tvPoolPercentage"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="—"
-                            android:textColor="@color/kk_teal"
-                            android:textSize="15sp"
-                            android:textStyle="bold"
-                            tools:text="40%" />
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="Kesehatan Kas Koperasi"
+                                android:textColor="@color/kk_text_primary"
+                                android:textSize="15sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="5dp"
+                                android:text="Pemantauan dana pinjaman"
+                                android:textColor="@color/kk_text_secondary"
+                                android:textSize="11sp" />
+
+                        </LinearLayout>
 
                     </LinearLayout>
+
+                    <!-- GARIS PEMBATAS -->
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginTop="16dp"
+                        android:layout_marginBottom="16dp"
+                        android:background="#DFE2EB" />
+
+                    <!-- PERSENTASE KAS -->
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Penggunaan Kas"
+                        android:textColor="@color/kk_text_secondary"
+                        android:textSize="12sp" />
+
+                    <TextView
+                        android:id="@+id/tvPoolPercentage"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="5dp"
+                        android:text="—"
+                        android:textColor="@color/kk_teal"
+                        android:textSize="32sp"
+                        android:textStyle="bold"
+                        tools:text="0,0%" />
+
+                    <!-- PROGRESS BAR -->
 
                     <com.google.android.material.progressindicator.LinearProgressIndicator
                         android:id="@+id/progressKasPool"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="14dp"
+                        android:layout_marginTop="12dp"
                         android:max="100"
                         android:progress="0"
                         app:indicatorColor="@color/kk_teal"
                         app:trackColor="@color/kk_mint"
-                        app:trackThickness="8dp"
-                        app:trackCornerRadius="4dp" />
+                        app:trackThickness="10dp"
+                        app:trackCornerRadius="5dp" />
 
-                    <TextView
+                    <!-- LABEL PROGRESS -->
+
+                    <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
-                        android:text="Batas penggunaan kas untuk pinjaman: 75%"
-                        android:textColor="@color/kk_text_secondary"
-                        android:textSize="11sp" />
+                        android:layout_marginTop="8dp"
+                        android:orientation="horizontal">
 
-                    <View
-                        android:layout_width="match_parent"
-                        android:layout_height="1dp"
-                        android:layout_marginTop="12dp"
-                        android:layout_marginBottom="12dp"
-                        android:background="#DFE2EB" />
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="0%"
+                            android:textColor="@color/kk_text_secondary"
+                            android:textSize="11sp" />
 
-                    <TextView
-                        android:id="@+id/tvKasPoolDetail"
+                        <Space
+                            android:layout_width="0dp"
+                            android:layout_height="1dp"
+                            android:layout_weight="1" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="100%"
+                            android:textColor="@color/kk_text_secondary"
+                            android:textSize="11sp" />
+
+                    </LinearLayout>
+
+                    <!-- RINGKASAN KAS -->
+
+                    <com.google.android.material.card.MaterialCardView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:textColor="@color/kk_text_secondary"
-                        android:textSize="12sp"
-                        android:lineSpacingExtra="4dp"
-                        tools:text="Total Kas: Rp0" />
+                        android:layout_marginTop="18dp"
+                        app:cardBackgroundColor="@color/kk_input"
+                        app:cardCornerRadius="12dp"
+                        app:cardElevation="0dp"
+                        app:strokeWidth="0dp">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:padding="16dp">
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="Ringkasan Kas"
+                                android:textColor="@color/kk_teal"
+                                android:textSize="13sp"
+                                android:textStyle="bold" />
+
+                            <View
+                                android:layout_width="match_parent"
+                                android:layout_height="1dp"
+                                android:layout_marginTop="12dp"
+                                android:layout_marginBottom="12dp"
+                                android:background="#DFE2EB" />
+
+                            <TextView
+                                android:id="@+id/tvKasPoolDetail"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="—"
+                                android:textColor="@color/kk_text_primary"
+                                android:textSize="13sp"
+                                android:lineSpacingExtra="3dp"
+                                tools:text="Total Kas: Rp135.000\n\nPinjaman Aktif: Rp0\n\nBatas Maksimal 75%: Rp101.250" />
+
+                        </LinearLayout>
+
+                    </com.google.android.material.card.MaterialCardView>
+
+                    <!-- INFORMASI BATAS KAS -->
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="14dp"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:background="@drawable/bg_kk_info"
+                        android:padding="12dp">
+
+                        <ImageView
+                            android:layout_width="22dp"
+                            android:layout_height="26dp"
+                            android:src="@drawable/ic_koperasikita_logo"
+                            android:importantForAccessibility="no" />
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:layout_marginStart="10dp"
+                            android:text="Total pinjaman aktif dibatasi maksimal 75% dari kas koperasi untuk menjaga stabilitas keuangan."
+                            android:textColor="@color/kk_teal"
+                            android:textSize="11sp"
+                            android:lineSpacingExtra="3dp" />
+
+                    </LinearLayout>
 
                 </LinearLayout>
 
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- =========================
-                 CONTROL DEMO
-            ========================== -->
+            <!-- CONTROL DEMO -->
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnNavAdmin"
-                style="@style/Widget.Material3.Button.OutlinedButton"
+            <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
-                android:layout_height="50dp"
-                android:layout_marginTop="20dp"
-                android:text="Control Demo"
-                android:textAllCaps="false"
-                android:textColor="@color/kk_purple"
-                android:textSize="13sp"
-                app:cornerRadius="10dp"
-                app:strokeColor="@color/kk_purple" />
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                app:cardBackgroundColor="@color/kk_white"
+                app:cardCornerRadius="18dp"
+                app:cardElevation="0dp"
+                app:strokeWidth="0dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="18dp">
+
+                    <!-- HEADER CONTROL DEMO -->
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <com.google.android.material.card.MaterialCardView
+                            android:layout_width="46dp"
+                            android:layout_height="46dp"
+                            app:cardCornerRadius="12dp"
+                            app:cardBackgroundColor="@color/kk_purple_soft"
+                            app:cardElevation="0dp"
+                            app:strokeWidth="0dp">
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:gravity="center"
+                                android:text="⚙"
+                                android:textColor="@color/kk_purple"
+                                android:textSize="27sp"
+                                android:importantForAccessibility="no" />
+
+                        </com.google.android.material.card.MaterialCardView>
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:layout_marginStart="12dp"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="Control Demo"
+                                android:textColor="@color/kk_text_primary"
+                                android:textSize="15sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="5dp"
+                                android:text="Simulasi sistem KoperasiKita"
+                                android:textColor="@color/kk_text_secondary"
+                                android:textSize="11sp" />
+
+                        </LinearLayout>
+
+                    </LinearLayout>
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="14dp"
+                        android:text="Kelola skenario simulasi untuk pengujian fitur dan alur transaksi aplikasi KoperasiKita."
+                        android:textColor="@color/kk_text_secondary"
+                        android:textSize="12sp"
+                        android:lineSpacingExtra="3dp" />
+
+                    <!-- TOMBOL CONTROL DEMO -->
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnNavAdmin"
+                        android:layout_width="match_parent"
+                        android:layout_height="50dp"
+                        android:layout_marginTop="16dp"
+                        android:backgroundTint="@color/kk_purple"
+                        android:text="Buka Control Demo"
+                        android:textColor="@color/kk_white"
+                        android:textSize="14sp"
+                        android:textStyle="bold"
+                        android:textAllCaps="false"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        app:cornerRadius="12dp"
+                        app:rippleColor="#33FFFFFF" />
+
+                </LinearLayout>
+
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- FOOTER -->
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
+                android:layout_marginTop="18dp"
                 android:layout_marginBottom="10dp"
                 android:gravity="center"
-                android:text="Mode simulasi KoperasiKita"
+                android:text="KoperasiKita • Mode Simulasi"
                 android:textColor="@color/kk_text_secondary"
-                android:textSize="10sp" />
+                android:textSize="11sp" />
 
         </LinearLayout>
 
