@@ -1,13 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
-<menu xmlns:android="http://schemas.android.com/apk/res/android"
+<menu
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <!-- NOTIFIKASI -->
+
+    <item
+        android:id="@+id/action_notification"
+        android:icon="@drawable/ic_kk_notification"
+        android:title="Notifikasi"
+        app:showAsAction="always" />
+
+    <!-- CONTROL DEMO -->
+
     <item
         android:id="@+id/action_admin_demo"
-        android:icon="@drawable/ic_admin_demo"
-        android:title="Panel Control Demo"
-        app:showAsAction="always" />
+        android:title="Control Demo"
+        app:showAsAction="never" />
+
+    <!-- LOGOUT -->
+
     <item
         android:id="@+id/action_logout"
-        android:title="Ganti Akun / Keluar"
+        android:title="Keluar"
         app:showAsAction="never" />
+
 </menu>

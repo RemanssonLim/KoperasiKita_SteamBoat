@@ -1,20 +1,310 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+<com.google.android.material.card.MaterialCardView
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="12dp"
-    app:cardBackgroundColor="@color/card_bg"
-    app:cardCornerRadius="12dp"
-    app:cardElevation="2dp"
-    app:strokeColor="@color/divider"
-    app:strokeWidth="1dp">
+    android:layout_marginBottom="14dp"
+    app:cardBackgroundColor="@color/kk_white"
+    app:cardCornerRadius="16dp"
+    app:cardElevation="0dp"
+    app:strokeWidth="0dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:padding="16dp">
+
+        <!-- HEADER PINJAMAN -->
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:layout_width="46dp"
+                android:layout_height="46dp"
+                android:background="@drawable/bg_kk_info"
+                android:padding="11dp"
+                android:src="@drawable/ic_loan"
+                android:importantForAccessibility="no"
+                app:tint="@color/kk_teal" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="10dp"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tvLoanTierTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/kk_text_primary"
+                    android:textSize="15sp"
+                    android:textStyle="bold"
+                    tools:text="Pinjaman Tier 1" />
+
+                <TextView
+                    android:id="@+id/tvLoanSummary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="Dana Darurat"
+                    android:textColor="@color/kk_text_secondary"
+                    android:textSize="11sp" />
+
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvLoanStatusBadge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:maxWidth="105dp"
+                android:background="@drawable/bg_badge_green"
+                android:gravity="center"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="6dp"
+                android:textColor="@color/kk_success"
+                android:textSize="10sp"
+                android:textStyle="bold"
+                tools:text="Aktif" />
+
+        </LinearLayout>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginVertical="16dp"
+            android:background="@color/kk_border" />
+
+        <!-- SISA TAGIHAN -->
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Sisa Tagihan Pokok + Bunga"
+            android:textColor="@color/kk_text_secondary"
+            android:textSize="12sp" />
+
+        <TextView
+            android:id="@+id/tvLoanRemaining"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:textColor="@color/kk_teal"
+            android:textSize="28sp"
+            android:textStyle="bold"
+            tools:text="Rp101.500" />
+
+        <!-- DETAIL PINJAMAN BARIS 1 -->
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:orientation="horizontal">
+
+            <!-- NOMINAL PINJAMAN -->
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:layout_marginEnd="5dp"
+                android:background="@drawable/bg_kk_info"
+                android:orientation="vertical"
+                android:padding="12dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Nominal Pinjaman"
+                    android:textColor="@color/kk_text_secondary"
+                    android:textSize="11sp" />
+
+                <TextView
+                    android:id="@+id/tvLoanOriginalAmount"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:textColor="@color/kk_text_primary"
+                    android:textSize="15sp"
+                    android:textStyle="bold"
+                    tools:text="Rp100.000" />
+
+            </LinearLayout>
+
+            <!-- TENOR -->
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:layout_marginStart="5dp"
+                android:background="@drawable/bg_kk_info"
+                android:orientation="vertical"
+                android:padding="12dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Tenor"
+                    android:textColor="@color/kk_text_secondary"
+                    android:textSize="11sp" />
+
+                <TextView
+                    android:id="@+id/tvLoanTenor"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:textColor="@color/kk_text_primary"
+                    android:textSize="15sp"
+                    android:textStyle="bold"
+                    tools:text="1 Bulan" />
+
+            </LinearLayout>
+
+        </LinearLayout>
+
+        <!-- DETAIL PINJAMAN BARIS 2 -->
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:orientation="horizontal">
+
+            <!-- BUNGA -->
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:layout_marginEnd="5dp"
+                android:background="@drawable/bg_kk_info"
+                android:orientation="vertical"
+                android:padding="12dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Bunga per Bulan"
+                    android:textColor="@color/kk_text_secondary"
+                    android:textSize="11sp" />
+
+                <TextView
+                    android:id="@+id/tvLoanInterest"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:textColor="@color/kk_text_primary"
+                    android:textSize="15sp"
+                    android:textStyle="bold"
+                    tools:text="1,5%" />
+
+            </LinearLayout>
+
+            <!-- CICILAN -->
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:layout_marginStart="5dp"
+                android:background="@drawable/bg_kk_info"
+                android:orientation="vertical"
+                android:padding="12dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Cicilan per Bulan"
+                    android:textColor="@color/kk_text_secondary"
+                    android:textSize="11sp" />
+
+                <TextView
+                    android:id="@+id/tvLoanInstallment"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:textColor="@color/kk_text_primary"
+                    android:textSize="15sp"
+                    android:textStyle="bold"
+                    tools:text="Rp101.500" />
+
+            </LinearLayout>
+
+        </LinearLayout>
+
+        <!-- JATUH TEMPO -->
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:layout_width="42dp"
+                android:layout_height="42dp"
+                android:background="@drawable/bg_kk_info"
+                android:padding="11dp"
+                android:src="@drawable/ic_loan"
+                android:importantForAccessibility="no"
+                app:tint="@color/kk_teal" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="12dp"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Jatuh Tempo"
+                    android:textColor="@color/kk_text_secondary"
+                    android:textSize="11sp" />
+
+                <TextView
+                    android:id="@+id/tvLoanDueInfo"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:textColor="@color/kk_text_primary"
+                    android:textSize="14sp"
+                    android:textStyle="bold"
+                    tools:text="15 Des 2026" />
+
+                <TextView
+                    android:id="@+id/tvLoanGracePeriod"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:textColor="@color/kk_text_secondary"
+                    android:textSize="11sp"
+                    tools:text="Grace Period s/d 18 Des 2026" />
+
+            </LinearLayout>
+
+        </LinearLayout>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginVertical="16dp"
+            android:background="@color/kk_border" />
+
+        <!-- AKUMULASI DENDA -->
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -23,103 +313,157 @@
             android:orientation="horizontal">
 
             <TextView
-                android:id="@+id/tvLoanTierTitle"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="Pinjaman Tier 1 — Rp 100.000"
-                android:textColor="@color/text_primary"
-                android:textSize="15sp"
-                android:textStyle="bold" />
+                android:text="Akumulasi Denda"
+                android:textColor="@color/kk_text_secondary"
+                android:textSize="13sp" />
 
             <TextView
-                android:id="@+id/tvLoanStatusBadge"
+                android:id="@+id/tvLoanFineAmount"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:background="@drawable/bg_badge_green"
-                android:paddingHorizontal="10dp"
-                android:paddingVertical="4dp"
-                android:text="AKTIF"
-                android:textColor="@color/status_green"
-                android:textSize="11sp"
-                android:textStyle="bold" />
+                android:textColor="@color/kk_success"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                tools:text="Rp0" />
+
         </LinearLayout>
 
-        <TextView
-            android:id="@+id/tvLoanSummary"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:text="Tenor: 1 Bulan • Bunga: 1.5%/bln • Cicilan: Rp 101.500/bln"
-            android:textColor="@color/text_secondary"
-            android:textSize="12sp" />
+        <!-- INFORMASI BATAS DENDA -->
 
         <TextView
-            android:id="@+id/tvLoanRemaining"
-            android:layout_width="wrap_content"
+            android:id="@+id/tvLoanFineCap"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="Sisa Tagihan Pokok+Bunga: Rp 101.500"
-            android:textColor="@color/primary"
-            android:textSize="13sp"
-            android:textStyle="bold" />
+            android:layout_marginTop="7dp"
+            android:textColor="@color/kk_text_secondary"
+            android:textSize="11sp"
+            tools:text="Batas maksimal denda: Rp5.000" />
 
-        <TextView
-            android:id="@+id/tvLoanDueInfo"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="Jatuh Tempo: - (Grace Period 3 Hari)"
-            android:textColor="@color/text_muted"
-            android:textSize="11sp" />
+        <!-- PERINGATAN KETERLAMBATAN -->
 
         <TextView
             android:id="@+id/tvLoanFineInfo"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:background="@color/status_red_bg"
-            android:padding="8dp"
-            android:text="⚠️ Telat 5 Hari • Denda Akumulasi: Rp 2.500"
-            android:textColor="@color/status_red"
-            android:textSize="11sp"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_kk_mutation_debit"
+            android:padding="12dp"
+            android:textColor="@color/kk_error"
+            android:textSize="12sp"
             android:textStyle="bold"
+            android:lineSpacingExtra="3dp"
+            android:visibility="gone"
+            tools:visibility="visible"
+            tools:text="Terlambat 5 hari. Akumulasi denda Rp2.500." />
+
+        <!-- TOTAL PEMBAYARAN BERIKUTNYA -->
+
+        <LinearLayout
+            android:id="@+id/layoutLoanNextPayment"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/bg_kk_info"
+            android:orientation="vertical"
+            android:padding="14dp"
+            android:visibility="gone"
+            tools:visibility="visible">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Total Pembayaran Berikutnya"
+                android:textColor="@color/kk_teal"
+                android:textSize="12sp" />
+
+            <TextView
+                android:id="@+id/tvLoanNextPayment"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:textColor="@color/kk_teal"
+                android:textSize="22sp"
+                android:textStyle="bold"
+                tools:text="Rp104.000" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="5dp"
+                android:text="Angsuran berikutnya + akumulasi denda"
+                android:textColor="@color/kk_text_secondary"
+                android:textSize="10sp" />
+
+        </LinearLayout>
+
+        <!-- INFORMASI STATUS PINJAMAN -->
+
+        <TextView
+            android:id="@+id/tvLoanStatusDescription"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:background="@drawable/bg_kk_info"
+            android:padding="12dp"
+            android:textColor="@color/kk_teal"
+            android:textSize="12sp"
             android:visibility="gone" />
+
+        <!-- TOMBOL PEMBAYARAN -->
 
         <LinearLayout
             android:id="@+id/layoutLoanActions"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:orientation="horizontal">
+            android:layout_marginTop="16dp"
+            android:orientation="vertical"
+            android:visibility="gone"
+            tools:visibility="visible">
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnPayInstallment"
-                android:layout_width="0dp"
-                android:layout_height="40dp"
-                android:layout_marginEnd="6dp"
-                android:layout_weight="1"
-                android:backgroundTint="@color/primary"
-                android:insetTop="0dp"
-                android:insetBottom="0dp"
-                android:text="BAYAR ANGSURAN"
-                android:textSize="11sp"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="52dp"
+                android:backgroundTint="@color/kk_purple"
+                android:text="Bayar Angsuran"
+                android:textAllCaps="false"
+                android:textColor="@color/kk_white"
+                android:textSize="14sp"
                 android:textStyle="bold"
-                app:cornerRadius="8dp" />
+                app:icon="@drawable/ic_wallet"
+                app:iconTint="@color/kk_white"
+                app:iconGravity="textStart"
+                app:cornerRadius="12dp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnSimulateOverdue"
                 style="@style/Widget.Material3.Button.OutlinedButton"
-                android:layout_width="wrap_content"
-                android:layout_height="40dp"
-                android:insetTop="0dp"
-                android:insetBottom="0dp"
-                android:text="+5 Hari Telat"
-                android:textColor="@color/status_red"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:layout_marginTop="6dp"
+                android:text="Simulasi Keterlambatan +5 Hari"
+                android:textAllCaps="false"
+                android:textColor="@color/kk_error"
                 android:textSize="11sp"
-                app:cornerRadius="8dp"
-                app:strokeColor="@color/status_red" />
+                app:cornerRadius="12dp"
+                app:strokeColor="@color/kk_border" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:gravity="center"
+                android:text="Pembayaran dan keterlambatan dalam mode demo."
+                android:textColor="@color/kk_text_secondary"
+                android:textSize="10sp" />
+
         </LinearLayout>
 
     </LinearLayout>
+
 </com.google.android.material.card.MaterialCardView>

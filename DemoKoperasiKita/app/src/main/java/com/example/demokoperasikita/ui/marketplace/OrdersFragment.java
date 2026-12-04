@@ -4,50 +4,704 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
+import androidx.navigation.Navigation;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.demokoperasikita.R;
 import com.example.demokoperasikita.adapter.OrdersAdapter;
+import com.example.demokoperasikita.model.Order;
 import com.example.demokoperasikita.model.User;
 import com.example.demokoperasikita.repository.KoperasiDemoRepository;
+
+import com.google.android.material.chip.ChipGroup;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
 
 public class OrdersFragment extends Fragment {
 
     private KoperasiDemoRepository repository;
     private OrdersAdapter adapter;
 
+    private RecyclerView rvOrders;
+
+    private LinearLayout layoutEmptyOrders;
+
+    private TextView tvOrdersEscrowTotal;
+    private TextView tvOrdersActiveCount;
+    private TextView tvOrdersCompletedCount;
+
+    private TextView tvOrdersSectionTitle;
+    private TextView tvOrdersItemCount;
+
+    private TextView tvEmptyOrdersTitle;
+    private TextView tvEmptyOrdersDescription;
+
+    private View btnBackMarketplace;
+
+    private ChipGroup chipGroupOrderFilter;
+
+    private final List<Order> allOrders =
+            new ArrayList<>();
+
+    private String selectedStatus = "SEMUA";
+
+    private boolean processing = false;
+    private boolean confirmationOpen = false;
+
+    private AlertDialog confirmationDialog;
+
+    // CREATE VIEW
+
     @Nullable
     @Override
-    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
-        return inflater.inflate(R.layout.fragment_orders, container, false);
+    public View onCreateView(
+            @NonNull LayoutInflater inflater,
+            @Nullable ViewGroup container,
+            @Nullable Bundle savedInstanceState
+    ) {
+
+        return inflater.inflate(
+                R.layout.fragment_orders,
+                container,
+                false
+        );
     }
 
     @Override
-    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+    public void onViewCreated(
+            @NonNull View view,
+            @Nullable Bundle savedInstanceState
+    ) {
+
         super.onViewCreated(view, savedInstanceState);
-        repository = KoperasiDemoRepository.getInstance();
 
-        RecyclerView rvOrders = view.findViewById(R.id.rvOrders);
-        rvOrders.setLayoutManager(new LinearLayoutManager(requireContext()));
+        repository =
+                KoperasiDemoRepository.getInstance();
 
-        User currentUser = repository.getCurrentUser().getValue();
-        String currentUserId = (currentUser != null) ? currentUser.getId() : "";
+        selectedStatus = "SEMUA";
 
-        adapter = new OrdersAdapter(currentUserId, order -> {
-            repository.completeOrder(order.getId());
-            Toast.makeText(requireContext(), "Pesanan Dikonfirmasi Selesai! Dana Escrow berhasil dicairkan ke Penjual.", Toast.LENGTH_LONG).show();
-        });
+        processing = false;
+        confirmationOpen = false;
+
+        allOrders.clear();
+
+        initializeViews(view);
+
+        setupRecyclerView();
+
+        setupFilter();
+
+        setupNavigation(view);
+
+        observeData();
+    }
+
+    // INITIALIZE VIEWS
+
+    private void initializeViews(View view) {
+
+        rvOrders = view.findViewById(
+                R.id.rvOrders
+        );
+
+        layoutEmptyOrders = view.findViewById(
+                R.id.layoutEmptyOrders
+        );
+
+        tvOrdersEscrowTotal = view.findViewById(
+                R.id.tvOrdersEscrowTotal
+        );
+
+        tvOrdersActiveCount = view.findViewById(
+                R.id.tvOrdersActiveCount
+        );
+
+        tvOrdersCompletedCount = view.findViewById(
+                R.id.tvOrdersCompletedCount
+        );
+
+        tvOrdersSectionTitle = view.findViewById(
+                R.id.tvOrdersSectionTitle
+        );
+
+        tvOrdersItemCount = view.findViewById(
+                R.id.tvOrdersItemCount
+        );
+
+        tvEmptyOrdersTitle = view.findViewById(
+                R.id.tvEmptyOrdersTitle
+        );
+
+        tvEmptyOrdersDescription = view.findViewById(
+                R.id.tvEmptyOrdersDescription
+        );
+
+        btnBackMarketplace = view.findViewById(
+                R.id.btnBackMarketplace
+        );
+
+        chipGroupOrderFilter = view.findViewById(
+                R.id.chipGroupOrderFilter
+        );
+    }
+
+    // RECYCLER VIEW
+
+    private void setupRecyclerView() {
+
+        rvOrders.setLayoutManager(
+                new LinearLayoutManager(
+                        requireContext()
+                )
+        );
+
+        User user =
+                repository.getCurrentUser().getValue();
+
+        String userId =
+                user != null ? user.getId() : "";
+
+        adapter = new OrdersAdapter(
+                userId,
+                this::showCompleteConfirmation
+        );
 
         rvOrders.setAdapter(adapter);
+    }
 
-        repository.getOrders().observe(getViewLifecycleOwner(), orders -> {
-            adapter.setOrders(orders);
+    // FILTER STATUS
+
+    private void setupFilter() {
+
+        chipGroupOrderFilter.check(
+                R.id.chipOrdersAll
+        );
+
+        chipGroupOrderFilter
+                .setOnCheckedStateChangeListener(
+                        (group, checkedIds) -> {
+
+                            if (checkedIds.contains(
+                                    R.id.chipOrdersPending
+                            )) {
+
+                                selectedStatus =
+                                        "DIBAYAR_TERTAHAN";
+
+                            } else if (checkedIds.contains(
+                                    R.id.chipOrdersCompleted
+                            )) {
+
+                                selectedStatus = "SELESAI";
+
+                            } else {
+
+                                selectedStatus = "SEMUA";
+                            }
+
+                            filterAndRenderOrders();
+                        }
+                );
+    }
+
+    // NAVIGATION
+
+    private void setupNavigation(View view) {
+
+        btnBackMarketplace.setOnClickListener(v -> {
+
+            boolean popped =
+                    Navigation.findNavController(view)
+                            .popBackStack(
+                                    R.id.navigation_marketplace,
+                                    false
+                            );
+
+            if (!popped) {
+
+                Navigation.findNavController(view)
+                        .navigate(
+                                R.id.navigation_marketplace
+                        );
+            }
         });
+    }
+
+    // OBSERVE DATA
+
+    private void observeData() {
+
+        repository.getCurrentUser().observe(
+                getViewLifecycleOwner(),
+                user -> {
+
+                    adapter.setCurrentUserId(
+                            user != null
+                                    ? user.getId()
+                                    : ""
+                    );
+
+                    updateSummary();
+
+                    filterAndRenderOrders();
+                }
+        );
+
+        repository.getOrders().observe(
+                getViewLifecycleOwner(),
+                orders -> {
+
+                    allOrders.clear();
+
+                    if (orders != null) {
+
+                        for (Order order : orders) {
+
+                            if (order != null) {
+
+                                allOrders.add(order);
+                            }
+                        }
+                    }
+
+                    updateSummary();
+
+                    filterAndRenderOrders();
+                }
+        );
+    }
+
+    // RINGKASAN DANA ESCROW
+
+    private void updateSummary() {
+
+        double escrowTotal = 0;
+
+        int activeCount = 0;
+
+        int completedCount = 0;
+
+        User user =
+                repository.getCurrentUser().getValue();
+
+        if (user != null) {
+
+            for (Order order : allOrders) {
+
+                String status = order.getStatus();
+
+                if ("DIBAYAR_TERTAHAN".equals(status)) {
+
+                    activeCount++;
+
+                    double total = order.getTotalPrice();
+
+                    if (!Double.isNaN(total)
+                            && !Double.isInfinite(total)
+                            && total >= 0) {
+
+                        escrowTotal += total;
+                    }
+
+                } else if ("SELESAI".equals(status)) {
+
+                    completedCount++;
+                }
+            }
+        }
+
+        tvOrdersEscrowTotal.setText(
+                rupiah(escrowTotal)
+        );
+
+        tvOrdersActiveCount.setText(
+                String.valueOf(activeCount)
+        );
+
+        tvOrdersCompletedCount.setText(
+                String.valueOf(completedCount)
+        );
+    }
+
+    // FILTER DAFTAR PESANAN
+
+    private void filterAndRenderOrders() {
+
+        List<Order> filtered = new ArrayList<>();
+
+        User user =
+                repository.getCurrentUser().getValue();
+
+        if (user != null) {
+
+            for (Order order : allOrders) {
+
+                if ("SEMUA".equals(selectedStatus)
+                        || selectedStatus.equals(
+                        order.getStatus()
+                )) {
+
+                    filtered.add(order);
+                }
+            }
+        }
+
+        adapter.setOrders(filtered);
+
+        tvOrdersItemCount.setText(
+                filtered.size() + " Pesanan"
+        );
+
+        switch (selectedStatus) {
+
+            case "DIBAYAR_TERTAHAN":
+
+                tvOrdersSectionTitle.setText(
+                        "Pesanan Aktif"
+                );
+
+                break;
+
+            case "SELESAI":
+
+                tvOrdersSectionTitle.setText(
+                        "Pesanan Selesai"
+                );
+
+                break;
+
+            default:
+
+                tvOrdersSectionTitle.setText(
+                        "Daftar Pesanan"
+                );
+
+                break;
+        }
+
+        boolean empty = filtered.isEmpty();
+
+        rvOrders.setVisibility(
+                empty ? View.GONE : View.VISIBLE
+        );
+
+        layoutEmptyOrders.setVisibility(
+                empty ? View.VISIBLE : View.GONE
+        );
+
+        if (empty) {
+
+            if (user == null) {
+
+                tvEmptyOrdersTitle.setText(
+                        "Data Anggota Tidak Tersedia"
+                );
+
+                tvEmptyOrdersDescription.setText(
+                        "Silakan masuk menggunakan akun anggota."
+                );
+
+                btnBackMarketplace.setVisibility(
+                        View.GONE
+                );
+
+            } else if (allOrders.isEmpty()) {
+
+                tvEmptyOrdersTitle.setText(
+                        "Belum Ada Pesanan"
+                );
+
+                tvEmptyOrdersDescription.setText(
+                        "Pesanan dari marketplace "
+                                + "akan ditampilkan di sini."
+                );
+
+                btnBackMarketplace.setVisibility(
+                        View.VISIBLE
+                );
+
+            } else {
+
+                tvEmptyOrdersTitle.setText(
+                        "Tidak Ada Pesanan"
+                );
+
+                tvEmptyOrdersDescription.setText(
+                        "Belum ada pesanan dengan status ini."
+                );
+
+                btnBackMarketplace.setVisibility(
+                        View.GONE
+                );
+            }
+        }
+    }
+
+    // AMBIL DATA PESANAN TERBARU
+
+    private Order findCurrentOrder(Order selectedOrder) {
+
+        if (selectedOrder == null
+                || selectedOrder.getId() == null) {
+
+            return null;
+        }
+
+        List<Order> latestOrders =
+                repository.getOrders().getValue();
+
+        if (latestOrders == null) {
+
+            return null;
+        }
+
+        for (Order order : latestOrders) {
+
+            if (order != null
+                    && Objects.equals(
+                    order.getId(),
+                    selectedOrder.getId()
+            )) {
+
+                return order;
+            }
+        }
+
+        return null;
+    }
+
+    // VALIDASI PEMBELI
+
+    private boolean canCompleteOrder(Order order) {
+
+        User user =
+                repository.getCurrentUser().getValue();
+
+        return user != null
+                && user.getId() != null
+                && !user.getId().isEmpty()
+                && order != null
+                && user.getId().equals(
+                order.getBuyerId()
+        )
+                && "DIBAYAR_TERTAHAN".equals(
+                order.getStatus()
+        );
+    }
+
+    // DIALOG KONFIRMASI
+
+    private void showCompleteConfirmation(
+            Order selectedOrder
+    ) {
+
+        if (processing || confirmationOpen) return;
+
+        Order order = findCurrentOrder(selectedOrder);
+
+        if (!canCompleteOrder(order)) {
+
+            showMessage(
+                    "Pesanan tidak dapat diselesaikan "
+                            + "oleh akun ini."
+            );
+
+            return;
+        }
+
+        double confirmedTotal = order.getTotalPrice();
+
+        confirmationOpen = true;
+
+        confirmationDialog =
+                new AlertDialog.Builder(requireContext())
+
+                        .setTitle(
+                                "Konfirmasi Pesanan Selesai"
+                        )
+
+                        .setMessage(
+
+                                "Produk: "
+                                        + order.getItemTitle()
+
+                                        + "\nPenjual: "
+                                        + order.getSellerName()
+
+                                        + "\nTotal dana Escrow: "
+                                        + rupiah(confirmedTotal)
+
+                                        + "\n\nPastikan barang atau "
+                                        + "jasa telah diterima "
+                                        + "dengan baik."
+
+                                        + "\n\nSetelah dikonfirmasi, "
+                                        + "dana demo akan "
+                                        + "diteruskan kepada penjual."
+
+                                        + "\n\nIni adalah transaksi simulasi."
+                        )
+
+                        .setNegativeButton(
+                                "Batal",
+                                null
+                        )
+
+                        .setPositiveButton(
+                                "Konfirmasi",
+                                (dialog, which) ->
+
+                                        completeOrder(
+                                                order,
+                                                confirmedTotal
+                                        )
+                        )
+
+                        .create();
+
+        confirmationDialog.setOnDismissListener(
+                dialog -> {
+
+                    confirmationOpen = false;
+
+                    confirmationDialog = null;
+                }
+        );
+
+        confirmationDialog.show();
+    }
+
+    // PROSES PENYELESAIAN PESANAN
+
+    private void completeOrder(
+            Order selectedOrder,
+            double confirmedTotal
+    ) {
+
+        if (processing) return;
+
+        Order order = findCurrentOrder(selectedOrder);
+
+        if (!canCompleteOrder(order)) {
+
+            showMessage(
+                    "Status pesanan berubah atau "
+                            + "akun tidak memiliki izin."
+            );
+
+            return;
+        }
+
+        if (Double.compare(
+                order.getTotalPrice(),
+                confirmedTotal
+        ) != 0) {
+
+            showMessage(
+                    "Nominal pesanan berubah. "
+                            + "Silakan periksa kembali."
+            );
+
+            return;
+        }
+
+        processing = true;
+
+        try {
+
+            // METHOD ASLI REPOSITORY
+            // TIDAK DIUBAH
+
+            repository.completeOrder(
+                    order.getId()
+            );
+
+            Order updatedOrder =
+                    findCurrentOrder(order);
+
+            if (updatedOrder != null
+                    && "SELESAI".equals(
+                    updatedOrder.getStatus()
+            )) {
+
+                Toast.makeText(
+                        requireContext(),
+                        "Pesanan demo berhasil diselesaikan.",
+                        Toast.LENGTH_LONG
+                ).show();
+
+            } else {
+
+                Toast.makeText(
+                        requireContext(),
+                        "Konfirmasi telah diproses. "
+                                + "Periksa status pesanan.",
+                        Toast.LENGTH_LONG
+                ).show();
+            }
+
+        } catch (RuntimeException e) {
+
+            showMessage(
+                    "Pesanan belum dapat dikonfirmasi."
+            );
+
+        } finally {
+
+            processing = false;
+        }
+    }
+
+    // HELPER
+
+    private String rupiah(double amount) {
+
+        return KoperasiDemoRepository.formatRupiah(
+                amount
+        );
+    }
+
+    private void showMessage(String message) {
+
+        if (!isAdded() || getView() == null) return;
+
+        new AlertDialog.Builder(requireContext())
+
+                .setTitle("Informasi Pesanan")
+
+                .setMessage(message)
+
+                .setPositiveButton(
+                        "Mengerti",
+                        null
+                )
+
+                .show();
+    }
+
+    @Override
+    public void onDestroyView() {
+
+        if (confirmationDialog != null) {
+
+            confirmationDialog.dismiss();
+        }
+
+        confirmationDialog = null;
+
+        confirmationOpen = false;
+
+        super.onDestroyView();
     }
 }

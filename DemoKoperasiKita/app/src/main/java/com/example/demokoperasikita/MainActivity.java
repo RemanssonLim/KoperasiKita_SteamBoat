@@ -7,12 +7,18 @@ import android.view.MenuItem;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
+
 import androidx.navigation.NavController;
 import androidx.navigation.fragment.NavHostFragment;
+import androidx.navigation.ui.AppBarConfiguration;
 import androidx.navigation.ui.NavigationUI;
 
 import com.example.demokoperasikita.ui.auth.LoginActivity;
 import com.example.demokoperasikita.ui.demo.DemoSimulatorBottomSheet;
+import com.example.demokoperasikita.ui.notification.NotificationActivity;
+import com.example.demokoperasikita.utils.WindowInsetsHelper;
+
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 
@@ -20,51 +26,216 @@ public class MainActivity extends AppCompatActivity {
 
     private NavController navController;
 
+    private AppBarConfiguration appBarConfiguration;
+
+    private BottomNavigationView bottomNavigationView;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+
         super.onCreate(savedInstanceState);
+
         setContentView(R.layout.activity_main);
 
-        MaterialToolbar toolbar = findViewById(R.id.toolbar);
+        // =====================================
+        // SAFE AREA PIXEL 10
+        // =====================================
+
+        WindowInsetsHelper.apply(
+                this,
+                R.color.kk_teal_dark,
+                true,
+                true
+        );
+
+        // =====================================
+        // TOOLBAR
+        // =====================================
+
+        MaterialToolbar toolbar =
+                findViewById(R.id.toolbar);
+
         setSupportActionBar(toolbar);
 
-        NavHostFragment navHostFragment = (NavHostFragment) getSupportFragmentManager()
-                .findFragmentById(R.id.nav_host_fragment);
-        if (navHostFragment != null) {
-            navController = navHostFragment.getNavController();
-            BottomNavigationView bottomNav = findViewById(R.id.bottom_nav);
-            NavigationUI.setupWithNavController(bottomNav, navController);
-            NavigationUI.setupActionBarWithNavController(this, navController);
+        // =====================================
+        // NAVIGATION HOST
+        // =====================================
+
+        NavHostFragment navHostFragment =
+                (NavHostFragment)
+                        getSupportFragmentManager()
+                                .findFragmentById(
+                                        R.id.nav_host_fragment
+                                );
+
+        if (navHostFragment == null) {
+            return;
         }
+
+        navController =
+                navHostFragment.getNavController();
+
+        // =====================================
+        // BOTTOM NAVIGATION
+        // =====================================
+
+        bottomNavigationView =
+                findViewById(R.id.bottom_nav);
+
+        appBarConfiguration =
+                new AppBarConfiguration.Builder(
+
+                        R.id.navigation_home,
+
+                        R.id.navigation_marketplace,
+
+                        R.id.navigation_wallet,
+
+                        R.id.navigation_loans,
+
+                        R.id.navigation_profile
+
+                ).build();
+
+        NavigationUI.setupWithNavController(
+                bottomNavigationView,
+                navController
+        );
+
+        NavigationUI.setupActionBarWithNavController(
+                this,
+                navController,
+                appBarConfiguration
+        );
+
+        // =====================================
+        // WARNA INDIKATOR MENU AKTIF
+        // =====================================
+
+        bottomNavigationView.setItemActiveIndicatorColor(
+                ContextCompat.getColorStateList(
+                        this,
+                        R.color.kk_bottom_nav_indicator
+                )
+        );
+
+        // =====================================
+        // SUBTITLE TOOLBAR
+        // =====================================
+
+        navController.addOnDestinationChangedListener(
+                (controller, destination, arguments) -> {
+
+                    if (destination.getId()
+                            == R.id.navigation_home) {
+
+                        toolbar.setSubtitle(
+                                "Ekosistem Kampus"
+                        );
+
+                    } else {
+
+                        toolbar.setSubtitle(null);
+                    }
+                }
+        );
     }
+
+    // =========================================
+    // MENU TOOLBAR
+    // =========================================
 
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
-        getMenuInflater().inflate(R.menu.main_menu, menu);
+
+        getMenuInflater().inflate(
+                R.menu.main_menu,
+                menu
+        );
+
         return true;
     }
 
+    // =========================================
+    // AKSI MENU TOOLBAR
+    // =========================================
+
     @Override
-    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+    public boolean onOptionsItemSelected(
+            @NonNull MenuItem item
+    ) {
+
         int id = item.getItemId();
-        if (id == R.id.action_admin_demo) {
-            DemoSimulatorBottomSheet bottomSheet = new DemoSimulatorBottomSheet();
-            bottomSheet.show(getSupportFragmentManager(), "DemoSimulatorBottomSheet");
+
+        // NOTIFIKASI
+
+        if (id == R.id.action_notification) {
+
+            Intent intent = new Intent(
+                    MainActivity.this,
+                    NotificationActivity.class
+            );
+
+            startActivity(intent);
+
             return true;
-        } else if (id == R.id.action_logout) {
-            startActivity(new Intent(this, LoginActivity.class));
-            finish();
-            return true;
-        } else if (id == android.R.id.home) {
-            if (navController != null) {
-                return navController.navigateUp() || super.onOptionsItemSelected(item);
-            }
         }
+
+        // CONTROL DEMO
+
+        if (id == R.id.action_admin_demo) {
+
+            DemoSimulatorBottomSheet bottomSheet =
+                    new DemoSimulatorBottomSheet();
+
+            bottomSheet.show(
+                    getSupportFragmentManager(),
+                    "DemoSimulatorBottomSheet"
+            );
+
+            return true;
+        }
+
+        // LOGOUT
+
+        if (id == R.id.action_logout) {
+
+            Intent intent = new Intent(
+                    MainActivity.this,
+                    LoginActivity.class
+            );
+
+            intent.setFlags(
+                    Intent.FLAG_ACTIVITY_NEW_TASK
+                            | Intent.FLAG_ACTIVITY_CLEAR_TASK
+            );
+
+            startActivity(intent);
+
+            finish();
+
+            return true;
+        }
+
         return super.onOptionsItemSelected(item);
     }
 
+    // =========================================
+    // TOMBOL KEMBALI
+    // =========================================
+
     @Override
     public boolean onSupportNavigateUp() {
-        return (navController != null && navController.navigateUp()) || super.onSupportNavigateUp();
+
+        if (navController != null
+                && appBarConfiguration != null) {
+
+            return NavigationUI.navigateUp(
+                    navController,
+                    appBarConfiguration
+            ) || super.onSupportNavigateUp();
+        }
+
+        return super.onSupportNavigateUp();
     }
 }

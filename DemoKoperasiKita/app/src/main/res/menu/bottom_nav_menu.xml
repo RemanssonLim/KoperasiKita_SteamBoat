@@ -1,23 +1,39 @@
 <?xml version="1.0" encoding="utf-8"?>
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- BERANDA -->
+
     <item
         android:id="@+id/navigation_home"
         android:icon="@drawable/ic_home"
         android:title="Beranda" />
+
+    <!-- MARKETPLACE -->
+
     <item
         android:id="@+id/navigation_marketplace"
         android:icon="@drawable/ic_marketplace"
-        android:title="Marketplace" />
+        android:title="Market" />
+
+    <!-- KOPERASIPAY -->
+
     <item
         android:id="@+id/navigation_wallet"
         android:icon="@drawable/ic_wallet"
         android:title="Dompet" />
+
+    <!-- PINJAMAN -->
+
     <item
         android:id="@+id/navigation_loans"
         android:icon="@drawable/ic_loan"
         android:title="Pinjaman" />
+
+    <!-- PROFIL -->
+
     <item
         android:id="@+id/navigation_profile"
         android:icon="@drawable/ic_profile"
         android:title="Profil" />
+
 </menu>
