@@ -336,23 +336,37 @@
                  RIWAYAT MUTASI
             ========================== -->
 
-            <TextView
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="24dp"
-                android:text="Riwayat Mutasi Saldo"
-                android:textColor="@color/kk_text_primary"
-                android:textSize="18sp"
-                android:textStyle="bold" />
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="5dp"
-                android:layout_marginBottom="14dp"
-                android:text="Catatan aktivitas transaksi KoperasiPay"
-                android:textColor="@color/kk_text_secondary"
-                android:textSize="12sp" />
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Riwayat Mutasi Saldo"
+                    android:textColor="@color/kk_text_primary"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/btnViewAllTransactions"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:foreground="?attr/selectableItemBackground"
+                    android:paddingHorizontal="8dp"
+                    android:text="Lihat Semua"
+                    android:textColor="@color/kk_purple"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+            </LinearLayout>
 
             <!-- EMPTY STATE -->
 

@@ -1,154 +1,561 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg_slate"
+    android:background="@color/kk_background"
+    android:fillViewport="true"
+    android:scrollbars="none"
     tools:context=".ui.marketplace.AddItemFragment">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="20dp">
+        android:focusableInTouchMode="true"
+        android:padding="18dp">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Buka Lapak (Jual / Sewa Product)"
-            android:textColor="@color/primary"
-            android:textSize="20sp"
-            android:textStyle="bold" />
+        <!-- HEADER BUKA LAPAK -->
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="Tawarkan produk, makanan, barang bekas, atau sewa alat ke sesama sivitas akademika kampus."
-            android:textColor="@color/text_secondary"
-            android:textSize="12sp" />
-
-        <com.google.android.material.textfield.TextInputLayout
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:hint="Judul Produk / Jasa / Alat"
-            app:boxBackgroundMode="outline">
+            android:background="@drawable/bg_kk_home_header"
+            android:orientation="vertical"
+            android:padding="20dp">
 
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/etItemTitle"
+            <ImageView
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:src="@drawable/ic_kk_store"
+                android:importantForAccessibility="no"
+                app:tint="@color/kk_white" />
+
+            <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:inputType="text" />
-        </com.google.android.material.textfield.TextInputLayout>
+                android:layout_marginTop="14dp"
+                android:text="Mulai Usaha Kamu"
+                android:textColor="@color/kk_white"
+                android:textSize="24sp"
+                android:textStyle="bold" />
 
-        <com.google.android.material.textfield.TextInputLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:hint="Deskripsi Lengkap"
-            app:boxBackgroundMode="outline">
-
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/etItemDesc"
+            <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:inputType="textMultiLine"
-                android:lines="3" />
-        </com.google.android.material.textfield.TextInputLayout>
+                android:layout_marginTop="6dp"
+                android:text="Tawarkan produk, jasa, dan kebutuhan kampus kepada sesama anggota KoperasiKita."
+                android:textColor="@color/kk_mint"
+                android:textSize="13sp"
+                android:lineSpacingExtra="4dp" />
 
-        <com.google.android.material.textfield.TextInputLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:hint="Harga (Rp)"
-            app:boxBackgroundMode="outline">
+        </LinearLayout>
 
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/etItemPrice"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:inputType="numberDecimal" />
-        </com.google.android.material.textfield.TextInputLayout>
+        <!-- FOTO PRODUK -->
 
         <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="Pilih Kategori:"
-            android:textColor="@color/text_primary"
-            android:textStyle="bold" />
-
-        <RadioGroup
-            android:id="@+id/rgCategory"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:orientation="vertical">
-
-            <RadioButton
-                android:id="@+id/rbCatProduk"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:checked="true"
-                android:text="1. Produk &amp; Makanan Harian"
-                android:textSize="12sp" />
-
-            <RadioButton
-                android:id="@+id/rbCatJasa"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="2. Jasa &amp; Skill (Privat/Desain)"
-                android:textSize="12sp" />
-
-            <RadioButton
-                android:id="@+id/rbCatPreloved"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="3. Barang Bekas (Preloved Buku/Alat)"
-                android:textSize="12sp" />
-
-            <RadioButton
-                android:id="@+id/rbCatRental"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="4. Sewa Alat (P2P Rental Kamera/Projector)"
-                android:textSize="12sp" />
-        </RadioGroup>
-
-        <CheckBox
-            android:id="@+id/cbIsFestival"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="🎉 Tandai sebagai 'PO Festival Kampus • Gratis Sewa Lapak'"
-            android:textColor="@color/accent_gold"
-            android:textSize="12sp"
+            android:layout_marginTop="24dp"
+            android:layout_marginBottom="12dp"
+            android:text="Foto Produk"
+            android:textColor="@color/kk_text_primary"
+            android:textSize="18sp"
             android:textStyle="bold" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnPickProductImage"
-            style="@style/Widget.Material3.Button.OutlinedButton"
+        <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:gravity="start|center_vertical"
-            android:text="📷 Unggah Foto Produk (File Picker)"
-            android:textColor="@color/text_primary"
-            app:icon="@drawable/ic_upload"
-            app:iconTint="@color/primary" />
+            app:cardBackgroundColor="@color/kk_white"
+            app:cardCornerRadius="16dp"
+            app:cardElevation="0dp"
+            app:strokeWidth="0dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <FrameLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="190dp"
+                    android:background="@drawable/bg_kk_info">
+
+                    <!-- PLACEHOLDER FOTO -->
+
+                    <LinearLayout
+                        android:id="@+id/layoutProductImagePlaceholder"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:orientation="vertical"
+                        android:gravity="center"
+                        android:padding="16dp">
+
+                        <ImageView
+                            android:layout_width="46dp"
+                            android:layout_height="46dp"
+                            android:src="@drawable/ic_upload"
+                            android:importantForAccessibility="no"
+                            app:tint="@color/kk_teal" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="14dp"
+                            android:gravity="center"
+                            android:text="Tambahkan Foto Produk"
+                            android:textColor="@color/kk_teal"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:gravity="center"
+                            android:text="Pilih foto dari galeri perangkat"
+                            android:textColor="@color/kk_text_secondary"
+                            android:textSize="11sp" />
+
+                    </LinearLayout>
+
+                    <!-- PREVIEW FOTO -->
+
+                    <ImageView
+                        android:id="@+id/ivProductImagePreview"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:scaleType="centerCrop"
+                        android:contentDescription="Preview foto produk"
+                        android:visibility="gone" />
+
+                    <!-- HAPUS FOTO -->
+
+                    <ImageView
+                        android:id="@+id/btnRemoveProductImage"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:layout_gravity="top|end"
+                        android:layout_margin="8dp"
+                        android:background="@drawable/bg_kk_dialog"
+                        android:padding="10dp"
+                        android:src="@drawable/ic_kk_close"
+                        android:contentDescription="Hapus foto produk"
+                        android:visibility="gone"
+                        app:tint="@color/kk_error" />
+
+                </FrameLayout>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnPickProductImage"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp"
+                    android:layout_marginTop="12dp"
+                    android:text="Pilih Foto Produk"
+                    android:textAllCaps="false"
+                    android:textColor="@color/kk_teal"
+                    app:icon="@drawable/ic_upload"
+                    app:iconTint="@color/kk_teal"
+                    app:iconGravity="textStart"
+                    app:strokeColor="@color/kk_teal"
+                    app:cornerRadius="10dp" />
+
+                <TextView
+                    android:id="@+id/tvProductImageStatus"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:gravity="center"
+                    android:text="Foto produk bersifat opsional."
+                    android:textColor="@color/kk_text_secondary"
+                    android:textSize="11sp" />
+
+            </LinearLayout>
+
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- INFORMASI PRODUK -->
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:layout_marginBottom="12dp"
+            android:text="Informasi Produk"
+            android:textColor="@color/kk_text_primary"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:cardBackgroundColor="@color/kk_white"
+            app:cardCornerRadius="16dp"
+            app:cardElevation="0dp"
+            app:strokeWidth="0dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <!-- NAMA PRODUK -->
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Nama Produk atau Jasa"
+                    android:textColor="@color/kk_text_primary"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/tilItemTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:hint="Masukkan nama produk"
+                    app:boxBackgroundMode="outline"
+                    app:boxStrokeColor="@color/kk_teal"
+                    app:boxCornerRadiusTopStart="10dp"
+                    app:boxCornerRadiusTopEnd="10dp"
+                    app:boxCornerRadiusBottomStart="10dp"
+                    app:boxCornerRadiusBottomEnd="10dp">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/etItemTitle"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="textCapSentences"
+                        android:maxLength="100"
+                        android:textColor="@color/kk_text_primary"
+                        android:textSize="14sp" />
+
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <!-- KATEGORI -->
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="22dp"
+                    android:layout_marginBottom="10dp"
+                    android:text="Kategori Produk"
+                    android:textColor="@color/kk_text_primary"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+                <RadioGroup
+                    android:id="@+id/rgCategory"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:checkedButton="@id/rbCatProduk">
+
+                    <RadioButton
+                        android:id="@+id/rbCatProduk"
+                        android:layout_width="match_parent"
+                        android:layout_height="64dp"
+                        android:layout_marginBottom="8dp"
+                        android:background="@drawable/bg_kk_category"
+                        android:buttonTint="@color/kk_teal"
+                        android:paddingHorizontal="12dp"
+                        android:text="Produk &amp; Makanan Harian"
+                        android:textColor="@color/kk_text_primary"
+                        android:textSize="13sp" />
+
+                    <RadioButton
+                        android:id="@+id/rbCatJasa"
+                        android:layout_width="match_parent"
+                        android:layout_height="64dp"
+                        android:layout_marginBottom="8dp"
+                        android:background="@drawable/bg_kk_category"
+                        android:buttonTint="@color/kk_teal"
+                        android:paddingHorizontal="12dp"
+                        android:text="Jasa &amp; Skill"
+                        android:textColor="@color/kk_text_primary"
+                        android:textSize="13sp" />
+
+                    <RadioButton
+                        android:id="@+id/rbCatPreloved"
+                        android:layout_width="match_parent"
+                        android:layout_height="64dp"
+                        android:layout_marginBottom="8dp"
+                        android:background="@drawable/bg_kk_category"
+                        android:buttonTint="@color/kk_teal"
+                        android:paddingHorizontal="12dp"
+                        android:text="Barang Bekas (Preloved)"
+                        android:textColor="@color/kk_text_primary"
+                        android:textSize="13sp" />
+
+                    <RadioButton
+                        android:id="@+id/rbCatRental"
+                        android:layout_width="match_parent"
+                        android:layout_height="64dp"
+                        android:background="@drawable/bg_kk_category"
+                        android:buttonTint="@color/kk_teal"
+                        android:paddingHorizontal="12dp"
+                        android:text="Sewa Alat (P2P Rental)"
+                        android:textColor="@color/kk_text_primary"
+                        android:textSize="13sp" />
+
+                </RadioGroup>
+
+                <TextView
+                    android:id="@+id/tvItemCategoryInfo"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:background="@drawable/bg_kk_info"
+                    android:padding="12dp"
+                    android:text="Untuk makanan, minuman, dan kebutuhan harian."
+                    android:textColor="@color/kk_teal"
+                    android:textSize="11sp"
+                    android:lineSpacingExtra="3dp" />
+
+                <!-- DESKRIPSI PRODUK -->
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="22dp"
+                    android:text="Deskripsi Produk"
+                    android:textColor="@color/kk_text_primary"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/tilItemDesc"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:hint="Jelaskan produk atau jasa kamu"
+                    app:boxBackgroundMode="outline"
+                    app:boxStrokeColor="@color/kk_teal"
+                    app:counterEnabled="true"
+                    app:counterMaxLength="500"
+                    app:boxCornerRadiusTopStart="10dp"
+                    app:boxCornerRadiusTopEnd="10dp"
+                    app:boxCornerRadiusBottomStart="10dp"
+                    app:boxCornerRadiusBottomEnd="10dp">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/etItemDesc"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="textMultiLine|textCapSentences"
+                        android:gravity="top|start"
+                        android:minLines="4"
+                        android:maxLength="500"
+                        android:textColor="@color/kk_text_primary"
+                        android:textSize="13sp" />
+
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <!-- HARGA PRODUK -->
+
+                <TextView
+                    android:id="@+id/tvItemPriceLabel"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="18dp"
+                    android:text="Harga Produk"
+                    android:textColor="@color/kk_text_primary"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/tilItemPrice"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:hint="Masukkan harga"
+                    app:prefixText="Rp "
+                    app:boxBackgroundMode="outline"
+                    app:boxStrokeColor="@color/kk_teal"
+                    app:boxCornerRadiusTopStart="10dp"
+                    app:boxCornerRadiusTopEnd="10dp"
+                    app:boxCornerRadiusBottomStart="10dp"
+                    app:boxCornerRadiusBottomEnd="10dp">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/etItemPrice"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="numberDecimal"
+                        android:maxLength="12"
+                        android:textColor="@color/kk_text_primary"
+                        android:textSize="20sp"
+                        android:textStyle="bold" />
+
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <!-- INFO RENTAL -->
+
+                <TextView
+                    android:id="@+id/tvRentalUnitInfo"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:background="@drawable/bg_kk_info"
+                    android:padding="12dp"
+                    android:text="Satuan penyewaan: HARI. Harga dihitung berdasarkan jumlah hari sewa."
+                    android:textColor="@color/kk_teal"
+                    android:textSize="11sp"
+                    android:visibility="gone" />
+
+            </LinearLayout>
+
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- FESTIVAL KAMPUS -->
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:layout_marginBottom="12dp"
+            android:text="Festival Kampus"
+            android:textColor="@color/kk_text_primary"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_kk_dialog"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <CheckBox
+                android:id="@+id/cbIsFestival"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:buttonTint="@color/kk_teal"
+                android:text="Produk PO Festival Kampus"
+                android:textColor="@color/kk_text_primary"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:layout_marginTop="4dp"
+                android:text="Tandai apabila produk mengikuti program Festival Kampus dengan fasilitas gratis sewa lapak."
+                android:textColor="@color/kk_text_secondary"
+                android:textSize="12sp"
+                android:lineSpacingExtra="4dp" />
+
+            <TextView
+                android:id="@+id/tvFestivalInfo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_badge_yellow"
+                android:padding="12dp"
+                android:text="Label PO Festival akan ditampilkan pada kartu produk."
+                android:textColor="@color/kk_pending"
+                android:textSize="11sp"
+                android:visibility="gone" />
+
+        </LinearLayout>
+
+        <!-- INFORMASI ESCROW -->
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:background="@drawable/bg_kk_info"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:padding="14dp">
+
+            <ImageView
+                android:layout_width="34dp"
+                android:layout_height="40dp"
+                android:src="@drawable/ic_koperasikita_logo"
+                android:importantForAccessibility="no" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="12dp"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Sistem Rekber Escrow"
+                    android:textColor="@color/kk_teal"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="5dp"
+                    android:text="Komisi koperasi 0%. Dana diteruskan setelah pembeli mengonfirmasi pesanan selesai."
+                    android:textColor="@color/kk_teal"
+                    android:textSize="11sp"
+                    android:lineSpacingExtra="3dp" />
+
+            </LinearLayout>
+
+        </LinearLayout>
+
+        <!-- PUBLIKASIKAN -->
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnSubmitAddItem"
             android:layout_width="match_parent"
-            android:layout_height="52dp"
+            android:layout_height="wrap_content"
+            android:minHeight="56dp"
             android:layout_marginTop="20dp"
-            android:backgroundTint="@color/primary"
-            android:text="TAYANGKAN LAPAK SEKARANG"
-            android:textSize="14sp"
+            android:backgroundTint="@color/kk_purple"
+            android:text="Publikasikan Produk"
+            android:textAllCaps="false"
+            android:textColor="@color/kk_white"
+            android:textSize="15sp"
             android:textStyle="bold"
-            app:cornerRadius="10dp" />
+            app:icon="@drawable/ic_kk_store"
+            app:iconTint="@color/kk_white"
+            app:iconGravity="textStart"
+            app:cornerRadius="12dp" />
+
+        <!-- BATAL -->
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnCancelAddItem"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="50dp"
+            android:layout_marginTop="8dp"
+            android:text="Batal"
+            android:textAllCaps="false"
+            android:textColor="@color/kk_teal"
+            app:strokeColor="@color/kk_border"
+            app:cornerRadius="12dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:layout_marginBottom="12dp"
+            android:gravity="center"
+            android:text="KoperasiKita • Mode Simulasi"
+            android:textColor="@color/kk_text_secondary"
+            android:textSize="11sp" />
 
     </LinearLayout>
+
 </ScrollView>

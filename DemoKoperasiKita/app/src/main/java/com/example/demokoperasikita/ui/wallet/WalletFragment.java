@@ -60,6 +60,15 @@ public class WalletFragment extends Fragment {
 
         super.onViewCreated(view, savedInstanceState);
 
+        view.findViewById(R.id.btnViewAllTransactions)
+                .setOnClickListener(v -> {
+
+                    Navigation.findNavController(view)
+                            .navigate(
+                                    R.id.transactionHistoryFragment
+                            );
+                });
+
         repository = KoperasiDemoRepository.getInstance();
 
         initializeViews(view);
