@@ -4,7 +4,9 @@
   "description": "",
   "main": "app.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "node scripts/smoke-test-v2.js",
+    "smoke": "node scripts/smoke-test-v2.js",
+    "setup": "node scripts/setup-v2.js",
     "start": "node server.js"
   },
   "keywords": [],
@@ -18,13 +20,19 @@
     "@apollo/server": "^5.5.1",
     "@as-integrations/express5": "^1.1.2",
     "audit": "^0.0.6",
+    "bcryptjs": "^3.0.3",
     "cors": "^2.8.6",
     "dotenv": "^18.0.5",
     "express": "^5.2.1",
     "fix": "^0.0.6",
     "graphql": "^16.14.2",
+    "jsonwebtoken": "^9.0.3",
+    "multer": "^2.5.0",
     "mysql2": "^3.24.5",
+    "nodemailer": "^10.6.4",
     "npm": "^12.2.0",
+    "pdfkit": "^0.21.0",
+    "qrcode": "^1.5.4",
     "sequelize": "^6.37.8"
   }
 }
