@@ -520,13 +520,14 @@ async function main() {
 
   if (demoOrderRows.length === 0) {
     const [demoProductRows] = await connection.query(
-      "SELECT id, id_penjual, nama_produk, harga FROM produk_marketplace WHERE nama_produk = 'Risoles Ayam' LIMIT 1"
+      "SELECT id, id_penjual, nama_produk, harga FROM produk_marketplace WHERE nama_produk = 'Mie Goreng Spesial' LIMIT 1"
     );
 
     if (demoProductRows.length > 0) {
       const demoProduct = demoProductRows[0];
       const demoSatuan = Number(demoProduct.harga);
-      const demoTotal = demoSatuan * 2;
+      const demoJumlah = 1;
+      const demoTotal = demoSatuan * demoJumlah;
 
       const [demoResult] = await connection.query(
         `INSERT INTO pesanan_marketplace
@@ -537,15 +538,15 @@ async function main() {
          VALUES ('KP-QRIS-001', 'demo-qris-001', ?, ?, ?, 0, 'DIBAYAR_TERTAHAN',
                  'Ditahan', 'qris', 'pending_payment',
                  'Pesanan demo untuk menguji QRIS publik.',
-                 'Ambil di lapak', 'Gedung A - Lapak Jonny', '10:00 - 16:00', 0)`,
-        [userIds["2532001"], demoProduct.id_penjual, demoTotal]
+                 'Ambil di lapak', 'Gedung A - Remansson Market', '10:00 - 16:00', 0)`,
+        [userIds["2532002"], demoProduct.id_penjual, demoTotal]
       );
 
       await connection.query(
         `INSERT INTO detail_pesanan_marketplace
           (id_pesanan, id_produk, nama_produk_saat_beli, harga_satuan_saat_beli, jumlah, subtotal)
-         VALUES (?, ?, ?, ?, 2, ?)`,
-        [demoResult.insertId, demoProduct.id, demoProduct.nama_produk, demoSatuan, demoTotal]
+         VALUES (?, ?, ?, ?, ?, ?)`,
+        [demoResult.insertId, demoProduct.id, demoProduct.nama_produk, demoSatuan, demoJumlah, demoTotal]
       );
     }
   }
