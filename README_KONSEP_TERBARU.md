@@ -72,10 +72,7 @@ Semua akun penjual memakai kata sandi `mahasiswa123`.
 ## 4. Build frontend lalu jalankan satu URL
 
 ```powershell
-cd frontend-web
-npm.cmd install
 npm.cmd run build
-cd ..
 npm.cmd start
 ```
 

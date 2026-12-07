@@ -727,7 +727,7 @@ paragraph("Langkah pertama", { bold: true, size: 10.2 });
 codeBlock([
   "npm.cmd install",
   "node scripts/setup-v2.js",
-  "npm.cmd run build --prefix frontend-web",
+  "npm.cmd run build",
   "npm.cmd start",
 ]);
 
