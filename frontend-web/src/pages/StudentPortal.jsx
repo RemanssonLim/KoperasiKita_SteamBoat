@@ -381,7 +381,7 @@ function StudentAuth({ onAuthenticated }) {
                 change(e);
                 setLookup(null);
               }}
-              placeholder="Contoh: 2532005"
+              placeholder="Contoh: 2532001"
               autoComplete="off"
               spellCheck={false}
               required

@@ -91,17 +91,27 @@ Login admin: **http://localhost:3000/admin**
 | Ketua Koperasi | `admin@koperasikita.id` | `admin123` |
 | Bendahara | `admin2@koperasikita.id` | `admin12345` |
 
-Mahasiswa contoh untuk pendaftaran publik (kata sandi seed: `mahasiswa123`):
+Mahasiswa terverifikasi yang bisa langsung masuk portal `/mahasiswa` (kata sandi `mahasiswa123`):
 
-| NIM | Email kampus | Nama | Status seed |
-| --- | --- | --- | --- |
-| `2532005` | `rizky.hidayat@student.univ.ac.id` | Rizky Hidayat | belum terdaftar → daftar |
-| `2532006` | `dinda.larasati@student.univ.ac.id` | Dinda Larasati | belum terdaftar → daftar |
+| NIM | Email kampus | Nama |
+| --- | --- | --- |
+| `2532001` | `remansson@student.univ.ac.id` | Remansson |
+| `2532002` | `jonny.anderson@student.univ.ac.id` | Jonny Anderson |
+| `2532003` | `wiliam.gautama@student.univ.ac.id` | Wiliam Gautama Yang |
+| `2532004` | `nia.villocino@student.univ.ac.id` | Nia Benedict Villocino |
+| `2532005` | `cantika.anandita@student.univ.ac.id` | Cantika Anandita |
 
-Mahasiswa terverifikasi yang bisa langsung masuk portal `/mahasiswa`:
+Mahasiswa contoh untuk menguji pendaftaran publik (belum terdaftar, silakan daftar):
 
-- `remansson@student.univ.ac.id` / `mahasiswa123` (memiliki lapak & produk)
-- `nadia.putri@student.univ.ac.id` / `mahasiswa123` (memiliki lapak & produk)
+| NIM | Email kampus | Nama |
+| --- | --- | --- |
+| `2532011` | `smoke.test@student.univ.ac.id` | Mahasiswa Uji |
+
+Demo QRIS publik yang bisa langsung dibuka:
+
+```text
+http://localhost:3000/bayar/demo-qris-001
+```
 
 ## 6. Portal mahasiswa (`/mahasiswa`)
 

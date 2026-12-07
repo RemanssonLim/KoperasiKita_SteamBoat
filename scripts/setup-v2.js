@@ -234,11 +234,11 @@ async function main() {
   /* ================= SEED ================= */
 
   const students = [
-    ["2532001", "jonny.anderson@student.univ.ac.id", "Jonny Anderson", "Teknik Informatika", 2025],
-    ["2532002", "wiliam.gautama@student.univ.ac.id", "Wiliam Gautama Yang", "Sistem Informasi", 2025],
-    ["2532003", "nia.villocino@student.univ.ac.id", "Nia Benedict Villocino", "Manajemen", 2025],
-    ["2532004", "cantika.anandita@student.univ.ac.id", "Cantika Anandita", "Desain Komunikasi Visual", 2026],
-    ["2532005", "remansson@student.univ.ac.id", "Remansson", "Teknik Informatika", 2025],
+    ["2532001", "remansson@student.univ.ac.id", "Remansson", "Teknik Informatika", 2025],
+    ["2532002", "jonny.anderson@student.univ.ac.id", "Jonny Anderson", "Teknik Informatika", 2025],
+    ["2532003", "wiliam.gautama@student.univ.ac.id", "Wiliam Gautama Yang", "Sistem Informasi", 2025],
+    ["2532004", "nia.villocino@student.univ.ac.id", "Nia Benedict Villocino", "Manajemen", 2025],
+    ["2532005", "cantika.anandita@student.univ.ac.id", "Cantika Anandita", "Desain Komunikasi Visual", 2026],
     ["2532011", "smoke.test@student.univ.ac.id", "Mahasiswa Uji", "Teknik Informatika", 2026],
   ];
 
@@ -259,11 +259,11 @@ async function main() {
 
   /* Akun mahasiswa contoh: 2 verified, 2 pending */
   const sampleUsers = [
-    { nim: "2532001", email: "jonny.anderson@student.univ.ac.id", nama: "Jonny Anderson", prodi: "Teknik Informatika", status: "TERVERIFIKASI", hp: "082100000001", nik: "0000000000000101" },
-    { nim: "2532002", email: "wiliam.gautama@student.univ.ac.id", nama: "Wiliam Gautama Yang", prodi: "Sistem Informasi", status: "TERVERIFIKASI", hp: "082100000002", nik: "0000000000000102" },
-    { nim: "2532003", email: "nia.villocino@student.univ.ac.id", nama: "Nia Benedict Villocino", prodi: "Manajemen", status: "TERVERIFIKASI", hp: "082100000003", nik: "0000000000000103" },
-    { nim: "2532004", email: "cantika.anandita@student.univ.ac.id", nama: "Cantika Anandita", prodi: "Desain Komunikasi Visual", status: "TERVERIFIKASI", hp: "082100000004", nik: "0000000000000104" },
-    { nim: "2532005", email: "remansson@student.univ.ac.id", nama: "Remansson", prodi: "Teknik Informatika", status: "TERVERIFIKASI", hp: "082100000005", nik: "0000000000000105" },
+    { nim: "2532001", email: "remansson@student.univ.ac.id", nama: "Remansson", prodi: "Teknik Informatika", status: "TERVERIFIKASI", hp: "082100000001", nik: "0000000000000101" },
+    { nim: "2532002", email: "jonny.anderson@student.univ.ac.id", nama: "Jonny Anderson", prodi: "Teknik Informatika", status: "TERVERIFIKASI", hp: "082100000002", nik: "0000000000000102" },
+    { nim: "2532003", email: "wiliam.gautama@student.univ.ac.id", nama: "Wiliam Gautama Yang", prodi: "Sistem Informasi", status: "TERVERIFIKASI", hp: "082100000003", nik: "0000000000000103" },
+    { nim: "2532004", email: "nia.villocino@student.univ.ac.id", nama: "Nia Benedict Villocino", prodi: "Manajemen", status: "TERVERIFIKASI", hp: "082100000004", nik: "0000000000000104" },
+    { nim: "2532005", email: "cantika.anandita@student.univ.ac.id", nama: "Cantika Anandita", prodi: "Desain Komunikasi Visual", status: "TERVERIFIKASI", hp: "082100000005", nik: "0000000000000105" },
   ];
 
   const hash = await bcrypt.hash("mahasiswa123", 10);
@@ -316,11 +316,11 @@ async function main() {
 
   /* Lapak & produk contoh */
   const lapaks = [
-    { nim: "2532001", nama: "Lapak Jonny", kategori: "Makanan", deskripsi: "Makanan dan camilan mahasiswa.", wa: "082100000001" },
-    { nim: "2532002", nama: "Wiliam Store", kategori: "Minuman", deskripsi: "Minuman segar dan kebutuhan harian.", wa: "082100000002" },
-    { nim: "2532003", nama: "Nia Market", kategori: "Makanan", deskripsi: "Camilan, makanan, dan alat tulis.", wa: "082100000003" },
-    { nim: "2532004", nama: "Cantika Collection", kategori: "Fashion", deskripsi: "Fashion, aksesoris, dan kebutuhan harian.", wa: "082100000004" },
-    { nim: "2532005", nama: "Remansson Market", kategori: "Lainnya", deskripsi: "Aneka produk dan jasa mahasiswa.", wa: "082100000005" },
+    { nim: "2532001", nama: "Remansson Market", kategori: "Lainnya", deskripsi: "Aneka produk dan jasa mahasiswa.", wa: "082100000001" },
+    { nim: "2532002", nama: "Lapak Jonny", kategori: "Makanan", deskripsi: "Makanan dan camilan mahasiswa.", wa: "082100000002" },
+    { nim: "2532003", nama: "Wiliam Store", kategori: "Minuman", deskripsi: "Minuman segar dan kebutuhan harian.", wa: "082100000003" },
+    { nim: "2532004", nama: "Nia Market", kategori: "Makanan", deskripsi: "Camilan, makanan, dan alat tulis.", wa: "082100000004" },
+    { nim: "2532005", nama: "Cantika Collection", kategori: "Fashion", deskripsi: "Fashion, aksesoris, dan kebutuhan harian.", wa: "082100000005" },
   ];
 
   const lapakIds = {};
@@ -395,7 +395,7 @@ async function main() {
     { nim: "2532010", nama: "Jasa Makeup Wisuda", kategori: "Lainnya", harga: 150000, stok: 5, gambar: "/products/market-19231623.jpg", deskripsi: "Jasa makeup wisuda oleh mahasiswa DKV." },
   ];
 
-  const productSellers = ["2532001", "2532002", "2532003", "2532004", "2532005"];
+  const productSellers = ["2532002", "2532003", "2532004", "2532005", "2532001"];
   products.forEach((product, index) => {
     product.nim = productSellers[index % productSellers.length];
   });
@@ -496,7 +496,7 @@ async function main() {
                  'transfer', ?, 'waiting_verification', ?)`,
         [
           "KP-001",
-          userIds["2532002"],
+          userIds["2532001"],
           product.id_penjual,
           10000,
           "/uploads/bukti-transfer.png",
@@ -509,6 +509,43 @@ async function main() {
           (id_pesanan, id_produk, nama_produk_saat_beli, harga_satuan_saat_beli, jumlah, subtotal)
          VALUES (?, ?, ?, ?, 2, 10000)`,
         [orderResult.insertId, product.id, product.nama_produk, product.harga]
+      );
+    }
+  }
+
+  /* Pesanan demo QRIS publik (token: demo-qris-001) */
+  const [demoOrderRows] = await connection.query(
+    "SELECT id FROM pesanan_marketplace WHERE external_id = 'demo-qris-001' LIMIT 1"
+  );
+
+  if (demoOrderRows.length === 0) {
+    const [demoProductRows] = await connection.query(
+      "SELECT id, id_penjual, nama_produk, harga FROM produk_marketplace WHERE nama_produk = 'Risoles Ayam' LIMIT 1"
+    );
+
+    if (demoProductRows.length > 0) {
+      const demoProduct = demoProductRows[0];
+      const demoSatuan = Number(demoProduct.harga);
+      const demoTotal = demoSatuan * 2;
+
+      const [demoResult] = await connection.query(
+        `INSERT INTO pesanan_marketplace
+          (kode_pesanan, external_id, id_pembeli, id_penjual, total_bayar,
+           komisi_koperasi, status, escrow_status, metode_pembayaran,
+           status_pesanan, catatan_pembeli, metode_pengambilan, lokasi_ambil,
+           jam_ambil, dana_penjual_dikreditkan)
+         VALUES ('KP-QRIS-001', 'demo-qris-001', ?, ?, ?, 0, 'DIBAYAR_TERTAHAN',
+                 'Ditahan', 'qris', 'pending_payment',
+                 'Pesanan demo untuk menguji QRIS publik.',
+                 'Ambil di lapak', 'Gedung A - Lapak Jonny', '10:00 - 16:00', 0)`,
+        [userIds["2532001"], demoProduct.id_penjual, demoTotal]
+      );
+
+      await connection.query(
+        `INSERT INTO detail_pesanan_marketplace
+          (id_pesanan, id_produk, nama_produk_saat_beli, harga_satuan_saat_beli, jumlah, subtotal)
+         VALUES (?, ?, ?, ?, 2, ?)`,
+        [demoResult.insertId, demoProduct.id, demoProduct.nama_produk, demoSatuan, demoTotal]
       );
     }
   }
