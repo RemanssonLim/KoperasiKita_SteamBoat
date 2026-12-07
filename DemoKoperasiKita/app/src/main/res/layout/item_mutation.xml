@@ -1,55 +1,99 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+<com.google.android.material.card.MaterialCardView
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="8dp"
-    app:cardBackgroundColor="@color/card_bg"
-    app:cardCornerRadius="10dp"
-    app:cardElevation="1dp"
-    app:strokeColor="@color/divider"
-    app:strokeWidth="1dp">
+    android:layout_marginBottom="10dp"
+    app:cardBackgroundColor="@color/kk_white"
+    app:cardCornerRadius="13dp"
+    app:cardElevation="0dp"
+    app:strokeColor="@color/kk_border"
+    app:strokeWidth="0dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:padding="12dp">
+        android:padding="14dp">
+
+        <!-- =========================
+             IKON TRANSAKSI
+        ========================== -->
+
+        <ImageView
+            android:id="@+id/ivMutationIcon"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="@drawable/bg_kk_mutation_credit"
+            android:padding="11dp"
+            android:src="@drawable/ic_kk_mutation_in"
+            android:importantForAccessibility="no" />
+
+        <!-- =========================
+             INFORMASI TRANSAKSI
+        ========================== -->
 
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
+            android:layout_marginStart="12dp"
             android:orientation="vertical">
+
+            <!-- DESKRIPSI -->
 
             <TextView
                 android:id="@+id/tvMutationDesc"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Deskripsi Mutasi Saldo"
-                android:textColor="@color/text_primary"
+                android:textColor="@color/kk_text_primary"
                 android:textSize="13sp"
-                android:textStyle="bold" />
+                android:textStyle="bold"
+                tools:text="Top Up KoperasiPay" />
+
+            <!-- TANGGAL -->
 
             <TextView
                 android:id="@+id/tvMutationDate"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="5dp"
+                android:textColor="@color/kk_text_secondary"
+                android:textSize="11sp"
+                tools:text="02 Des 2026 18:30" />
+
+            <!-- JENIS TRANSAKSI -->
+
+            <TextView
+                android:id="@+id/tvMutationType"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:text="2025-02-23 10:30"
-                android:textColor="@color/text_muted"
-                android:textSize="11sp" />
+                android:layout_marginTop="5dp"
+                android:textColor="@color/kk_success"
+                android:textSize="10sp"
+                android:textStyle="bold"
+                tools:text="Saldo Masuk" />
+
         </LinearLayout>
+
+        <!-- =========================
+             NOMINAL TRANSAKSI
+        ========================== -->
 
         <TextView
             android:id="@+id/tvMutationAmount"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="+ Rp 50.000"
-            android:textColor="@color/status_green"
-            android:textSize="14sp"
-            android:textStyle="bold" />
+            android:layout_marginStart="8dp"
+            android:gravity="end"
+            android:textColor="@color/kk_success"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            tools:text="+ Rp100.000" />
 
     </LinearLayout>
+
 </com.google.android.material.card.MaterialCardView>

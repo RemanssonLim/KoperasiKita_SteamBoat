@@ -1,145 +1,632 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg_slate"
+    android:background="@color/kk_background"
+    android:fillViewport="true"
+    android:scrollbars="none"
     tools:context=".ui.loans.LoansFragment">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="16dp">
+        android:padding="18dp">
 
-        <!-- Locked Card for Non-Mahasiswa -->
+        <!-- FITUR TERKUNCI -->
+
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/cardLockedView"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:visibility="gone"
-            app:cardBackgroundColor="@color/white"
-            app:cardCornerRadius="16dp"
-            app:cardElevation="2dp"
-            app:strokeColor="@color/divider"
-            app:strokeWidth="1dp">
+            app:cardBackgroundColor="@color/kk_white"
+            app:cardCornerRadius="18dp"
+            app:cardElevation="0dp"
+            app:strokeWidth="0dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:gravity="center"
                 android:orientation="vertical"
-                android:padding="32dp">
+                android:gravity="center"
+                android:padding="24dp">
 
                 <ImageView
                     android:layout_width="64dp"
                     android:layout_height="64dp"
-                    android:src="@drawable/ic_lock"
-                    app:tint="@color/text_muted" />
+                    android:src="@drawable/ic_loan"
+                    android:background="@drawable/bg_kk_info"
+                    android:padding="16dp"
+                    app:tint="@color/kk_teal"
+                    android:importantForAccessibility="no" />
 
                 <TextView
-                    android:layout_width="wrap_content"
+                    android:id="@+id/tvLoansLockedTitle"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
-                    android:text="Fitur Pinjaman Khusus Mahasiswa"
-                    android:textColor="@color/text_primary"
-                    android:textSize="18sp"
+                    android:layout_marginTop="18dp"
+                    android:gravity="center"
+                    android:text="Fitur Khusus Mahasiswa"
+                    android:textColor="@color/kk_text_primary"
+                    android:textSize="20sp"
                     android:textStyle="bold" />
 
                 <TextView
-                    android:layout_width="wrap_content"
+                    android:id="@+id/tvLoansLockedDescription"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
+                    android:layout_marginTop="10dp"
                     android:gravity="center"
-                    android:text="Fasilitas Pinjaman Dana Darurat KoperasiKita khusus diperuntukkan bagi Anggota Mahasiswa Aktif Terverifikasi."
-                    android:textColor="@color/text_secondary"
-                    android:textSize="13sp" />
+                    android:text="Fitur pinjaman tersedia untuk mahasiswa terverifikasi."
+                    android:textColor="@color/kk_text_secondary"
+                    android:textSize="13sp"
+                    android:lineSpacingExtra="4dp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnLockedLoanKyc"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="52dp"
+                    android:layout_marginTop="20dp"
+                    android:text="Verifikasi Keanggotaan"
+                    android:textAllCaps="false"
+                    android:textColor="@color/kk_white"
+                    android:backgroundTint="@color/kk_purple"
+                    app:cornerRadius="12dp" />
+
             </LinearLayout>
+
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Main Content for Mahasiswa -->
+        <!-- KONTEN UTAMA PINJAMAN -->
+
         <LinearLayout
             android:id="@+id/containerLoansContent"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical">
+            android:orientation="vertical"
+            android:visibility="gone"
+            tools:visibility="visible">
 
-            <!-- Personal Plafond Limit Card -->
+            <!-- HEADER PLAFON -->
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_kk_balance_card"
+                android:orientation="vertical"
+                android:padding="20dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Limit Plafon Personal"
+                        android:textColor="@color/kk_purple_soft"
+                        android:textSize="13sp" />
+
+                    <ImageView
+                        android:layout_width="32dp"
+                        android:layout_height="32dp"
+                        android:src="@drawable/ic_loan"
+                        app:tint="@color/kk_white"
+                        android:importantForAccessibility="no" />
+
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/tvPersonalPlafond"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:text="Rp0"
+                    android:textColor="@color/kk_white"
+                    android:textSize="30sp"
+                    android:textStyle="bold"
+                    tools:text="Rp100.000" />
+
+                <TextView
+                    android:id="@+id/tvTierQualification"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="Kualifikasi anggota"
+                    android:textColor="@color/kk_purple_soft"
+                    android:textSize="12sp" />
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginTop="18dp"
+                    android:layout_marginBottom="16dp"
+                    android:background="#40FFFFFF" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="Uang Jaminan"
+                            android:textColor="@color/kk_purple_soft"
+                            android:textSize="12sp" />
+
+                        <TextView
+                            android:id="@+id/tvLoanDeposit"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="5dp"
+                            android:text="Rp0"
+                            android:textColor="@color/kk_white"
+                            android:textSize="17sp"
+                            android:textStyle="bold"
+                            tools:text="Rp25.000" />
+
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="Simpanan Wajib"
+                            android:textColor="@color/kk_purple_soft"
+                            android:textSize="12sp" />
+
+                        <TextView
+                            android:id="@+id/tvLoanSavings"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="5dp"
+                            android:text="Rp0"
+                            android:textColor="@color/kk_white"
+                            android:textSize="17sp"
+                            android:textStyle="bold"
+                            tools:text="Rp60.000" />
+
+                    </LinearLayout>
+
+                </LinearLayout>
+
+            </LinearLayout>
+
+            <!-- STATUS KELAYAKAN -->
+
+            <TextView
+                android:id="@+id/tvLoanEligibility"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:background="@drawable/bg_kk_info"
+                android:padding="14dp"
+                android:text="Memeriksa kelayakan anggota..."
+                android:textColor="@color/kk_teal"
+                android:textSize="12sp"
+                android:lineSpacingExtra="3dp" />
+
+            <!-- TOMBOL PENGAJUAN -->
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnApplyLoan"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="56dp"
+                android:layout_marginTop="12dp"
+                android:text="Ajukan Pinjaman"
+                android:textAllCaps="false"
+                android:textColor="@color/kk_white"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                android:backgroundTint="@color/kk_purple"
+                app:icon="@drawable/ic_kk_top_up"
+                app:iconTint="@color/kk_white"
+                app:iconGravity="textStart"
+                app:cornerRadius="12dp" />
+
+            <!-- INFORMASI TIER -->
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="26dp"
+                android:layout_marginBottom="12dp"
+                android:text="Tingkatan Pinjaman"
+                android:textColor="@color/kk_text_primary"
+                android:textSize="18sp"
+                android:textStyle="bold" />
+
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="16dp"
-                app:cardBackgroundColor="@color/primary"
+                app:cardBackgroundColor="@color/kk_white"
                 app:cardCornerRadius="16dp"
-                app:cardElevation="4dp"
+                app:cardElevation="0dp"
                 app:strokeWidth="0dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="20dp">
+                    android:padding="16dp">
+
+                    <!-- TIER 1 -->
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="Tier 1"
+                            android:textColor="@color/kk_text_primary"
+                            android:textSize="16sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tvTier1Status"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/bg_badge_green"
+                            android:padding="8dp"
+                            android:text="Tier Awal"
+                            android:textColor="@color/kk_success"
+                            android:textSize="11sp" />
+
+                    </LinearLayout>
 
                     <TextView
-                        android:layout_width="wrap_content"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="Limit Plafon Personal Anda (Max 2x Simpanan)"
-                        android:textColor="#CCFFFFFF"
-                        android:textSize="12sp" />
-
-                    <TextView
-                        android:id="@+id/tvPersonalPlafond"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:text="Rp 170.000"
-                        android:textColor="@color/white"
-                        android:textSize="24sp"
+                        android:layout_marginTop="8dp"
+                        android:text="Plafon maksimal Rp100.000"
+                        android:textColor="@color/kk_teal"
+                        android:textSize="15sp"
                         android:textStyle="bold" />
 
                     <TextView
-                        android:id="@+id/tvTierQualification"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
-                        android:text="Kualifikasi: Tier 2 Terbuka (Lunas 2x Tier 1 • Simpanan > Rp 50rb)"
-                        android:textColor="#E0F2FE"
-                        android:textSize="11sp" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnApplyLoan"
                         android:layout_width="match_parent"
-                        android:layout_height="48dp"
-                        android:layout_marginTop="16dp"
-                        android:backgroundTint="@color/white"
-                        android:text="AJUKAN PINJAMAN DARURAT"
-                        android:textColor="@color/primary"
-                        android:textSize="13sp"
-                        android:textStyle="bold"
-                        app:cornerRadius="10dp" />
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="5dp"
+                        android:text="Bunga 1,5% per bulan. Khusus mahasiswa terverifikasi."
+                        android:textColor="@color/kk_text_secondary"
+                        android:textSize="12sp"
+                        android:lineSpacingExtra="3dp" />
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginTop="18dp"
+                        android:layout_marginBottom="18dp"
+                        android:background="@color/kk_border" />
+
+                    <!-- TIER 2 -->
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="Tier 2"
+                            android:textColor="@color/kk_text_primary"
+                            android:textSize="16sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tvTier2Status"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/bg_badge_yellow"
+                            android:padding="8dp"
+                            android:text="Terkunci"
+                            android:textColor="@color/kk_pending"
+                            android:textSize="11sp" />
+
+                    </LinearLayout>
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="Plafon maksimal Rp300.000"
+                        android:textColor="@color/kk_teal"
+                        android:textSize="15sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="5dp"
+                        android:text="Bunga 1,5% per bulan. Syarat 2x pelunasan Tier 1 dan simpanan wajib minimal Rp50.000."
+                        android:textColor="@color/kk_text_secondary"
+                        android:textSize="12sp"
+                        android:lineSpacingExtra="3dp" />
+
+                    <TextView
+                        android:id="@+id/tvTier2Progress"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:background="@drawable/bg_kk_info"
+                        android:padding="10dp"
+                        android:text="Pelunasan Tier 1: 0/2"
+                        android:textColor="@color/kk_teal"
+                        android:textSize="12sp" />
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginTop="18dp"
+                        android:layout_marginBottom="18dp"
+                        android:background="@color/kk_border" />
+
+                    <!-- TIER 3 -->
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="Tier 3"
+                            android:textColor="@color/kk_text_primary"
+                            android:textSize="16sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tvTier3Status"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/bg_badge_yellow"
+                            android:padding="8dp"
+                            android:text="Terkunci"
+                            android:textColor="@color/kk_pending"
+                            android:textSize="11sp" />
+
+                    </LinearLayout>
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="Plafon maksimal Rp500.000"
+                        android:textColor="@color/kk_teal"
+                        android:textSize="15sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="5dp"
+                        android:text="Bunga 1,25% per bulan. Syarat 3x pelunasan Tier 2 dan simpanan wajib minimal Rp100.000."
+                        android:textColor="@color/kk_text_secondary"
+                        android:textSize="12sp"
+                        android:lineSpacingExtra="3dp" />
+
+                    <TextView
+                        android:id="@+id/tvTier3Progress"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:background="@drawable/bg_kk_info"
+                        android:padding="10dp"
+                        android:text="Pelunasan Tier 2: 0/3"
+                        android:textColor="@color/kk_teal"
+                        android:textSize="12sp" />
 
                 </LinearLayout>
+
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Active Loans Section -->
+            <!-- KAS KOPERASI -->
+
             <TextView
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="8dp"
-                android:text="Pinjaman Aktif &amp; Jadwal Angsuran"
-                android:textColor="@color/text_primary"
-                android:textSize="15sp"
+                android:layout_marginTop="24dp"
+                android:layout_marginBottom="12dp"
+                android:text="Ketersediaan Kas Koperasi"
+                android:textColor="@color/kk_text_primary"
+                android:textSize="18sp"
                 android:textStyle="bold" />
+
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:cardBackgroundColor="@color/kk_white"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="0dp"
+                app:strokeWidth="0dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="18dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="Penggunaan Kas"
+                            android:textColor="@color/kk_text_secondary"
+                            android:textSize="13sp" />
+
+                        <TextView
+                            android:id="@+id/tvLoanPoolPercentage"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="0%"
+                            android:textColor="@color/kk_teal"
+                            android:textSize="22sp"
+                            android:textStyle="bold" />
+
+                    </LinearLayout>
+
+                    <com.google.android.material.progressindicator.LinearProgressIndicator
+                        android:id="@+id/progressLoanPool"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="14dp"
+                        android:layout_marginBottom="14dp"
+                        android:max="100"
+                        android:progress="0"
+                        app:indicatorColor="@color/kk_teal"
+                        app:trackColor="@color/kk_mint"
+                        app:trackThickness="8dp"
+                        app:trackCornerRadius="4dp" />
+
+                    <TextView
+                        android:id="@+id/tvLoanPoolDetail"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Informasi kas belum tersedia."
+                        android:textColor="@color/kk_text_secondary"
+                        android:textSize="13sp"
+                        android:lineSpacingExtra="6dp" />
+
+                </LinearLayout>
+
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- DAFTAR PINJAMAN -->
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="26dp"
+                android:layout_marginBottom="14dp"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Pinjaman Saya"
+                    android:textColor="@color/kk_text_primary"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvLoanCount"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_kk_info"
+                    android:padding="8dp"
+                    android:text="0 Pinjaman"
+                    android:textColor="@color/kk_teal"
+                    android:textSize="11sp" />
+
+            </LinearLayout>
+
+            <!-- EMPTY STATE -->
+
+            <LinearLayout
+                android:id="@+id/layoutEmptyLoans"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_kk_dialog"
+                android:orientation="vertical"
+                android:gravity="center"
+                android:padding="28dp">
+
+                <ImageView
+                    android:layout_width="60dp"
+                    android:layout_height="60dp"
+                    android:background="@drawable/bg_kk_info"
+                    android:padding="15dp"
+                    android:src="@drawable/ic_loan"
+                    app:tint="@color/kk_teal"
+                    android:importantForAccessibility="no" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:gravity="center"
+                    android:text="Belum Ada Pinjaman"
+                    android:textColor="@color/kk_text_primary"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:gravity="center"
+                    android:text="Riwayat pengajuan demo akan ditampilkan di sini."
+                    android:textColor="@color/kk_text_secondary"
+                    android:textSize="12sp"
+                    android:lineSpacingExtra="3dp" />
+
+            </LinearLayout>
+
+            <!-- RECYCLERVIEW -->
 
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/rvLoans"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:nestedScrollingEnabled="false"
                 android:clipToPadding="false"
-                android:nestedScrollingEnabled="false" />
+                android:visibility="gone"
+                tools:listitem="@layout/item_loan" />
+
+            <!-- INFORMASI DEMO -->
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="18dp"
+                android:layout_marginBottom="12dp"
+                android:gravity="center"
+                android:text="KoperasiKita • Mode Simulasi"
+                android:textColor="@color/kk_text_secondary"
+                android:textSize="11sp" />
 
         </LinearLayout>
 
     </LinearLayout>
+
 </ScrollView>

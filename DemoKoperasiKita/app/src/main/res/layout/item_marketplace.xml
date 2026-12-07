@@ -1,111 +1,173 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+<com.google.android.material.card.MaterialCardView
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_margin="6dp"
-    app:cardBackgroundColor="@color/card_bg"
-    app:cardCornerRadius="12dp"
-    app:cardElevation="2dp"
-    app:strokeColor="@color/divider"
+    android:layout_margin="5dp"
+    app:cardBackgroundColor="@color/kk_white"
+    app:cardCornerRadius="16dp"
+    app:cardElevation="0dp"
+    app:strokeColor="@color/kk_border"
     app:strokeWidth="1dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="14dp">
+        android:padding="10dp">
 
-        <!-- Festival Badge -->
-        <TextView
-            android:id="@+id/tvFestivalBadge"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="6dp"
-            android:background="@drawable/bg_badge_yellow"
-            android:paddingHorizontal="8dp"
-            android:paddingVertical="3dp"
-            android:text="🎉 PO Festival Kampus • Gratis Sewa Lapak"
-            android:textColor="@color/accent_gold"
-            android:textSize="10sp"
-            android:textStyle="bold"
-            android:visibility="gone" />
+        <!-- ILUSTRASI PRODUK -->
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="120dp"
+            android:background="@drawable/bg_kk_info">
+
+            <ImageView
+                android:id="@+id/ivMarketCategoryIcon"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_gravity="center"
+                android:src="@drawable/ic_kk_market_food"
+                android:importantForAccessibility="no"
+                app:tint="@color/kk_teal" />
+
+            <!-- FESTIVAL BADGE -->
+
+            <TextView
+                android:id="@+id/tvFestivalBadge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="top|start"
+                android:layout_margin="8dp"
+                android:background="@drawable/bg_badge_yellow"
+                android:paddingHorizontal="8dp"
+                android:paddingVertical="4dp"
+                android:text="PO Festival"
+                android:textColor="@color/kk_pending"
+                android:textSize="9sp"
+                android:textStyle="bold"
+                android:visibility="gone"
+                tools:visibility="visible" />
+
+        </FrameLayout>
+
+        <!-- KATEGORI PRODUK -->
 
         <TextView
             android:id="@+id/tvCategory"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Kategori"
-            android:textColor="@color/secondary"
-            android:textSize="11sp"
+            android:layout_marginTop="12dp"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:text="Produk &amp; Kuliner"
+            android:textColor="@color/kk_teal"
+            android:textSize="10sp"
             android:textStyle="bold" />
+
+        <!-- NAMA PRODUK -->
 
         <TextView
             android:id="@+id/tvTitle"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
+            android:layout_marginTop="5dp"
+            android:minLines="2"
             android:maxLines="2"
-            android:text="Judul Produk atau Jasa"
-            android:textColor="@color/text_primary"
-            android:textSize="15sp"
-            android:textStyle="bold" />
+            android:ellipsize="end"
+            android:text="Nama Produk"
+            android:textColor="@color/kk_text_primary"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            tools:text="Paket Nasi Ayam" />
+
+        <!-- DESKRIPSI -->
 
         <TextView
             android:id="@+id/tvDescription"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:ellipsize="end"
+            android:layout_marginTop="5dp"
+            android:minLines="2"
             android:maxLines="2"
-            android:text="Deskripsi barang atau layanan yang ditawarkan..."
-            android:textColor="@color/text_secondary"
-            android:textSize="12sp" />
+            android:ellipsize="end"
+            android:text="Deskripsi produk"
+            android:textColor="@color/kk_text_secondary"
+            android:textSize="11sp"
+            android:lineSpacingExtra="2dp" />
+
+        <!-- INFORMASI PENJUAL -->
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
+            android:layout_marginTop="10dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
 
-            <LinearLayout
+            <ImageView
+                android:layout_width="13dp"
+                android:layout_height="13dp"
+                android:src="@drawable/ic_kk_store"
+                android:importantForAccessibility="no"
+                app:tint="@color/kk_text_secondary" />
+
+            <TextView
+                android:id="@+id/tvSeller"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:orientation="vertical">
-
-                <TextView
-                    android:id="@+id/tvPrice"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Rp 25.000"
-                    android:textColor="@color/primary"
-                    android:textSize="16sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/tvSeller"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Penjual: Dr. Hendra"
-                    android:textColor="@color/text_muted"
-                    android:textSize="11sp" />
-            </LinearLayout>
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnBuy"
-                android:layout_width="wrap_content"
-                android:layout_height="38dp"
-                android:backgroundTint="@color/primary"
-                android:insetTop="0dp"
-                android:insetBottom="0dp"
-                android:text="BELI / SEWA"
-                android:textSize="11sp"
-                android:textStyle="bold"
-                app:cornerRadius="8dp" />
+                android:layout_marginStart="5dp"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="Nama Penjual"
+                android:textColor="@color/kk_text_secondary"
+                android:textSize="10sp" />
 
         </LinearLayout>
 
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginTop="12dp"
+            android:layout_marginBottom="10dp"
+            android:background="@color/kk_border" />
+
+        <!-- HARGA PRODUK -->
+
+        <TextView
+            android:id="@+id/tvPrice"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minLines="2"
+            android:text="Rp0"
+            android:textColor="@color/kk_teal"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            tools:text="Rp25.000" />
+
+        <!-- TOMBOL BELI / SEWA -->
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnBuy"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="6dp"
+            android:backgroundTint="@color/kk_purple"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:paddingStart="4dp"
+            android:paddingEnd="4dp"
+            android:text="Beli Sekarang"
+            android:textAllCaps="false"
+            android:textColor="@color/kk_white"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            app:cornerRadius="10dp" />
+
     </LinearLayout>
+
 </com.google.android.material.card.MaterialCardView>

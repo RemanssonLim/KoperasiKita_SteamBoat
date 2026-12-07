@@ -5,11 +5,15 @@
     android:id="@+id/nav_graph"
     app:startDestination="@id/navigation_home">
 
+    <!-- BERANDA -->
+
     <fragment
         android:id="@+id/navigation_home"
         android:name="com.example.demokoperasikita.ui.home.HomeFragment"
         android:label="Beranda"
         tools:layout="@layout/fragment_home" />
+
+    <!-- MARKETPLACE -->
 
     <fragment
         android:id="@+id/navigation_marketplace"
@@ -17,11 +21,15 @@
         android:label="Marketplace Kampus"
         tools:layout="@layout/fragment_marketplace" />
 
+    <!-- DOMPET KOPERASIPAY -->
+
     <fragment
         android:id="@+id/navigation_wallet"
         android:name="com.example.demokoperasikita.ui.wallet.WalletFragment"
         android:label="Dompet KoperasiPay"
         tools:layout="@layout/fragment_wallet" />
+
+    <!-- PINJAMAN -->
 
     <fragment
         android:id="@+id/navigation_loans"
@@ -29,11 +37,15 @@
         android:label="Pinjaman Dana Darurat"
         tools:layout="@layout/fragment_loans" />
 
+    <!-- PROFIL -->
+
     <fragment
         android:id="@+id/navigation_profile"
         android:name="com.example.demokoperasikita.ui.profile.ProfileFragment"
         android:label="Profil Saya"
         tools:layout="@layout/fragment_profile" />
+
+    <!-- VERIFIKASI KYC -->
 
     <fragment
         android:id="@+id/kycVerificationFragment"
@@ -41,11 +53,15 @@
         android:label="Aktivasi &amp; Verifikasi KYC"
         tools:layout="@layout/fragment_kyc_verification" />
 
+    <!-- BUKA LAPAK -->
+
     <fragment
         android:id="@+id/addItemFragment"
         android:name="com.example.demokoperasikita.ui.marketplace.AddItemFragment"
         android:label="Buka Lapak Baru"
         tools:layout="@layout/fragment_add_item" />
+
+    <!-- PESANAN DAN ESCROW -->
 
     <fragment
         android:id="@+id/ordersFragment"
@@ -53,11 +69,15 @@
         android:label="Pesanan Saya &amp; Escrow"
         tools:layout="@layout/fragment_orders" />
 
+    <!-- TOP UP -->
+
     <fragment
         android:id="@+id/topUpFragment"
         android:name="com.example.demokoperasikita.ui.wallet.TopUpFragment"
         android:label="Top-Up KoperasiPay"
         tools:layout="@layout/fragment_top_up" />
+
+    <!-- TARIK SALDO -->
 
     <fragment
         android:id="@+id/withdrawFragment"
@@ -65,11 +85,15 @@
         android:label="Tarik Saldo Aktif"
         tools:layout="@layout/fragment_withdraw" />
 
+    <!-- PENGUNDURAN DIRI -->
+
     <fragment
         android:id="@+id/resignFragment"
         android:name="com.example.demokoperasikita.ui.wallet.ResignFragment"
         android:label="Pengunduran Diri (Resign)"
         tools:layout="@layout/fragment_resign" />
+
+    <!-- PENGAJUAN PINJAMAN -->
 
     <fragment
         android:id="@+id/loanApplyFragment"
@@ -77,10 +101,26 @@
         android:label="Pengajuan Pinjaman Darurat"
         tools:layout="@layout/fragment_loan_apply" />
 
+    <!-- AUDIT LOG -->
+
     <fragment
         android:id="@+id/auditLogFragment"
         android:name="com.example.demokoperasikita.ui.profile.AuditLogFragment"
         android:label="Audit Log Sistem"
         tools:layout="@layout/fragment_audit_log" />
+
+    <!-- SIMPANAN ANGGOTA - STEP 10 -->
+
+    <fragment
+        android:id="@+id/savingsFragment"
+        android:name="com.example.demokoperasikita.ui.savings.SavingsFragment"
+        android:label="Simpanan Anggota"
+        tools:layout="@layout/fragment_savings" />
+
+    <fragment
+        android:id="@+id/transactionHistoryFragment"
+        android:name="com.example.demokoperasikita.ui.history.TransactionHistoryFragment"
+        android:label="Riwayat Transaksi"
+        tools:layout="@layout/fragment_transaction_history" />
 
 </navigation>

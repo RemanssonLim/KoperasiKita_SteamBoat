@@ -1,130 +1,337 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content">
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_kk_dialog"
+    android:overScrollMode="never"
+    android:scrollbars="none">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="20dp">
+        android:padding="22dp"
+        android:focusableInTouchMode="true">
+
+        <!-- HEADER ICON DAN CLOSE -->
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <FrameLayout
+                android:layout_width="46dp"
+                android:layout_height="46dp"
+                android:background="@drawable/bg_kk_info">
+
+                <ImageView
+                    android:layout_width="26dp"
+                    android:layout_height="26dp"
+                    android:layout_gravity="center"
+                    android:src="@drawable/ic_kk_user_add"
+                    android:importantForAccessibility="no" />
+
+            </FrameLayout>
+
+            <Space
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <ImageButton
+                android:id="@+id/btnCloseRegister"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:src="@drawable/ic_kk_close"
+                android:padding="12dp"
+                android:contentDescription="Tutup registrasi" />
+
+        </LinearLayout>
+
+        <!-- JUDUL -->
 
         <TextView
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Registrasi Akun Anggota"
-            android:textColor="@color/primary"
-            android:textSize="20sp"
+            android:layout_marginTop="16dp"
+            android:text="Buat Akun Baru"
+            android:textColor="@color/kk_text_primary"
+            android:textSize="25sp"
             android:textStyle="bold" />
 
         <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="Daftar sebagai anggota KoperasiKita."
+            android:textColor="@color/kk_text_secondary"
+            android:textSize="13sp" />
+
+        <!-- NAMA LENGKAP -->
+
+        <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="Bergabung dengan Ekosistem Digital KoperasiKita"
-            android:textColor="@color/text_secondary"
-            android:textSize="12sp" />
+            android:layout_marginTop="22dp"
+            android:labelFor="@id/etRegNama"
+            android:text="Nama Lengkap"
+            android:textColor="@color/kk_text_primary"
+            android:textSize="13sp"
+            android:textStyle="bold" />
 
         <com.google.android.material.textfield.TextInputLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:hint="Nama Lengkap Sesuai KTP"
-            app:boxBackgroundMode="outline">
+            android:layout_marginTop="8dp"
+            app:boxBackgroundMode="none"
+            app:hintEnabled="false">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/etRegNama"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:inputType="textPersonName" />
+                android:layout_height="50dp"
+                android:background="@drawable/bg_kk_input"
+                android:backgroundTint="@null"
+                android:paddingStart="14dp"
+                android:paddingEnd="14dp"
+                android:hint="Nama lengkap sesuai KTP"
+                android:inputType="textPersonName|textCapWords"
+                android:autofillHints="name"
+                android:textColor="@color/kk_text_primary"
+                android:textColorHint="@color/kk_placeholder"
+                android:textSize="13sp"
+                android:singleLine="true"
+                android:imeOptions="actionNext" />
+
         </com.google.android.material.textfield.TextInputLayout>
 
-        <com.google.android.material.textfield.TextInputLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:hint="Email"
-            app:boxBackgroundMode="outline">
-
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/etRegEmail"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:inputType="textEmailAddress" />
-        </com.google.android.material.textfield.TextInputLayout>
-
-        <com.google.android.material.textfield.TextInputLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:hint="Kata Sandi (min. 6 karakter)"
-            app:boxBackgroundMode="outline"
-            app:passwordToggleEnabled="true">
-
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/etRegPassword"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:inputType="textPassword" />
-        </com.google.android.material.textfield.TextInputLayout>
+        <!-- ALAMAT EMAIL -->
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:text="Pilih Kategori Anggota:"
-            android:textColor="@color/text_primary"
+            android:labelFor="@id/etRegEmail"
+            android:text="Alamat Email"
+            android:textColor="@color/kk_text_primary"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            app:boxBackgroundMode="none"
+            app:hintEnabled="false">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/etRegEmail"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:background="@drawable/bg_kk_input"
+                android:backgroundTint="@null"
+                android:paddingStart="14dp"
+                android:paddingEnd="14dp"
+                android:hint="Masukkan alamat email"
+                android:inputType="textEmailAddress"
+                android:autofillHints="emailAddress"
+                android:textColor="@color/kk_text_primary"
+                android:textColorHint="@color/kk_placeholder"
+                android:textSize="13sp"
+                android:singleLine="true"
+                android:imeOptions="actionNext" />
+
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <!-- KATA SANDI -->
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:labelFor="@id/etRegPassword"
+            android:text="Kata Sandi"
+            android:textColor="@color/kk_text_primary"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_kk_input"
+            app:boxBackgroundMode="none"
+            app:hintEnabled="false"
+            app:endIconMode="password_toggle"
+            app:endIconTint="@color/kk_text_secondary">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/etRegPassword"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:background="@null"
+                android:paddingStart="14dp"
+                android:paddingEnd="14dp"
+                android:hint="Minimal 6 karakter"
+                android:inputType="textPassword"
+                android:autofillHints="newPassword"
+                android:textColor="@color/kk_text_primary"
+                android:textColorHint="@color/kk_placeholder"
+                android:textSize="13sp"
+                android:singleLine="true"
+                android:imeOptions="actionDone" />
+
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <!-- KATEGORI ANGGOTA -->
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="Kategori Anggota"
+            android:textColor="@color/kk_text_primary"
+            android:textSize="13sp"
             android:textStyle="bold" />
 
         <RadioGroup
             android:id="@+id/rgKategori"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:orientation="vertical">
+            android:layout_marginTop="10dp"
+            android:checkedButton="@id/rbMahasiswa"
+            android:orientation="horizontal">
 
             <RadioButton
                 android:id="@+id/rbMahasiswa"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:checked="true"
-                android:text="Mahasiswa (KTP + KTM + Jaminan Rp25k + Simpanan Wajib Rp11k/bln)"
-                android:textSize="12sp" />
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_weight="1"
+                android:layout_marginEnd="6dp"
+                android:background="@drawable/bg_kk_category"
+                android:backgroundTint="@null"
+                android:button="@null"
+                android:gravity="center"
+                android:padding="4dp"
+                android:text="Mahasiswa"
+                android:textColor="@color/kk_teal"
+                android:textSize="12sp"
+                android:textStyle="bold" />
 
             <RadioButton
                 android:id="@+id/rbDosen"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Dosen (KTP + Jaminan Rp25k • Bebas Iuran Wajib)"
-                android:textSize="12sp" />
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_weight="1"
+                android:layout_marginEnd="6dp"
+                android:background="@drawable/bg_kk_category"
+                android:backgroundTint="@null"
+                android:button="@null"
+                android:gravity="center"
+                android:padding="4dp"
+                android:text="Dosen"
+                android:textColor="@color/kk_teal"
+                android:textSize="12sp"
+                android:textStyle="bold" />
 
             <RadioButton
                 android:id="@+id/rbUmum"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Umum / Alumni (KTP + Jaminan Rp25k • Bebas Iuran Wajib)"
-                android:textSize="12sp" />
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_kk_category"
+                android:backgroundTint="@null"
+                android:button="@null"
+                android:gravity="center"
+                android:padding="4dp"
+                android:text="Umum"
+                android:textColor="@color/kk_teal"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
         </RadioGroup>
+
+        <!-- INFORMASI KATEGORI -->
+
+        <TextView
+            android:id="@+id/tvKategoriInfo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_kk_info"
+            android:padding="12dp"
+            android:text="KTP + KTM + Jaminan Rp25.000\nIuran wajib Rp11.000/bulan"
+            android:textColor="@color/kk_teal"
+            android:textSize="11sp"
+            android:lineSpacingExtra="3dp" />
+
+        <!-- PERSETUJUAN SYARAT -->
 
         <CheckBox
             android:id="@+id/cbTerms"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:text="Saya menyetujui Syarat &amp; Ketentuan KoperasiKita (T&amp;C)"
+            android:minHeight="48dp"
+            android:buttonTint="@color/kk_purple"
+            android:text="Saya menyetujui Syarat &amp; Ketentuan KoperasiKita."
+            android:textColor="@color/kk_text_secondary"
             android:textSize="12sp" />
+
+        <!-- TOMBOL DAFTAR -->
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnSubmitReg"
             android:layout_width="match_parent"
             android:layout_height="52dp"
-            android:layout_marginTop="16dp"
-            android:backgroundTint="@color/primary"
-            android:text="DAFTAR SEKARANG"
-            android:textSize="14sp"
+            android:layout_marginTop="14dp"
+            android:backgroundTint="@color/kk_purple"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:text="Daftar Sekarang"
+            android:textAllCaps="false"
+            android:textColor="@color/kk_white"
+            android:textSize="15sp"
             android:textStyle="bold"
-            app:cornerRadius="10dp" />
+            app:cornerRadius="10dp"
+            app:rippleColor="#33FFFFFF" />
+
+        <!-- KEMBALI KE LOGIN -->
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:gravity="center"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Sudah punya akun?"
+                android:textColor="@color/kk_text_secondary"
+                android:textSize="12sp" />
+
+            <TextView
+                android:id="@+id/tvBackToLogin"
+                android:layout_width="wrap_content"
+                android:layout_height="48dp"
+                android:layout_marginStart="5dp"
+                android:gravity="center"
+                android:text="Masuk"
+                android:textColor="@color/kk_purple"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:clickable="true"
+                android:focusable="true" />
+
+        </LinearLayout>
 
     </LinearLayout>
+
 </ScrollView>

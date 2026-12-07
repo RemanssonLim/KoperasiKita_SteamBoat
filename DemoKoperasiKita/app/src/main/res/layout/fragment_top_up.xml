@@ -1,44 +1,89 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg_slate"
+    android:background="@color/kk_background"
+    android:fillViewport="true"
+    android:scrollbars="none"
     tools:context=".ui.wallet.TopUpFragment">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="20dp">
+        android:padding="18dp">
+
+        <!-- =========================
+             HEADER TOP UP
+        ========================== -->
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_kk_balance_card"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="20dp">
+
+            <ImageView
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:src="@drawable/ic_wallet"
+                android:importantForAccessibility="no"
+                app:tint="@color/kk_white" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="16dp"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Isi Ulang Saldo"
+                    android:textColor="@color/kk_white"
+                    android:textSize="20sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="Tambahkan saldo aktif KoperasiPay untuk transaksi koperasi."
+                    android:textColor="@color/kk_purple_soft"
+                    android:textSize="12sp"
+                    android:lineSpacingExtra="3dp" />
+
+            </LinearLayout>
+
+        </LinearLayout>
+
+        <!-- =========================
+             METODE TOP UP
+        ========================== -->
 
         <TextView
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Top-Up Saldo KoperasiPay"
-            android:textColor="@color/primary"
-            android:textSize="20sp"
+            android:layout_marginTop="24dp"
+            android:layout_marginBottom="12dp"
+            android:text="Metode Top Up"
+            android:textColor="@color/kk_text_primary"
+            android:textSize="18sp"
             android:textStyle="bold" />
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="Isi ulang saldo aktif Anda untuk keperluan belanja di marketplace atau pembayaran angsuran."
-            android:textColor="@color/text_secondary"
-            android:textSize="12sp" />
-
-        <!-- Info Card Bank Transfer -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:layout_marginBottom="16dp"
-            app:cardBackgroundColor="@color/white"
-            app:cardCornerRadius="12dp"
-            app:strokeColor="@color/divider"
-            app:strokeWidth="1dp">
+            app:cardBackgroundColor="@color/kk_white"
+            app:cardCornerRadius="14dp"
+            app:cardElevation="0dp"
+            app:strokeWidth="0dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -46,61 +91,378 @@
                 android:orientation="vertical"
                 android:padding="16dp">
 
-                <TextView
-                    android:layout_width="wrap_content"
+                <LinearLayout
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Rekening Transfer KoperasiKita:"
-                    android:textColor="@color/text_primary"
-                    android:textSize="13sp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:background="@drawable/bg_kk_info"
+                        android:padding="10dp"
+                        android:src="@drawable/ic_kk_savings"
+                        android:importantForAccessibility="no"
+                        app:tint="@color/kk_teal" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_marginStart="12dp"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="Transfer Bank"
+                            android:textColor="@color/kk_text_primary"
+                            android:textSize="15sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:text="Metode pembayaran simulasi"
+                            android:textColor="@color/kk_text_secondary"
+                            android:textSize="12sp" />
+
+                    </LinearLayout>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_kk_info"
+                        android:padding="8dp"
+                        android:text="Demo"
+                        android:textColor="@color/kk_teal"
+                        android:textSize="10sp"
+                        android:textStyle="bold" />
+
+                </LinearLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginTop="16dp"
+                    android:layout_marginBottom="14dp"
+                    android:background="@color/kk_border" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Rekening Transfer KoperasiKita"
+                    android:textColor="@color/kk_text_secondary"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="Rekening Bank BCA (Demo)"
+                    android:textColor="@color/kk_teal"
+                    android:textSize="16sp"
                     android:textStyle="bold" />
 
                 <TextView
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:text="Bank BCA: 123-456-7890 a/n Koperasi Kita Kampus"
-                    android:textColor="@color/primary"
-                    android:textSize="14sp"
-                    android:textStyle="bold" />
+                    android:layout_marginTop="6dp"
+                    android:text="a/n Koperasi Kita Kampus"
+                    android:textColor="@color/kk_text_primary"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:text="Tidak perlu melakukan transfer uang sungguhan."
+                    android:textColor="@color/kk_text_secondary"
+                    android:textSize="11sp" />
+
             </LinearLayout>
+
         </com.google.android.material.card.MaterialCardView>
 
-        <com.google.android.material.textfield.TextInputLayout
+        <!-- =========================
+             NOMINAL TOP UP
+        ========================== -->
+
+        <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Nominal Top-Up (Rp)"
-            app:boxBackgroundMode="outline">
+            android:layout_marginTop="24dp"
+            android:layout_marginBottom="12dp"
+            android:text="Nominal Top Up"
+            android:textColor="@color/kk_text_primary"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/tilTopUpAmount"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Masukkan nominal"
+            app:prefixText="Rp "
+            app:prefixTextColor="@color/kk_teal"
+            app:boxBackgroundMode="outline"
+            app:boxBackgroundColor="@color/kk_white"
+            app:boxStrokeColor="@color/kk_teal"
+            app:hintTextColor="@color/kk_teal"
+            app:boxCornerRadiusTopStart="12dp"
+            app:boxCornerRadiusTopEnd="12dp"
+            app:boxCornerRadiusBottomStart="12dp"
+            app:boxCornerRadiusBottomEnd="12dp">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/etTopUpAmount"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:minHeight="64dp"
                 android:inputType="numberDecimal"
-                android:text="50000" />
+                android:singleLine="true"
+                android:text="50000"
+                android:textColor="@color/kk_text_primary"
+                android:textSize="24sp"
+                android:textStyle="bold" />
+
         </com.google.android.material.textfield.TextInputLayout>
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnPickTopUpProof"
-            style="@style/Widget.Material3.Button.OutlinedButton"
+        <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:gravity="start|center_vertical"
-            android:text="📷 Unggah Bukti Transfer (File Picker)"
-            android:textColor="@color/text_primary"
-            app:icon="@drawable/ic_upload"
-            app:iconTint="@color/primary" />
+            android:layout_marginTop="8dp"
+            android:text="Minimal Top Up Rp10.000"
+            android:textColor="@color/kk_text_secondary"
+            android:textSize="11sp" />
+
+        <!-- PILIHAN NOMINAL CEPAT -->
+
+        <RadioGroup
+            android:id="@+id/rgTopUpAmount"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:orientation="horizontal"
+            android:checkedButton="@id/rbTopUp50">
+
+            <RadioButton
+                android:id="@+id/rbTopUp25"
+                android:layout_width="0dp"
+                android:layout_height="44dp"
+                android:layout_weight="1"
+                android:layout_marginEnd="4dp"
+                android:background="@drawable/bg_kk_category"
+                android:backgroundTint="@null"
+                android:button="@null"
+                android:gravity="center"
+                android:text="25.000"
+                android:textColor="@color/kk_teal"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <RadioButton
+                android:id="@+id/rbTopUp50"
+                android:layout_width="0dp"
+                android:layout_height="44dp"
+                android:layout_weight="1"
+                android:layout_marginStart="4dp"
+                android:layout_marginEnd="4dp"
+                android:background="@drawable/bg_kk_category"
+                android:backgroundTint="@null"
+                android:button="@null"
+                android:gravity="center"
+                android:text="50.000"
+                android:textColor="@color/kk_teal"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <RadioButton
+                android:id="@+id/rbTopUp100"
+                android:layout_width="0dp"
+                android:layout_height="44dp"
+                android:layout_weight="1"
+                android:layout_marginStart="4dp"
+                android:layout_marginEnd="4dp"
+                android:background="@drawable/bg_kk_category"
+                android:backgroundTint="@null"
+                android:button="@null"
+                android:gravity="center"
+                android:text="100.000"
+                android:textColor="@color/kk_teal"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <RadioButton
+                android:id="@+id/rbTopUp200"
+                android:layout_width="0dp"
+                android:layout_height="44dp"
+                android:layout_weight="1"
+                android:layout_marginStart="4dp"
+                android:background="@drawable/bg_kk_category"
+                android:backgroundTint="@null"
+                android:button="@null"
+                android:gravity="center"
+                android:text="200.000"
+                android:textColor="@color/kk_teal"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+        </RadioGroup>
+
+        <!-- =========================
+             BUKTI TRANSFER
+        ========================== -->
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="Bukti Transfer"
+            android:textColor="@color/kk_text_primary"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="5dp"
+            android:layout_marginBottom="12dp"
+            android:text="Pilih gambar dummy sebagai bukti transfer."
+            android:textColor="@color/kk_text_secondary"
+            android:textSize="12sp" />
+
+        <LinearLayout
+            android:id="@+id/layoutTopUpProof"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_kk_upload_proof"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:padding="16dp">
+
+            <ImageView
+                android:id="@+id/ivTopUpProof"
+                android:layout_width="match_parent"
+                android:layout_height="140dp"
+                android:scaleType="fitCenter"
+                android:contentDescription="Preview bukti transfer demo"
+                android:visibility="gone" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnPickTopUpProof"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="52dp"
+                android:backgroundTint="@color/kk_white"
+                android:text="Pilih Bukti Transfer"
+                android:textAllCaps="false"
+                android:textColor="@color/kk_teal"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                app:icon="@drawable/ic_upload"
+                app:iconTint="@color/kk_teal"
+                app:iconGravity="textStart"
+                app:strokeWidth="0dp"
+                app:cornerRadius="10dp" />
+
+            <TextView
+                android:id="@+id/tvTopUpProofStatus"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:gravity="center"
+                android:text="Belum ada gambar dipilih"
+                android:textColor="@color/kk_placeholder"
+                android:textSize="11sp" />
+
+        </LinearLayout>
+
+        <!-- =========================
+             RINGKASAN TOP UP
+        ========================== -->
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            app:cardBackgroundColor="@color/kk_white"
+            app:cardCornerRadius="12dp"
+            app:cardElevation="0dp"
+            app:strokeWidth="0dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:padding="16dp">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Nominal Pengajuan"
+                    android:textColor="@color/kk_text_secondary"
+                    android:textSize="13sp" />
+
+                <TextView
+                    android:id="@+id/tvTopUpTotal"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Rp50.000"
+                    android:textColor="@color/kk_teal"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+
+            </LinearLayout>
+
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- INFORMASI SIMULASI -->
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:background="@drawable/bg_kk_info"
+            android:padding="14dp"
+            android:text="Mode simulasi. Pengajuan Top Up akan diproses melalui Control Demo. Tidak ada transfer uang nyata."
+            android:textColor="@color/kk_teal"
+            android:textSize="12sp"
+            android:lineSpacingExtra="3dp" />
+
+        <!-- =========================
+             TOMBOL SUBMIT
+        ========================== -->
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnSubmitTopUp"
             android:layout_width="match_parent"
-            android:layout_height="52dp"
-            android:layout_marginTop="24dp"
-            android:backgroundTint="@color/primary"
-            android:text="KIRIM PENGAJUAN TOP-UP"
-            android:textSize="14sp"
+            android:layout_height="wrap_content"
+            android:minHeight="56dp"
+            android:layout_marginTop="20dp"
+            android:backgroundTint="@color/kk_purple"
+            android:text="Ajukan Top Up"
+            android:textAllCaps="false"
+            android:textColor="@color/kk_white"
+            android:textSize="15sp"
             android:textStyle="bold"
-            app:cornerRadius="10dp" />
+            app:cornerRadius="12dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:layout_marginBottom="10dp"
+            android:gravity="center"
+            android:text="KoperasiKita • KoperasiPay"
+            android:textColor="@color/kk_text_secondary"
+            android:textSize="11sp" />
 
     </LinearLayout>
+
 </ScrollView>
