@@ -31,7 +31,13 @@ import {
   ArrowDownLeft,
   ArrowUpRight,
   Download,
-  Menu
+  Menu,
+  LayoutDashboard,
+  Settings,
+  MessageCircle,
+  AlertTriangle,
+  Pencil,
+  TrendingUp
 } from "lucide-react";
 
 import {
@@ -85,6 +91,60 @@ const statusLabelOrder = {
   completed: "Selesai",
   rejected: "Ditolak"
 };
+
+const TAB_STORAGE_KEY = "koperasiStudentTab";
+const SIDEBAR_STORAGE_KEY = "koperasiStudentSidebar";
+const SELLER_TAB_STORAGE_KEY = "koperasiSellerTab";
+
+const STUDENT_TAB_NAMES = [
+  "Katalog",
+  "Keranjang",
+  "KoperasiPay",
+  "Pesanan",
+  "Lapak Saya",
+  "Event Tenant",
+  "Dana Darurat",
+  "Profil"
+];
+
+const SELLER_TABS = [
+  { id: "Ringkasan", label: "Ringkasan", icon: LayoutDashboard },
+  { id: "Produk", label: "Produk", icon: Package },
+  { id: "Tambah Produk", label: "Tambah Produk", icon: Plus },
+  { id: "Pengaturan", label: "Pengaturan", icon: Settings },
+  { id: "Keuangan", label: "Keuangan", icon: Wallet }
+];
+
+const slugTab = (name) => name.toLowerCase().replace(/\s+/g, "-");
+const tabDariSlug = (slug) =>
+  STUDENT_TAB_NAMES.find((name) => slugTab(name) === slug) || null;
+
+const bacaTabAwal = () => {
+  try {
+    const hash = decodeURIComponent(window.location.hash.replace(/^#/, ""));
+    const dariHash = tabDariSlug(hash);
+    if (dariHash) return dariHash;
+
+    const tersimpan = sessionStorage.getItem(TAB_STORAGE_KEY);
+    if (STUDENT_TAB_NAMES.includes(tersimpan)) return tersimpan;
+  } catch {
+    /* abaikan penyimpanan yang tidak tersedia */
+  }
+
+  return "Katalog";
+};
+
+const formProdukKosong = (lapakId = "") => ({
+  id: "",
+  lapakId,
+  nama: "",
+  kategori: "Makanan",
+  harga: "",
+  stok: 0,
+  deskripsi: "",
+  gambarUrl: "",
+  status: "Aktif"
+});
 
 function Logo() {
   return (
@@ -530,11 +590,21 @@ function StudentAuth({ onAuthenticated }) {
 
 export default function StudentPortal() {
   const [authenticated, setAuthenticated] = useState(isStudentAuthenticated());
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(true);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
+    try {
+      const tersimpan = localStorage.getItem(SIDEBAR_STORAGE_KEY);
+      if (tersimpan === "1") return true;
+      if (tersimpan === "0") return false;
+    } catch {
+      /* abaikan penyimpanan yang tidak tersedia */
+    }
+
+    return window.innerWidth < 981;
+  });
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [tab, setTab] = useState("Katalog");
+  const [tab, setTab] = useState(bacaTabAwal);
 
   /* Judul tab browser khusus portal mahasiswa. */
   useEffect(() => {
@@ -544,6 +614,44 @@ export default function StudentPortal() {
       document.title = sebelumnya;
     };
   }, []);
+
+  /* Menu aktif tetap tersimpan saat halaman di-refresh. */
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(TAB_STORAGE_KEY, tab);
+    } catch {
+      /* abaikan penyimpanan yang tidak tersedia */
+    }
+
+    const hashBaru = `#${slugTab(tab)}`;
+    if (window.location.hash !== hashBaru) {
+      window.history.replaceState(
+        null,
+        "",
+        `${window.location.pathname}${window.location.search}${hashBaru}`
+      );
+    }
+  }, [tab]);
+
+  useEffect(() => {
+    const saatHashBerubah = () => {
+      const berikutnya = tabDariSlug(
+        decodeURIComponent(window.location.hash.replace(/^#/, ""))
+      );
+      if (berikutnya) setTab(berikutnya);
+    };
+
+    window.addEventListener("hashchange", saatHashBerubah);
+    return () => window.removeEventListener("hashchange", saatHashBerubah);
+  }, []);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(SIDEBAR_STORAGE_KEY, sidebarCollapsed ? "1" : "0");
+    } catch {
+      /* abaikan penyimpanan yang tidak tersedia */
+    }
+  }, [sidebarCollapsed]);
 
   /* Katalog */
   const [catalog, setCatalog] = useState([]);
@@ -574,7 +682,7 @@ export default function StudentPortal() {
   const [scanResult, setScanResult] = useState(null);
   const [paySearch, setPaySearch] = useState("");
   const [payFilter, setPayFilter] = useState("SEMUA");
-  const [saldoVisible, setSaldoVisible] = useState(true);
+  const [saldoVisible, setSaldoVisible] = useState(false);
   const [topupOpen, setTopupOpen] = useState(false);
   const [topupStep, setTopupStep] = useState(1);
   const [topupNominal, setTopupNominal] = useState("50000");
@@ -598,6 +706,7 @@ export default function StudentPortal() {
   const [proofTarget, setProofTarget] = useState(null);
   const [proofFile, setProofFile] = useState(null);
   const [proofUrl, setProofUrl] = useState("");
+  const [orderFilter, setOrderFilter] = useState("Semua");
 
   /* Lapak & produk */
   const [lapakForm, setLapakForm] = useState({
@@ -607,18 +716,28 @@ export default function StudentPortal() {
     deskripsi: "",
     whatsapp: ""
   });
-  const [productForm, setProductForm] = useState({
-    id: "",
-    lapakId: "",
-    nama: "",
-    kategori: "Makanan",
-    harga: "",
-    stok: 0,
-    deskripsi: "",
-    gambarUrl: "",
-    status: "Aktif"
-  });
+  const [productForm, setProductForm] = useState(() => formProdukKosong());
   const [productFile, setProductFile] = useState(null);
+  const [sellerTab, setSellerTab] = useState(() => {
+    try {
+      const tersimpan = sessionStorage.getItem(SELLER_TAB_STORAGE_KEY);
+      if (SELLER_TABS.some((item) => item.id === tersimpan)) return tersimpan;
+    } catch {
+      /* abaikan penyimpanan yang tidak tersedia */
+    }
+
+    return "Ringkasan";
+  });
+  const [sellerSearch, setSellerSearch] = useState("");
+  const [sellerStatus, setSellerStatus] = useState("Semua");
+
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(SELLER_TAB_STORAGE_KEY, sellerTab);
+    } catch {
+      /* abaikan penyimpanan yang tidak tersedia */
+    }
+  }, [sellerTab]);
 
   /* Event */
   const [events, setEvents] = useState([]);
@@ -827,6 +946,128 @@ export default function StudentPortal() {
       { masuk: 0, keluar: 0 }
     );
   }, [walletMutations]);
+
+  /* Ringkasan pesanan pembeli. */
+  const orderSummary = useMemo(() => {
+    const list = data?.orders || [];
+    const menunggu = list.filter((item) =>
+      ["pending_payment", "waiting_verification"].includes(item.status)
+    ).length;
+    const dikonfirmasi = list.filter(
+      (item) => item.status === "confirmed"
+    ).length;
+    const selesai = list.filter((item) => item.status === "completed").length;
+    const totalBelanja = list
+      .filter((item) => item.status !== "rejected")
+      .reduce((total, item) => total + Number(item.total || 0), 0);
+
+    return { total: list.length, menunggu, dikonfirmasi, selesai, totalBelanja };
+  }, [data?.orders]);
+
+  const filteredOrders = useMemo(() => {
+    const list = data?.orders || [];
+
+    if (orderFilter === "Menunggu") {
+      return list.filter((item) =>
+        ["pending_payment", "waiting_verification"].includes(item.status)
+      );
+    }
+
+    if (orderFilter === "Dikonfirmasi") {
+      return list.filter((item) => item.status === "confirmed");
+    }
+
+    if (orderFilter === "Selesai") {
+      return list.filter((item) => item.status === "completed");
+    }
+
+    return list;
+  }, [data?.orders, orderFilter]);
+
+  /* Statistik dan filter workspace lapak. */
+  const produkLapak = data?.products || [];
+
+  const sellerStats = useMemo(() => {
+    const list = data?.products || [];
+    const aktif = list.filter((item) => item.status === "Aktif").length;
+    const stokHabis = list.filter((item) => Number(item.stok) <= 0).length;
+    const stokMenipis = list.filter(
+      (item) => Number(item.stok) > 0 && Number(item.stok) <= 5
+    ).length;
+    const nilaiStok = list.reduce(
+      (total, item) => total + Number(item.harga || 0) * Number(item.stok || 0),
+      0
+    );
+
+    return {
+      total: list.length,
+      aktif,
+      stokHabis,
+      stokMenipis,
+      perluPerhatian: stokHabis + stokMenipis,
+      nilaiStok
+    };
+  }, [data?.products]);
+
+  const filteredSellerProducts = useMemo(() => {
+    const list = data?.products || [];
+    const keyword = sellerSearch.trim().toLowerCase();
+
+    return list.filter((item) => {
+      const stok = Number(item.stok);
+      const cocokCari =
+        !keyword ||
+        `${item.nama} ${item.kategori}`.toLowerCase().includes(keyword);
+      const cocokStatus =
+        sellerStatus === "Semua"
+          ? true
+          : sellerStatus === "Aktif"
+          ? item.status === "Aktif"
+          : sellerStatus === "Nonaktif"
+          ? item.status !== "Aktif"
+          : sellerStatus === "Stok Menipis"
+          ? stok > 0 && stok <= 5
+          : sellerStatus === "Stok Habis"
+          ? stok <= 0
+          : true;
+
+      return cocokCari && cocokStatus;
+    });
+  }, [data?.products, sellerSearch, sellerStatus]);
+
+  const produkPerluPerhatian = useMemo(
+    () =>
+      (data?.products || [])
+        .filter((item) => Number(item.stok) <= 5)
+        .sort((a, b) => Number(a.stok) - Number(b.stok))
+        .slice(0, 4),
+    [data?.products]
+  );
+
+  const salesMutations = useMemo(
+    () =>
+      walletMutations.filter(
+        (item) => item.sumber === "CAIR_JUALAN" && item.arah === "MASUK"
+      ),
+    [walletMutations]
+  );
+
+  const pendapatanPenjualan = useMemo(
+    () =>
+      salesMutations.reduce(
+        (total, item) => total + Number(item.nominal || 0),
+        0
+      ),
+    [salesMutations]
+  );
+
+  const inisialMahasiswa = (data?.profile?.nama || "Mahasiswa")
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((kata) => kata[0])
+    .join("")
+    .toUpperCase();
 
   const calendarSystemEvents = useMemo(() => {
     const daftar = [];
@@ -1371,6 +1612,24 @@ export default function StudentPortal() {
     }
   };
 
+  const tampilkanToast = (title, message) => {
+    setToast({ type: "success", title, message });
+    setTimeout(() => setToast(null), 3200);
+  };
+
+  const bukaTambahProduk = () => {
+    setProductForm(formProdukKosong(data?.lapak?.[0]?.id || ""));
+    setProductFile(null);
+    setSellerTab("Tambah Produk");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const batalEditProduk = () => {
+    setProductForm(formProdukKosong(data?.lapak?.[0]?.id || ""));
+    setProductFile(null);
+    setSellerTab("Produk");
+  };
+
   const saveLapak = async (e) => {
     e.preventDefault();
     setError("");
@@ -1381,11 +1640,20 @@ export default function StudentPortal() {
           method: "PUT",
           body: lapakForm
         });
+        tampilkanToast(
+          "Lapak diperbarui",
+          "Profil lapak berhasil disimpan."
+        );
       } else {
         await studentRequest("/v2/student/lapak", {
           method: "POST",
           body: lapakForm
         });
+        tampilkanToast(
+          "Lapak berhasil dibuka",
+          "Sekarang Anda bisa mulai menambahkan produk."
+        );
+        setSellerTab("Ringkasan");
       }
 
       await refresh();
@@ -1420,25 +1688,24 @@ export default function StudentPortal() {
           method: "PUT",
           body
         });
+        tampilkanToast(
+          "Produk diperbarui",
+          `${productForm.nama || "Produk"} berhasil disimpan.`
+        );
       } else {
         await studentRequest("/v2/student/products", {
           method: "POST",
           body
         });
+        tampilkanToast(
+          "Produk ditambahkan",
+          `${productForm.nama || "Produk"} sudah tampil di katalog.`
+        );
       }
 
-      setProductForm({
-        id: "",
-        lapakId: data?.lapak?.[0]?.id || "",
-        nama: "",
-        kategori: "Makanan",
-        harga: "",
-        stok: 0,
-        deskripsi: "",
-        gambarUrl: "",
-        status: "Aktif"
-      });
+      setProductForm(formProdukKosong(data?.lapak?.[0]?.id || ""));
       setProductFile(null);
+      setSellerTab("Produk");
       await refresh();
     } catch (err) {
       if (!handleAuthError(err)) {
@@ -1460,6 +1727,7 @@ export default function StudentPortal() {
       status: item.status || "Aktif"
     });
     setProductFile(null);
+    setSellerTab("Tambah Produk");
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
@@ -1470,6 +1738,7 @@ export default function StudentPortal() {
       await studentRequest(`/v2/student/products/${item.id}`, {
         method: "DELETE"
       });
+      tampilkanToast("Produk dihapus", `${item.nama} sudah dihapus dari lapak.`);
       await refresh();
     } catch (err) {
       if (!handleAuthError(err)) {
@@ -1602,6 +1871,17 @@ export default function StudentPortal() {
             );
           })}
         </nav>
+
+        <div className="student-sidebar-profile">
+          <span className="student-sidebar-avatar">{inisialMahasiswa}</span>
+          <div className="student-sidebar-profile-copy">
+            <strong>{data?.profile?.nama || "Mahasiswa"}</strong>
+            <span>{data?.profile?.nim || "Portal Mahasiswa"}</span>
+          </div>
+          <button type="button" aria-label="Keluar" onClick={logout}>
+            <LogOut size={16} />
+          </button>
+        </div>
 
         <div className="student-sidebar-foot">
           <button type="button" onClick={logout}>
@@ -2289,14 +2569,79 @@ export default function StudentPortal() {
 
           {tab === "Pesanan" && (
             <>
-              <div className="student-section-head">
-                <div>
-                  <h2>Pesanan Saya</h2>
-                  <p>
-                    Cek detail, status pembayaran, dan batalkan pesanan yang
-                    belum diproses.
-                  </p>
+              <div className="student-order-header">
+                <div className="student-section-head">
+                  <div>
+                    <span className="student-eyebrow">Aktivitas Belanja</span>
+                    <h2>Pesanan Saya</h2>
+                    <p>
+                      Pantau status pembayaran, lihat detail, dan kelola semua
+                      pesanan Anda di satu tempat.
+                    </p>
+                  </div>
                 </div>
+              </div>
+
+              <div className="student-order-summary">
+                <article className="student-order-stat">
+                  <span className="student-order-stat-icon">
+                    <ReceiptText size={18} />
+                  </span>
+                  <div>
+                    <span>Total Pesanan</span>
+                    <strong>{orderSummary.total}</strong>
+                  </div>
+                </article>
+                <article className="student-order-stat warn">
+                  <span className="student-order-stat-icon">
+                    <Clock size={18} />
+                  </span>
+                  <div>
+                    <span>Menunggu</span>
+                    <strong>{orderSummary.menunggu}</strong>
+                  </div>
+                </article>
+                <article className="student-order-stat ok">
+                  <span className="student-order-stat-icon">
+                    <CheckCircle2 size={18} />
+                  </span>
+                  <div>
+                    <span>Dikonfirmasi</span>
+                    <strong>{orderSummary.dikonfirmasi}</strong>
+                  </div>
+                </article>
+                <article className="student-order-stat total">
+                  <span className="student-order-stat-icon">
+                    <Wallet size={18} />
+                  </span>
+                  <div>
+                    <span>Total Belanja</span>
+                    <strong>{rupiah(orderSummary.totalBelanja)}</strong>
+                  </div>
+                </article>
+              </div>
+
+              <div
+                className="student-order-filters"
+                role="group"
+                aria-label="Filter pesanan"
+              >
+                {[
+                  ["Semua", orderSummary.total],
+                  ["Menunggu", orderSummary.menunggu],
+                  ["Dikonfirmasi", orderSummary.dikonfirmasi],
+                  ["Selesai", orderSummary.selesai]
+                ].map(([label, jumlah]) => (
+                  <button
+                    key={label}
+                    type="button"
+                    className={orderFilter === label ? "active" : ""}
+                    onClick={() => setOrderFilter(label)}
+                  >
+                    {label}
+                    <span>{jumlah}</span>
+                  </button>
+                ))}
               </div>
 
               <div className="student-order-list">
@@ -2308,15 +2653,29 @@ export default function StudentPortal() {
                   </div>
                 )}
 
-                {(data?.orders || []).map((item) => (
+                {data?.orders?.length > 0 &&
+                  filteredOrders.length === 0 && (
+                    <div className="student-empty small">
+                      <ReceiptText size={34} />
+                      <p>Tidak ada pesanan pada filter ini.</p>
+                    </div>
+                  )}
+
+                {filteredOrders.map((item) => (
                   <article className="student-order-card" key={item.id}>
                     <div className="student-order-head">
-                      <div>
-                        <span className="student-chip">{item.kode}</span>
+                      <div className="student-order-main">
+                        <div className="student-order-id-row">
+                          <span className="student-chip">{item.kode}</span>
+                          <span className="student-order-date">
+                            {item.tanggal}
+                          </span>
+                        </div>
                         <h3>{item.produk || "Produk"}</h3>
                         <p>
-                          {item.jumlah} item • {rupiah(item.total)} •{" "}
-                          {item.tanggal}
+                          <strong>{item.jumlah} item</strong>
+                          <span>•</span>
+                          {rupiah(item.total)}
                         </p>
                       </div>
                       <span className={`module-status ${item.status}`}>
@@ -2325,68 +2684,86 @@ export default function StudentPortal() {
                     </div>
 
                     <div className="student-order-foot">
-                      <span>
-                        Metode: {String(item.metode || "transfer").toUpperCase()}
-                      </span>
-                      {item.metode === "transfer" && (
-                        item.buktiTransferUrl ? (
-                          <a
-                            href={item.buktiTransferUrl}
-                            target="_blank"
-                            rel="noreferrer"
-                          >
-                            Lihat bukti
-                          </a>
-                        ) : (
-                          <span>Belum ada bukti</span>
-                        )
-                      )}
+                      <div className="student-order-foot-info">
+                        <span className="student-order-method">
+                          {item.metode === "qris" ? (
+                            <ScanLine size={14} />
+                          ) : item.metode === "koperasipay" ? (
+                            <Wallet size={14} />
+                          ) : (
+                            <Upload size={14} />
+                          )}
+                          {item.metode === "qris"
+                            ? "QRIS"
+                            : item.metode === "koperasipay"
+                            ? "KoperasiPay"
+                            : "Transfer Manual"}
+                        </span>
 
-                      {item.metode === "transfer" &&
-                        ["pending_payment", "waiting_verification"].includes(
-                          item.status
-                        ) && (
-                          <button
-                            type="button"
-                            className="module-btn primary"
-                            onClick={() => {
-                              setProofTarget(item);
-                              setProofFile(null);
-                              setProofUrl(item.buktiTransferUrl || "");
-                            }}
-                          >
-                            <Upload size={15} /> Unggah Bukti
-                          </button>
-                        )}
+                        {item.metode === "transfer" &&
+                          (item.buktiTransferUrl ? (
+                            <a
+                              className="student-order-proof"
+                              href={item.buktiTransferUrl}
+                              target="_blank"
+                              rel="noreferrer"
+                            >
+                              <ReceiptText size={14} /> Lihat bukti
+                            </a>
+                          ) : (
+                            <span className="student-order-proof empty">
+                              Belum ada bukti
+                            </span>
+                          ))}
+                      </div>
 
-                      {item.metode === "qris" &&
-                        item.status === "pending_payment" && (
-                          <button
-                            type="button"
-                            className="module-btn primary"
-                            onClick={() => bukaQrisOrder(item)}
-                          >
-                            <ScanLine size={15} /> Bayar QRIS
-                          </button>
-                        )}
+                      <div className="student-order-actions">
+                        {item.metode === "transfer" &&
+                          ["pending_payment", "waiting_verification"].includes(
+                            item.status
+                          ) && (
+                            <button
+                              type="button"
+                              className="module-btn primary"
+                              onClick={() => {
+                                setProofTarget(item);
+                                setProofFile(null);
+                                setProofUrl(item.buktiTransferUrl || "");
+                              }}
+                            >
+                              <Upload size={15} /> Unggah Bukti
+                            </button>
+                          )}
 
-                      <button
-                        type="button"
-                        className="module-btn neutral"
-                        onClick={() => bukaDetailPesanan(item)}
-                      >
-                        Detail
-                      </button>
+                        {item.metode === "qris" &&
+                          item.status === "pending_payment" && (
+                            <button
+                              type="button"
+                              className="module-btn primary"
+                              onClick={() => bukaQrisOrder(item)}
+                            >
+                              <ScanLine size={15} /> Bayar QRIS
+                            </button>
+                          )}
 
-                      {item.bisaDibatalkan && (
                         <button
                           type="button"
-                          className="module-btn reject"
-                          onClick={() => batalkanPesanan(item)}
+                          className="module-btn neutral"
+                          onClick={() => bukaDetailPesanan(item)}
                         >
-                          Batalkan
+                          Detail
                         </button>
-                      )}
+
+                        {item.bisaDibatalkan && (
+                          <button
+                            type="button"
+                            className="module-btn reject"
+                            onClick={() => batalkanPesanan(item)}
+                          >
+                            Batalkan
+                          </button>
+                        )}
+                      </div>
                     </div>
                   </article>
                 ))}
@@ -2395,294 +2772,851 @@ export default function StudentPortal() {
           )}
 
           {tab === "Lapak Saya" && (
-            <>
-              <div className="student-two-column">
-                <section className="student-panel">
-                  <div className="student-section-head">
-                    <div>
-                      <h2>{lapak ? "Pengaturan Lapak" : "Buka Lapak"}</h2>
-                      <p>Lapak adalah toko Anda di marketplace kampus.</p>
-                    </div>
-                    <Store size={26} />
-                  </div>
-
-                  <form className="student-form" onSubmit={saveLapak}>
-                    <label>Nama Lapak</label>
-                    <input
-                      value={lapakForm.nama}
-                      onChange={(e) =>
-                        setLapakForm((prev) => ({ ...prev, nama: e.target.value }))
-                      }
-                      placeholder="Contoh: Lapak Remansson"
-                      required
-                    />
-
-                    <label>Kategori</label>
-                    <select
-                      value={lapakForm.kategori}
-                      onChange={(e) =>
-                        setLapakForm((prev) => ({
-                          ...prev,
-                          kategori: e.target.value
-                        }))
-                      }
-                    >
-                      {KATEGORI.map((item) => (
-                        <option key={item}>{item}</option>
-                      ))}
-                    </select>
-
-                    <label>WhatsApp</label>
-                    <input
-                      type="tel"
-                      inputMode="tel"
-                      pattern="\+?[0-9]{8,15}"
-                      maxLength={16}
-                      value={lapakForm.whatsapp}
-                      onChange={(e) =>
-                        setLapakForm((prev) => ({
-                          ...prev,
-                          whatsapp: e.target.value
-                        }))
-                      }
-                      placeholder="08xxxxxxxxxx"
-                      autoComplete="tel"
-                    />
-
-                    <label>Deskripsi</label>
-                    <textarea
-                      value={lapakForm.deskripsi}
-                      onChange={(e) =>
-                        setLapakForm((prev) => ({
-                          ...prev,
-                          deskripsi: e.target.value
-                        }))
-                      }
-                      rows={3}
-                      placeholder="Ceritakan produk/jasa lapak Anda"
-                    />
-
-                    <button className="student-primary" type="submit">
-                      {lapakForm.id ? "Simpan Perubahan" : "Buka Lapak"}
-                    </button>
-                  </form>
-                </section>
-
-                <section className="student-panel">
-                  <div className="student-section-head">
-                    <div>
-                      <h2>{productForm.id ? "Edit Produk" : "Tambah Produk"}</h2>
-                      <p>Tambahkan produk atau jasa yang ingin dijual.</p>
-                    </div>
-                    <Package size={26} />
-                  </div>
-
-                  <form className="student-form" onSubmit={saveProduct}>
-                    <label>Nama Produk / Jasa</label>
-                    <input
-                      value={productForm.nama}
-                      onChange={(e) =>
-                        setProductForm((prev) => ({
-                          ...prev,
-                          nama: e.target.value
-                        }))
-                      }
-                      placeholder="Contoh: Risoles Ayam"
-                      required
-                    />
-
-                    <div className="student-form-row">
-                      <div>
-                        <label>Harga (Rp)</label>
-                        <input
-                          type="number"
-                          min="1"
-                          step="500"
-                          inputMode="numeric"
-                          value={productForm.harga}
-                          onChange={(e) =>
-                            setProductForm((prev) => ({
-                              ...prev,
-                              harga: e.target.value
-                            }))
-                          }
-                          required
-                        />
-                      </div>
-                      <div>
-                        <label>Stok</label>
-                        <input
-                          type="number"
-                          min="0"
-                          step="1"
-                          inputMode="numeric"
-                          value={productForm.stok}
-                          onChange={(e) =>
-                            setProductForm((prev) => ({
-                              ...prev,
-                              stok: e.target.value
-                            }))
-                          }
-                          required
-                        />
-                      </div>
-                    </div>
-
-                    <label>Kategori</label>
-                    <select
-                      value={productForm.kategori}
-                      onChange={(e) =>
-                        setProductForm((prev) => ({
-                          ...prev,
-                          kategori: e.target.value
-                        }))
-                      }
-                    >
-                      {KATEGORI.map((item) => (
-                        <option key={item}>{item}</option>
-                      ))}
-                    </select>
-
-                    <label>Deskripsi</label>
-                    <textarea
-                      value={productForm.deskripsi}
-                      onChange={(e) =>
-                        setProductForm((prev) => ({
-                          ...prev,
-                          deskripsi: e.target.value
-                        }))
-                      }
-                      rows={2}
-                    />
-
-                    <label>Gambar Produk (maks 5 MB)</label>
-                    <input
-                      type="file"
-                      accept="image/png,image/jpeg,image/webp,image/gif"
-                      onChange={(e) =>
-                        setProductFile(e.target.files?.[0] || null)
-                      }
-                    />
-
-                    <label className="student-checkbox">
-                      <input
-                        type="checkbox"
-                        checked={productForm.status !== "Nonaktif"}
-                        onChange={(e) =>
-                          setProductForm((prev) => ({
-                            ...prev,
-                            status: e.target.checked ? "Aktif" : "Nonaktif"
-                          }))
-                        }
-                      />
-                      <span>
-                        Tampilkan produk ini di katalog marketplace selama stok
-                        tersedia.
+            <div className="seller-workspace">
+              {lapak ? (
+                <>
+                  <section className="seller-hero">
+                    <div className="seller-hero-copy">
+                      <span className="seller-eyebrow">
+                        <Store size={14} /> Workspace Penjual
                       </span>
-                    </label>
-
-                    <button className="student-primary" type="submit">
-                      {productForm.id ? "Simpan Produk" : "Tambah Produk"}
-                    </button>
-
-                    {productForm.id && (
+                      <h2>{lapak.nama}</h2>
+                      <p>
+                        {lapak.deskripsi ||
+                          "Kelola produk dan pantau performa lapak Anda di marketplace kampus."}
+                      </p>
+                      <div className="seller-hero-meta">
+                        <span className="seller-hero-tag">
+                          {lapak.kategori}
+                        </span>
+                        <span
+                          className={`seller-hero-status ${
+                            lapak.status === "Aktif" ? "is-active" : ""
+                          }`}
+                        >
+                          <i /> {lapak.status || "Aktif"}
+                        </span>
+                        {lapak.whatsapp && (
+                          <span className="seller-hero-contact">
+                            <MessageCircle size={14} /> {lapak.whatsapp}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                    <div className="seller-hero-actions">
                       <button
                         type="button"
-                        className="student-secondary"
-                        onClick={() => {
-                          setProductForm({
-                            id: "",
-                            lapakId: data?.lapak?.[0]?.id || "",
-                            nama: "",
-                            kategori: "Makanan",
-                            harga: "",
-                            stok: 0,
-                            deskripsi: "",
-                            gambarUrl: "",
-                            status: "Aktif"
-                          });
-                          setProductFile(null);
-                        }}
+                        className="seller-cta primary"
+                        onClick={bukaTambahProduk}
                       >
-                        Batal Edit
+                        <Plus size={17} /> Tambah Produk
                       </button>
-                    )}
-                  </form>
-                </section>
-              </div>
+                      <button
+                        type="button"
+                        className="seller-cta ghost"
+                        onClick={() => setSellerTab("Pengaturan")}
+                      >
+                        <Settings size={16} /> Pengaturan
+                      </button>
+                    </div>
+                  </section>
 
-              <section className="student-panel" style={{ marginTop: 20 }}>
-                <div className="student-section-head">
-                  <div>
-                    <h2>Produk Lapak Saya</h2>
-                    <p>{data?.products?.length || 0} produk terdaftar.</p>
+                  <div className="seller-stats">
+                    <article className="seller-stat">
+                      <span className="seller-stat-icon">
+                        <Package size={19} />
+                      </span>
+                      <div>
+                        <span>Total Produk</span>
+                        <strong>{sellerStats.total}</strong>
+                      </div>
+                    </article>
+                    <article className="seller-stat">
+                      <span className="seller-stat-icon mint">
+                        <CheckCircle2 size={19} />
+                      </span>
+                      <div>
+                        <span>Produk Aktif</span>
+                        <strong>{sellerStats.aktif}</strong>
+                      </div>
+                    </article>
+                    <article className="seller-stat">
+                      <span className="seller-stat-icon amber">
+                        <AlertTriangle size={19} />
+                      </span>
+                      <div>
+                        <span>Perlu Restock</span>
+                        <strong>{sellerStats.perluPerhatian}</strong>
+                      </div>
+                    </article>
+                    <article className="seller-stat">
+                      <span className="seller-stat-icon blue">
+                        <Wallet size={19} />
+                      </span>
+                      <div>
+                        <span>Nilai Stok</span>
+                        <strong>{rupiah(sellerStats.nilaiStok)}</strong>
+                      </div>
+                    </article>
                   </div>
-                </div>
 
-                <div className="anggota-table-scroll">
-                  <table className="anggota-table">
-                    <thead>
-                      <tr>
-                        <th>Produk</th>
-                        <th>Kategori</th>
-                        <th>Harga</th>
-                        <th>Stok</th>
-                        <th>Status</th>
-                        <th>Aksi</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {(!data?.products || data.products.length === 0) && (
-                        <tr>
-                          <td colSpan={6}>
-                            <div className="anggota-empty">
-                              <Package size={38} />
-                              <p>Belum ada produk. Tambahkan melalui form di atas.</p>
+                  <nav className="seller-tabs" aria-label="Menu kelola lapak">
+                    {SELLER_TABS.map(({ id, label, icon: Icon }) => (
+                      <button
+                        key={id}
+                        type="button"
+                        className={sellerTab === id ? "active" : ""}
+                        onClick={() => setSellerTab(id)}
+                      >
+                        <Icon size={16} />
+                        <span>{label}</span>
+                        {id === "Produk" && <em>{sellerStats.total}</em>}
+                      </button>
+                    ))}
+                  </nav>
+
+                  {sellerTab === "Ringkasan" && (
+                    <div className="seller-overview-grid">
+                      <section className="seller-panel">
+                        <div className="seller-panel-head">
+                          <div>
+                            <h3>Produk Terbaru</h3>
+                            <p>Produk yang paling baru Anda tambahkan.</p>
+                          </div>
+                          <button
+                            type="button"
+                            className="seller-link"
+                            onClick={() => setSellerTab("Produk")}
+                          >
+                            Lihat semua <ArrowUpRight size={14} />
+                          </button>
+                        </div>
+
+                        <div className="seller-mini-list">
+                          {produkLapak.length === 0 && (
+                            <div className="seller-inline-empty">
+                              <Package size={28} />
+                              <p>
+                                Belum ada produk. Tambahkan produk pertama Anda.
+                              </p>
                             </div>
-                          </td>
-                        </tr>
-                      )}
+                          )}
 
-                      {(data?.products || []).map((item) => (
-                        <tr key={item.id}>
-                          <td>{item.nama}</td>
-                          <td>{item.kategori}</td>
-                          <td>{rupiah(item.harga)}</td>
-                          <td>{item.stok}</td>
-                          <td>
+                          {produkLapak.slice(0, 4).map((item) => (
+                            <button
+                              type="button"
+                              className="seller-mini-row"
+                              key={item.id}
+                              onClick={() => editProduct(item)}
+                            >
+                              <span className="seller-mini-thumb">
+                                {item.gambarUrl ? (
+                                  <img src={item.gambarUrl} alt={item.nama} />
+                                ) : (
+                                  <Package size={18} />
+                                )}
+                              </span>
+                              <span className="seller-mini-copy">
+                                <strong>{item.nama}</strong>
+                                <span>
+                                  {item.kategori} · Stok {item.stok}
+                                </span>
+                              </span>
+                              <span className="seller-mini-price">
+                                {rupiah(item.harga)}
+                              </span>
+                              <Pencil size={14} />
+                            </button>
+                          ))}
+                        </div>
+                      </section>
+
+                      <div className="seller-overview-side">
+                        <section className="seller-panel">
+                          <div className="seller-panel-head">
+                            <div>
+                              <h3>Perlu Perhatian</h3>
+                              <p>Stok habis atau tinggal sedikit.</p>
+                            </div>
+                            <AlertTriangle size={18} />
+                          </div>
+
+                          <div className="seller-attention-list">
+                            {produkPerluPerhatian.length === 0 && (
+                              <div className="seller-inline-empty success">
+                                <CheckCircle2 size={22} />
+                                <p>Semua stok dalam kondisi aman.</p>
+                              </div>
+                            )}
+
+                            {produkPerluPerhatian.map((item) => (
+                              <button
+                                type="button"
+                                key={item.id}
+                                onClick={() => editProduct(item)}
+                              >
+                                <span
+                                  className={`seller-stock-badge ${
+                                    Number(item.stok) <= 0 ? "danger" : "warn"
+                                  }`}
+                                >
+                                  {Number(item.stok) <= 0
+                                    ? "Habis"
+                                    : `${item.stok} tersisa`}
+                                </span>
+                                <strong>{item.nama}</strong>
+                                <Pencil size={14} />
+                              </button>
+                            ))}
+                          </div>
+                        </section>
+
+                        <section className="seller-panel seller-quick-panel">
+                          <h3>Aksi Cepat</h3>
+                          <div className="seller-quick-actions">
+                            <button type="button" onClick={bukaTambahProduk}>
+                              <Plus size={16} /> Tambah Produk
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setSellerTab("Keuangan")}
+                            >
+                              <Wallet size={16} /> Lihat Keuangan
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setTab("Katalog")}
+                            >
+                              <ShoppingBag size={16} /> Lihat Katalog
+                            </button>
+                          </div>
+                        </section>
+                      </div>
+                    </div>
+                  )}
+
+                  {sellerTab === "Produk" && (
+                    <section className="seller-panel">
+                      <div className="seller-panel-head">
+                        <div>
+                          <h3>Semua Produk</h3>
+                          <p>
+                            {filteredSellerProducts.length} dari{" "}
+                            {sellerStats.total} produk ditampilkan.
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          className="seller-cta primary small"
+                          onClick={bukaTambahProduk}
+                        >
+                          <Plus size={16} /> Produk Baru
+                        </button>
+                      </div>
+
+                      <div className="seller-toolbar">
+                        <div className="seller-search">
+                          <Search size={16} />
+                          <input
+                            value={sellerSearch}
+                            onChange={(e) => setSellerSearch(e.target.value)}
+                            placeholder="Cari nama atau kategori produk..."
+                            aria-label="Cari produk lapak"
+                          />
+                        </div>
+
+                        <div className="seller-filter-chips">
+                          {[
+                            "Semua",
+                            "Aktif",
+                            "Nonaktif",
+                            "Stok Menipis",
+                            "Stok Habis"
+                          ].map((status) => (
+                            <button
+                              key={status}
+                              type="button"
+                              className={
+                                sellerStatus === status ? "active" : ""
+                              }
+                              onClick={() => setSellerStatus(status)}
+                            >
+                              {status}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="seller-product-list">
+                        {filteredSellerProducts.length === 0 && (
+                          <div className="seller-inline-empty">
+                            <Package size={28} />
+                            <p>Tidak ada produk yang cocok dengan filter.</p>
+                          </div>
+                        )}
+
+                        {filteredSellerProducts.map((item) => (
+                          <article className="seller-product-row" key={item.id}>
+                            <span className="seller-product-thumb">
+                              {item.gambarUrl ? (
+                                <img src={item.gambarUrl} alt={item.nama} />
+                              ) : (
+                                <Package size={20} />
+                              )}
+                            </span>
+                            <div className="seller-product-info">
+                              <strong>{item.nama}</strong>
+                              <span>
+                                {item.kategori} · Stok {item.stok}
+                              </span>
+                            </div>
+                            <strong className="seller-product-price">
+                              {rupiah(item.harga)}
+                            </strong>
                             <span
-                              className={`module-status ${
-                                item.status === "Aktif" ? "approved" : "neutral"
+                              className={`seller-status-pill ${
+                                item.status === "Aktif" ? "on" : "off"
                               }`}
                             >
                               {item.status}
                             </span>
-                          </td>
-                          <td>
-                            <div className="module-actions-row">
+                            <div className="seller-row-actions">
                               <button
                                 type="button"
-                                className="module-btn neutral"
+                                aria-label={`Edit ${item.nama}`}
                                 onClick={() => editProduct(item)}
                               >
-                                Edit
+                                <Pencil size={15} />
                               </button>
                               <button
                                 type="button"
-                                className="module-btn reject"
+                                className="danger"
+                                aria-label={`Hapus ${item.nama}`}
                                 onClick={() => deleteProduct(item)}
                               >
-                                Hapus
+                                <Trash2 size={15} />
                               </button>
                             </div>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                          </article>
+                        ))}
+                      </div>
+                    </section>
+                  )}
+
+                  {sellerTab === "Tambah Produk" && (
+                    <div className="seller-editor-grid">
+                      <section className="seller-panel">
+                        <div className="seller-panel-head">
+                          <div>
+                            <h3>
+                              {productForm.id
+                                ? "Edit Produk"
+                                : "Tambah Produk Baru"}
+                            </h3>
+                            <p>
+                              {productForm.id
+                                ? "Perbarui informasi produk yang sudah ada."
+                                : "Lengkapi informasi produk yang ingin dijual."}
+                            </p>
+                          </div>
+                          <Package size={20} />
+                        </div>
+
+                        <form className="seller-form" onSubmit={saveProduct}>
+                          <label>Nama Produk / Jasa</label>
+                          <input
+                            value={productForm.nama}
+                            onChange={(e) =>
+                              setProductForm((prev) => ({
+                                ...prev,
+                                nama: e.target.value
+                              }))
+                            }
+                            placeholder="Contoh: Risoles Ayam"
+                            required
+                          />
+
+                          <div className="seller-form-row">
+                            <div>
+                              <label>Harga (Rp)</label>
+                              <input
+                                type="number"
+                                min="1"
+                                step="500"
+                                inputMode="numeric"
+                                value={productForm.harga}
+                                onChange={(e) =>
+                                  setProductForm((prev) => ({
+                                    ...prev,
+                                    harga: e.target.value
+                                  }))
+                                }
+                                required
+                              />
+                            </div>
+                            <div>
+                              <label>Stok</label>
+                              <input
+                                type="number"
+                                min="0"
+                                step="1"
+                                inputMode="numeric"
+                                value={productForm.stok}
+                                onChange={(e) =>
+                                  setProductForm((prev) => ({
+                                    ...prev,
+                                    stok: e.target.value
+                                  }))
+                                }
+                                required
+                              />
+                            </div>
+                          </div>
+
+                          <label>Kategori</label>
+                          <select
+                            value={productForm.kategori}
+                            onChange={(e) =>
+                              setProductForm((prev) => ({
+                                ...prev,
+                                kategori: e.target.value
+                              }))
+                            }
+                          >
+                            {kategoriOptions.map((item) => (
+                              <option key={item}>{item}</option>
+                            ))}
+                          </select>
+
+                          <label>Deskripsi</label>
+                          <textarea
+                            value={productForm.deskripsi}
+                            onChange={(e) =>
+                              setProductForm((prev) => ({
+                                ...prev,
+                                deskripsi: e.target.value
+                              }))
+                            }
+                            rows={3}
+                            placeholder="Ceritakan keunggulan produk Anda..."
+                          />
+
+                          <label>Gambar Produk (maks 5 MB)</label>
+                          <input
+                            type="file"
+                            accept="image/png,image/jpeg,image/webp,image/gif"
+                            onChange={(e) =>
+                              setProductFile(e.target.files?.[0] || null)
+                            }
+                          />
+
+                          <label className="student-checkbox">
+                            <input
+                              type="checkbox"
+                              checked={productForm.status !== "Nonaktif"}
+                              onChange={(e) =>
+                                setProductForm((prev) => ({
+                                  ...prev,
+                                  status: e.target.checked
+                                    ? "Aktif"
+                                    : "Nonaktif"
+                                }))
+                              }
+                            />
+                            <span>
+                              Tampilkan produk ini di katalog marketplace selama
+                              stok tersedia.
+                            </span>
+                          </label>
+
+                          <div className="seller-form-actions">
+                            <button
+                              className="seller-cta primary"
+                              type="submit"
+                            >
+                              {productForm.id ? (
+                                <>
+                                  <CheckCircle2 size={16} /> Simpan Produk
+                                </>
+                              ) : (
+                                <>
+                                  <Plus size={16} /> Tambah Produk
+                                </>
+                              )}
+                            </button>
+
+                            {productForm.id && (
+                              <button
+                                type="button"
+                                className="seller-cta ghost"
+                                onClick={batalEditProduk}
+                              >
+                                Batal Edit
+                              </button>
+                            )}
+                          </div>
+                        </form>
+                      </section>
+
+                      <aside className="seller-panel seller-preview">
+                        <div className="seller-panel-head">
+                          <div>
+                            <h3>Pratinjau Produk</h3>
+                            <p>Tampilan produk di katalog marketplace.</p>
+                          </div>
+                        </div>
+
+                        <div className="seller-preview-card">
+                          <div className="seller-preview-image">
+                            {productForm.gambarUrl ? (
+                              <img
+                                src={productForm.gambarUrl}
+                                alt={productForm.nama || "Produk"}
+                              />
+                            ) : (
+                              <Package size={34} />
+                            )}
+                            <span>{productForm.kategori}</span>
+                          </div>
+                          <div className="seller-preview-body">
+                            <strong>
+                              {productForm.nama || "Nama produk Anda"}
+                            </strong>
+                            <p>
+                              {productForm.deskripsi ||
+                                "Deskripsi singkat produk akan tampil di sini."}
+                            </p>
+                            <div>
+                              <strong>
+                                {productForm.harga
+                                  ? rupiah(Number(productForm.harga))
+                                  : "Rp 0"}
+                              </strong>
+                              <span>Stok {productForm.stok || 0}</span>
+                            </div>
+                          </div>
+                        </div>
+
+                        <p className="seller-hint">
+                          Gunakan foto yang terang dan jelas agar produk lebih
+                          mudah ditemukan pembeli.
+                        </p>
+                      </aside>
+                    </div>
+                  )}
+
+                  {sellerTab === "Pengaturan" && (
+                    <div className="seller-settings-grid">
+                      <section className="seller-panel">
+                        <div className="seller-panel-head">
+                          <div>
+                            <h3>Profil Lapak</h3>
+                            <p>
+                              Informasi ini tampil di halaman produk dan
+                              katalog.
+                            </p>
+                          </div>
+                          <Settings size={20} />
+                        </div>
+
+                        <form className="seller-form" onSubmit={saveLapak}>
+                          <label>Nama Lapak</label>
+                          <input
+                            value={lapakForm.nama}
+                            onChange={(e) =>
+                              setLapakForm((prev) => ({
+                                ...prev,
+                                nama: e.target.value
+                              }))
+                            }
+                            placeholder="Contoh: Lapak Remansson"
+                            required
+                          />
+
+                          <label>Kategori</label>
+                          <select
+                            value={lapakForm.kategori}
+                            onChange={(e) =>
+                              setLapakForm((prev) => ({
+                                ...prev,
+                                kategori: e.target.value
+                              }))
+                            }
+                          >
+                            {kategoriOptions.map((item) => (
+                              <option key={item}>{item}</option>
+                            ))}
+                          </select>
+
+                          <label>WhatsApp</label>
+                          <input
+                            type="tel"
+                            inputMode="tel"
+                            pattern="\+?[0-9]{8,15}"
+                            maxLength={16}
+                            value={lapakForm.whatsapp}
+                            onChange={(e) =>
+                              setLapakForm((prev) => ({
+                                ...prev,
+                                whatsapp: e.target.value
+                              }))
+                            }
+                            placeholder="08xxxxxxxxxx"
+                            autoComplete="tel"
+                          />
+
+                          <label>Deskripsi</label>
+                          <textarea
+                            value={lapakForm.deskripsi}
+                            onChange={(e) =>
+                              setLapakForm((prev) => ({
+                                ...prev,
+                                deskripsi: e.target.value
+                              }))
+                            }
+                            rows={4}
+                            placeholder="Ceritakan produk atau jasa lapak Anda"
+                          />
+
+                          <div className="seller-form-actions">
+                            <button
+                              className="seller-cta primary"
+                              type="submit"
+                            >
+                              <CheckCircle2 size={16} /> Simpan Perubahan
+                            </button>
+                          </div>
+                        </form>
+                      </section>
+
+                      <aside className="seller-panel seller-info-panel">
+                        <div className="seller-panel-head">
+                          <div>
+                            <h3>Info Toko</h3>
+                            <p>Ringkasan lapak yang sedang aktif.</p>
+                          </div>
+                        </div>
+
+                        <div className="seller-info-list">
+                          <div>
+                            <span>Status lapak</span>
+                            <strong className="seller-live">
+                              <i /> {lapak.status || "Aktif"}
+                            </strong>
+                          </div>
+                          <div>
+                            <span>Kategori utama</span>
+                            <strong>{lapak.kategori}</strong>
+                          </div>
+                          <div>
+                            <span>WhatsApp</span>
+                            <strong>{lapak.whatsapp || "Belum diisi"}</strong>
+                          </div>
+                          <div>
+                            <span>Jumlah produk</span>
+                            <strong>{sellerStats.total} produk</strong>
+                          </div>
+                          <div>
+                            <span>Nilai stok</span>
+                            <strong>{rupiah(sellerStats.nilaiStok)}</strong>
+                          </div>
+                        </div>
+
+                        <div className="seller-tip">
+                          <Store size={18} />
+                          <p>
+                            Lapak yang lengkap dan responsif meningkatkan
+                            kepercayaan pembeli kampus.
+                          </p>
+                        </div>
+                      </aside>
+                    </div>
+                  )}
+
+                  {sellerTab === "Keuangan" && (
+                    <div className="seller-finance-grid">
+                      <section className="seller-balance-card">
+                        <span className="seller-balance-label">
+                          Saldo KoperasiPay
+                        </span>
+                        <strong>
+                          {saldoVisible
+                            ? rupiah(data?.wallet?.saldo || 0)
+                            : "••••••••"}
+                        </strong>
+                        <p>
+                          Hasil penjualan yang sudah dikonfirmasi otomatis masuk
+                          ke saldo ini.
+                        </p>
+                        <div className="seller-balance-actions">
+                          <button
+                            type="button"
+                            onClick={() => setTab("KoperasiPay")}
+                          >
+                            <Wallet size={16} /> Buka KoperasiPay
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setSaldoVisible((prev) => !prev)}
+                          >
+                            {saldoVisible ? (
+                              <EyeOff size={15} />
+                            ) : (
+                              <Eye size={15} />
+                            )}
+                            {saldoVisible ? "Sembunyikan" : "Tampilkan"}
+                          </button>
+                        </div>
+                      </section>
+
+                      <section className="seller-panel">
+                        <div className="seller-panel-head">
+                          <div>
+                            <h3>Pendapatan Penjualan</h3>
+                            <p>Total pencairan hasil jualan ke KoperasiPay.</p>
+                          </div>
+                          <TrendingUp size={20} />
+                        </div>
+
+                        <strong className="seller-income">
+                          {rupiah(pendapatanPenjualan)}
+                        </strong>
+
+                        <div className="seller-sales-list">
+                          {salesMutations.length === 0 && (
+                            <div className="seller-inline-empty">
+                              <Wallet size={24} />
+                              <p>
+                                Belum ada pencairan. Pendapatan muncul setelah
+                                pesanan selesai.
+                              </p>
+                            </div>
+                          )}
+
+                          {salesMutations.slice(0, 5).map((item) => (
+                            <div className="seller-sale-row" key={item.kode}>
+                              <span className="seller-sale-icon">
+                                <ArrowDownLeft size={15} />
+                              </span>
+                              <div>
+                                <strong>
+                                  {item.keterangan || "Penjualan"}
+                                </strong>
+                                <span>{item.tanggal}</span>
+                              </div>
+                              <strong>+{rupiah(item.nominal)}</strong>
+                            </div>
+                          ))}
+                        </div>
+                      </section>
+                    </div>
+                  )}
+                </>
+              ) : (
+                <div className="seller-onboarding">
+                  <section className="seller-onboarding-intro">
+                    <span className="seller-eyebrow">
+                      <Store size={14} /> Workspace Penjual
+                    </span>
+                    <h2>Buka lapak pertamamu</h2>
+                    <p>
+                      Punya produk atau jasa? Buka lapak di marketplace kampus
+                      dan jangkau pembeli dari seluruh fakultas.
+                    </p>
+                    <ul>
+                      <li>
+                        <CheckCircle2 size={17} /> Kelola produk, stok, dan harga
+                        dengan mudah.
+                      </li>
+                      <li>
+                        <CheckCircle2 size={17} /> Pembayaran masuk ke saldo
+                        KoperasiPay.
+                      </li>
+                      <li>
+                        <CheckCircle2 size={17} /> Ikut event tenant dan buka
+                        stan kampus.
+                      </li>
+                    </ul>
+                  </section>
+
+                  <section className="seller-panel">
+                    <div className="seller-panel-head">
+                      <div>
+                        <h3>Buka Lapak</h3>
+                        <p>Lengkapi profil lapak Anda untuk memulai.</p>
+                      </div>
+                      <Store size={20} />
+                    </div>
+
+                    <form className="seller-form" onSubmit={saveLapak}>
+                      <label>Nama Lapak</label>
+                      <input
+                        value={lapakForm.nama}
+                        onChange={(e) =>
+                          setLapakForm((prev) => ({
+                            ...prev,
+                            nama: e.target.value
+                          }))
+                        }
+                        placeholder="Contoh: Lapak Remansson"
+                        required
+                      />
+
+                      <label>Kategori</label>
+                      <select
+                        value={lapakForm.kategori}
+                        onChange={(e) =>
+                          setLapakForm((prev) => ({
+                            ...prev,
+                            kategori: e.target.value
+                          }))
+                        }
+                      >
+                        {kategoriOptions.map((item) => (
+                          <option key={item}>{item}</option>
+                        ))}
+                      </select>
+
+                      <label>WhatsApp</label>
+                      <input
+                        type="tel"
+                        inputMode="tel"
+                        pattern="\+?[0-9]{8,15}"
+                        maxLength={16}
+                        value={lapakForm.whatsapp}
+                        onChange={(e) =>
+                          setLapakForm((prev) => ({
+                            ...prev,
+                            whatsapp: e.target.value
+                          }))
+                        }
+                        placeholder="08xxxxxxxxxx"
+                        autoComplete="tel"
+                      />
+
+                      <label>Deskripsi</label>
+                      <textarea
+                        value={lapakForm.deskripsi}
+                        onChange={(e) =>
+                          setLapakForm((prev) => ({
+                            ...prev,
+                            deskripsi: e.target.value
+                          }))
+                        }
+                        rows={3}
+                        placeholder="Ceritakan produk/jasa lapak Anda"
+                      />
+
+                      <div className="seller-form-actions">
+                        <button className="seller-cta primary" type="submit">
+                          <Store size={16} /> Buka Lapak
+                        </button>
+                      </div>
+                    </form>
+                  </section>
                 </div>
-              </section>
-            </>
+              )}
+            </div>
           )}
 
           {tab === "Event Tenant" && (
