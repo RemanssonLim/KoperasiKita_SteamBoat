@@ -112,7 +112,7 @@ const SELLER_TABS = [
   { id: "Produk", label: "Produk", icon: Package },
   { id: "Tambah Produk", label: "Tambah Produk", icon: Plus },
   { id: "Pengaturan", label: "Pengaturan", icon: Settings },
-  { id: "Keuangan", label: "Keuangan", icon: Wallet }
+  { id: "Riwayat", label: "Riwayat Penjualan", icon: ReceiptText }
 ];
 
 const slugTab = (name) => name.toLowerCase().replace(/\s+/g, "-");
@@ -721,7 +721,10 @@ export default function StudentPortal() {
   const [sellerTab, setSellerTab] = useState(() => {
     try {
       const tersimpan = sessionStorage.getItem(SELLER_TAB_STORAGE_KEY);
-      if (SELLER_TABS.some((item) => item.id === tersimpan)) return tersimpan;
+      const tabTersimpan = tersimpan === "Keuangan" ? "Riwayat" : tersimpan;
+      if (SELLER_TABS.some((item) => item.id === tabTersimpan)) {
+        return tabTersimpan;
+      }
     } catch {
       /* abaikan penyimpanan yang tidak tersedia */
     }
@@ -730,6 +733,8 @@ export default function StudentPortal() {
   });
   const [sellerSearch, setSellerSearch] = useState("");
   const [sellerStatus, setSellerStatus] = useState("Semua");
+  const [riwayatSearch, setRiwayatSearch] = useState("");
+  const [mutasiFilter, setMutasiFilter] = useState("Semua");
 
   useEffect(() => {
     try {
@@ -1060,6 +1065,37 @@ export default function StudentPortal() {
       ),
     [salesMutations]
   );
+
+  const riwayatPenjualan = useMemo(() => {
+    const keyword = riwayatSearch.trim().toLowerCase();
+    if (!keyword) return salesMutations;
+
+    return salesMutations.filter((item) =>
+      `${item.keterangan || ""} ${item.kode || ""} ${item.tanggal || ""}`
+        .toLowerCase()
+        .includes(keyword)
+    );
+  }, [salesMutations, riwayatSearch]);
+
+  const rataRataPenjualan = salesMutations.length
+    ? Math.round(pendapatanPenjualan / salesMutations.length)
+    : 0;
+
+  const mutasiSaldo = useMemo(() => {
+    const keyword = riwayatSearch.trim().toLowerCase();
+
+    return walletMutations.filter((item) => {
+      const cocokArah =
+        mutasiFilter === "Semua" ? true : item.arah === mutasiFilter;
+      const cocokCari =
+        !keyword ||
+        `${item.keterangan || ""} ${item.kode || ""} ${
+          item.tanggal || ""
+        }`.toLowerCase().includes(keyword);
+
+      return cocokArah && cocokCari;
+    });
+  }, [walletMutations, mutasiFilter, riwayatSearch]);
 
   const calendarSystemEvents = useMemo(() => {
     const daftar = [];
@@ -2756,48 +2792,40 @@ export default function StudentPortal() {
             <div className="seller-workspace">
               {lapak ? (
                 <>
-                  <section className="seller-hero">
-                    <div className="seller-hero-copy">
-                      <span className="seller-eyebrow">
-                        <Store size={14} /> Workspace Penjual
-                      </span>
-                      <h2>{lapak.nama}</h2>
+                  <section className="seller-head">
+                    <span className="seller-head-icon">
+                      <Store size={21} />
+                    </span>
+                    <div className="seller-head-copy">
+                      <h2>Lapak Saya — {lapak.nama}</h2>
                       <p>
-                        {lapak.deskripsi ||
-                          "Kelola produk dan pantau performa lapak Anda di marketplace kampus."}
-                      </p>
-                      <div className="seller-hero-meta">
-                        <span className="seller-hero-tag">
-                          {lapak.kategori}
+                        <span className="seller-head-meta-item">
+                          Status Lapak: <b>{lapak.status || "Aktif"}</b>
                         </span>
-                        <span
-                          className={`seller-hero-status ${
-                            lapak.status === "Aktif" ? "is-active" : ""
-                          }`}
-                        >
-                          <i /> {lapak.status || "Aktif"}
+                        <span className="seller-head-meta-item">
+                          {sellerStats.total} Produk Terdaftar
                         </span>
-                        {lapak.whatsapp && (
-                          <span className="seller-hero-contact">
-                            <MessageCircle size={14} /> {lapak.whatsapp}
+                        {lapak.kategori ? (
+                          <span className="seller-head-meta-item">
+                            {lapak.kategori}
                           </span>
-                        )}
-                      </div>
+                        ) : null}
+                      </p>
                     </div>
-                    <div className="seller-hero-actions">
+                    <div className="seller-head-actions">
                       <button
                         type="button"
-                        className="seller-cta primary"
-                        onClick={bukaTambahProduk}
+                        className="seller-head-link"
+                        onClick={() => setTab("Katalog")}
                       >
-                        <Plus size={17} /> Tambah Produk
+                        Lihat Toko Publik <ArrowUpRight size={14} />
                       </button>
                       <button
                         type="button"
-                        className="seller-cta ghost"
-                        onClick={() => setSellerTab("Pengaturan")}
+                        className="seller-cta primary small"
+                        onClick={bukaTambahProduk}
                       >
-                        <Settings size={16} /> Pengaturan
+                        <Plus size={16} /> Tambah Produk
                       </button>
                     </div>
                   </section>
@@ -2960,7 +2988,7 @@ export default function StudentPortal() {
                             </button>
                             <button
                               type="button"
-                              onClick={() => setSellerTab("Keuangan")}
+                              onClick={() => setSellerTab("Riwayat")}
                             >
                               <Wallet size={16} /> Lihat Keuangan
                             </button>
@@ -3414,81 +3442,259 @@ export default function StudentPortal() {
                     </div>
                   )}
 
-                  {sellerTab === "Keuangan" && (
-                    <div className="seller-finance-grid">
-                      <section className="seller-balance-card">
-                        <span className="seller-balance-label">
-                          Saldo KoperasiPay
-                        </span>
-                        <strong>
-                          {saldoVisible
-                            ? rupiah(data?.wallet?.saldo || 0)
-                            : "••••••••"}
-                        </strong>
-                        <p>
-                          Hasil penjualan yang sudah dikonfirmasi otomatis masuk
-                          ke saldo ini.
-                        </p>
-                        <div className="seller-balance-actions">
-                          <button
-                            type="button"
-                            onClick={() => setTab("KoperasiPay")}
-                          >
-                            <Wallet size={16} /> Buka KoperasiPay
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setSaldoVisible((prev) => !prev)}
-                          >
-                            {saldoVisible ? (
-                              <EyeOff size={15} />
-                            ) : (
-                              <Eye size={15} />
-                            )}
-                            {saldoVisible ? "Sembunyikan" : "Tampilkan"}
-                          </button>
-                        </div>
-                      </section>
+                  {sellerTab === "Riwayat" && (
+                    <div className="seller-history">
+                      <div className="seller-finance-grid">
+                        <section className="seller-balance-card">
+                          <span className="seller-balance-label">
+                            Saldo KoperasiPay
+                          </span>
+                          <strong>
+                            {saldoVisible
+                              ? rupiah(data?.wallet?.saldo || 0)
+                              : "••••••••"}
+                          </strong>
+                          <p>
+                            Hasil penjualan yang sudah dikonfirmasi otomatis
+                            masuk ke saldo ini.
+                          </p>
+                          <div className="seller-balance-actions">
+                            <button
+                              type="button"
+                              onClick={() => setTab("KoperasiPay")}
+                            >
+                              <Wallet size={16} /> Buka KoperasiPay
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setSaldoVisible((prev) => !prev)}
+                            >
+                              {saldoVisible ? (
+                                <EyeOff size={15} />
+                              ) : (
+                                <Eye size={15} />
+                              )}
+                              {saldoVisible ? "Sembunyikan" : "Tampilkan"}
+                            </button>
+                          </div>
+                        </section>
 
-                      <section className="seller-panel">
+                        <section className="seller-panel">
+                          <div className="seller-panel-head">
+                            <div>
+                              <h3>Ringkasan Pendapatan</h3>
+                              <p>
+                                Total pencairan hasil jualan ke KoperasiPay.
+                              </p>
+                            </div>
+                            <TrendingUp size={20} />
+                          </div>
+
+                          <strong className="seller-income">
+                            {rupiah(pendapatanPenjualan)}
+                          </strong>
+
+                          <div className="seller-mini-stats">
+                            <div>
+                              <span>Pencairan</span>
+                              <strong>{salesMutations.length}x</strong>
+                            </div>
+                            <div>
+                              <span>Rata-rata</span>
+                              <strong>{rupiah(rataRataPenjualan)}</strong>
+                            </div>
+                            <div>
+                              <span>Terakhir</span>
+                              <strong>
+                                {salesMutations[0]?.tanggal || "Belum ada"}
+                              </strong>
+                            </div>
+                          </div>
+                        </section>
+                      </div>
+
+                      <section className="seller-panel seller-history-panel">
                         <div className="seller-panel-head">
                           <div>
-                            <h3>Pendapatan Penjualan</h3>
-                            <p>Total pencairan hasil jualan ke KoperasiPay.</p>
+                            <h3>Riwayat Penjualan</h3>
+                            <p>
+                              {riwayatPenjualan.length} dari{" "}
+                              {salesMutations.length} transaksi ditampilkan.
+                            </p>
                           </div>
-                          <TrendingUp size={20} />
+                          <ReceiptText size={20} />
                         </div>
 
-                        <strong className="seller-income">
-                          {rupiah(pendapatanPenjualan)}
-                        </strong>
+                        <div className="seller-toolbar">
+                          <div className="seller-search">
+                            <Search size={16} />
+                            <input
+                              value={riwayatSearch}
+                              onChange={(e) =>
+                                setRiwayatSearch(e.target.value)
+                              }
+                              placeholder="Cari keterangan, kode, atau tanggal..."
+                              aria-label="Cari riwayat penjualan"
+                            />
+                          </div>
+                        </div>
 
-                        <div className="seller-sales-list">
-                          {salesMutations.length === 0 && (
+                        {salesMutations.length === 0 ? (
+                          <div className="seller-inline-empty">
+                            <Wallet size={26} />
+                            <p>
+                              Belum ada riwayat penjualan. Pencairan akan muncul
+                              otomatis setelah pesanan pembeli selesai.
+                            </p>
+                          </div>
+                        ) : (
+                          <div className="seller-history-table">
+                            <div className="seller-history-row head">
+                              <span>Tanggal</span>
+                              <span>Keterangan</span>
+                              <span>Kode</span>
+                              <span>Nominal</span>
+                              <span>Status</span>
+                            </div>
+
+                            {riwayatPenjualan.map((item) => (
+                              <div
+                                className="seller-history-row"
+                                key={item.kode || `${item.tanggal}-${item.nominal}`}
+                              >
+                                <span className="seller-history-date">
+                                  {item.tanggal}
+                                </span>
+                                <span className="seller-history-desc">
+                                  <span className="seller-sale-icon">
+                                    <ArrowDownLeft size={14} />
+                                  </span>
+                                  <strong>
+                                    {item.keterangan || "Pencairan penjualan"}
+                                  </strong>
+                                </span>
+                                <span className="seller-history-code">
+                                  {item.kode || "—"}
+                                </span>
+                                <strong className="seller-history-amount">
+                                  +{rupiah(item.nominal)}
+                                </strong>
+                                <span className="seller-status-pill on">
+                                  Masuk
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+
+                        {salesMutations.length > 0 &&
+                          riwayatPenjualan.length === 0 && (
                             <div className="seller-inline-empty">
-                              <Wallet size={24} />
+                              <Search size={24} />
                               <p>
-                                Belum ada pencairan. Pendapatan muncul setelah
-                                pesanan selesai.
+                                Tidak ada transaksi yang cocok dengan pencarian.
                               </p>
                             </div>
                           )}
+                      </section>
 
-                          {salesMutations.slice(0, 5).map((item) => (
-                            <div className="seller-sale-row" key={item.kode}>
-                              <span className="seller-sale-icon">
-                                <ArrowDownLeft size={15} />
-                              </span>
-                              <div>
-                                <strong>
-                                  {item.keterangan || "Penjualan"}
-                                </strong>
-                                <span>{item.tanggal}</span>
-                              </div>
-                              <strong>+{rupiah(item.nominal)}</strong>
-                            </div>
-                          ))}
+                      <section className="seller-panel seller-history-panel">
+                        <div className="seller-panel-head">
+                          <div>
+                            <h3>Mutasi Saldo KoperasiPay</h3>
+                            <p>
+                              Semua dana masuk dan keluar dari dompet Anda.
+                            </p>
+                          </div>
+                          <Wallet size={20} />
                         </div>
+
+                        <div className="seller-toolbar">
+                          <div className="seller-filter-chips">
+                            {["Semua", "MASUK", "KELUAR"].map((arah) => (
+                              <button
+                                key={arah}
+                                type="button"
+                                className={
+                                  mutasiFilter === arah ? "active" : ""
+                                }
+                                onClick={() => setMutasiFilter(arah)}
+                              >
+                                {arah === "Semua"
+                                  ? "Semua"
+                                  : arah === "MASUK"
+                                  ? "Dana Masuk"
+                                  : "Dana Keluar"}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+
+                        {mutasiSaldo.length === 0 ? (
+                          <div className="seller-inline-empty">
+                            <Wallet size={26} />
+                            <p>
+                              {walletMutations.length === 0
+                                ? "Belum ada mutasi saldo."
+                                : "Tidak ada mutasi pada filter ini."}
+                            </p>
+                          </div>
+                        ) : (
+                          <div className="seller-history-table">
+                            <div className="seller-history-row head">
+                              <span>Tanggal</span>
+                              <span>Keterangan</span>
+                              <span>Kode</span>
+                              <span>Nominal</span>
+                              <span>Status</span>
+                            </div>
+
+                            {mutasiSaldo.map((item) => (
+                              <div
+                                className="seller-history-row"
+                                key={item.kode}
+                              >
+                                <span className="seller-history-date">
+                                  {item.tanggal}
+                                </span>
+                                <span className="seller-history-desc">
+                                  <span
+                                    className={`seller-sale-icon ${
+                                      item.arah === "KELUAR" ? "out" : ""
+                                    }`}
+                                  >
+                                    {item.arah === "KELUAR" ? (
+                                      <ArrowUpRight size={14} />
+                                    ) : (
+                                      <ArrowDownLeft size={14} />
+                                    )}
+                                  </span>
+                                  <strong>
+                                    {item.keterangan || "Mutasi saldo"}
+                                  </strong>
+                                </span>
+                                <span className="seller-history-code">
+                                  {item.kode || "—"}
+                                </span>
+                                <strong
+                                  className={`seller-history-amount ${
+                                    item.arah === "KELUAR" ? "out" : ""
+                                  }`}
+                                >
+                                  {item.arah === "KELUAR" ? "−" : "+"}
+                                  {rupiah(item.nominal)}
+                                </strong>
+                                <span
+                                  className={`seller-status-pill ${
+                                    item.arah === "KELUAR" ? "off" : "on"
+                                  }`}
+                                >
+                                  {item.arah === "KELUAR" ? "Keluar" : "Masuk"}
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+                        )}
                       </section>
                     </div>
                   )}
