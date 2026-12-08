@@ -1061,14 +1061,6 @@ export default function StudentPortal() {
     [salesMutations]
   );
 
-  const inisialMahasiswa = (data?.profile?.nama || "Mahasiswa")
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((kata) => kata[0])
-    .join("")
-    .toUpperCase();
-
   const calendarSystemEvents = useMemo(() => {
     const daftar = [];
 
@@ -1871,17 +1863,6 @@ export default function StudentPortal() {
             );
           })}
         </nav>
-
-        <div className="student-sidebar-profile">
-          <span className="student-sidebar-avatar">{inisialMahasiswa}</span>
-          <div className="student-sidebar-profile-copy">
-            <strong>{data?.profile?.nama || "Mahasiswa"}</strong>
-            <span>{data?.profile?.nim || "Portal Mahasiswa"}</span>
-          </div>
-          <button type="button" aria-label="Keluar" onClick={logout}>
-            <LogOut size={16} />
-          </button>
-        </div>
 
         <div className="student-sidebar-foot">
           <button type="button" onClick={logout}>
