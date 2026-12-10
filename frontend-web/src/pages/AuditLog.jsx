@@ -19,13 +19,13 @@ import "./AuditLog.css";
 
 const modules = [
   "pengguna",
-  "master_students",
+  "mahasiswa_induk",
   "lapak",
   "produk_marketplace",
   "pesanan_marketplace",
-  "events",
-  "event_tenants",
-  "emergency_loans",
+  "acara_kampus",
+  "tenant_event",
+  "pinjaman_darurat",
   "pengaturan_sistem",
   "Sistem"
 ];

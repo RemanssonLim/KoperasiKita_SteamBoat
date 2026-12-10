@@ -1,7 +1,6 @@
 /**
  * Inisialisasi database KoperasiKita:
- * - menjalankan schema.sql
- * - menjalankan migration.sql
+ * - menjalankan schema.sql (skema lengkap: tabel, kolom, relasi)
  * - mengisi data awal (admin, tier pinjaman, kas, pengaturan)
  *
  * Jalankan: node scripts/setup-database.js
@@ -28,16 +27,9 @@ async function run() {
     path.join(ROOT, "databases", "schema.sql"),
     "utf8"
   );
-  const migration = fs.readFileSync(
-    path.join(ROOT, "databases", "migration.sql"),
-    "utf8"
-  );
 
   console.log("Menjalankan schema.sql...");
   await connection.query(schema);
-
-  console.log("Menjalankan migration.sql...");
-  await connection.query(migration);
 
   await connection.query("USE db_koperasi_kampus");
 

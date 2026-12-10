@@ -1,6 +1,6 @@
 /* =========================================================
    API KONSEP TERBARU — KOPERASI MAHASISWA
-   Registrasi via master_students, marketplace, event tenant,
+   Registrasi via mahasiswa_induk, marketplace, event tenant,
    dan dana darurat mikro dengan biaya admin transparan.
    ========================================================= */
 
@@ -172,7 +172,7 @@ async function ambilKeranjang(idPengguna) {
             COALESCE(pr.deskripsi, '') AS deskripsi,
             l.external_id AS lapak_id, COALESCE(l.nama_lapak, '') AS lapak,
             p.nama_lengkap AS penjual
-       FROM keranjang_item k
+       FROM item_keranjang k
        JOIN produk_marketplace pr ON pr.id = k.produk_id AND pr.dihapus_pada IS NULL
        LEFT JOIN lapak l ON l.id = pr.id_lapak
        JOIN pengguna p ON p.id = pr.id_penjual
@@ -453,7 +453,7 @@ async function getMembers() {
             p.status_verifikasi, COALESCE(p.alasan_penolakan, '') AS alasan,
             p.tanggal_terverifikasi, p.dibuat_pada
        FROM pengguna p
-       LEFT JOIN master_students ms ON ms.id = p.master_student_id
+       LEFT JOIN mahasiswa_induk ms ON ms.id = p.master_student_id
       WHERE p.peran = 'anggota' AND p.dihapus_pada IS NULL
       ORDER BY p.id DESC`
   );
@@ -482,7 +482,7 @@ async function getMembers() {
 async function getMasterStudents() {
   const [rows] = await pool.query(
     `SELECT id, nim, campus_email, full_name, major, angkatan
-       FROM master_students ORDER BY angkatan DESC, nim ASC`
+       FROM mahasiswa_induk ORDER BY angkatan DESC, nim ASC`
   );
   return rows.map((row) => ({
     id: row.id,
@@ -602,8 +602,8 @@ async function getEvents() {
   const [rows] = await pool.query(
     `SELECT e.id, e.title, COALESCE(e.description, '') AS description,
             e.event_date, e.location, e.quota, e.status,
-            (SELECT COUNT(*) FROM event_tenants t WHERE t.event_id = e.id) AS tenant_count
-       FROM events e ORDER BY e.event_date DESC, e.id DESC`
+            (SELECT COUNT(*) FROM tenant_event t WHERE t.event_id = e.id) AS tenant_count
+       FROM acara_kampus e ORDER BY e.event_date DESC, e.id DESC`
   );
 
   return rows.map((row) => ({
@@ -628,8 +628,8 @@ async function getEventTenants() {
             p.external_id AS user_external, p.nama_lengkap AS nama,
             COALESCE(p.nim, '') AS nim,
             COALESCE(p.program_studi, '') AS prodi
-       FROM event_tenants t
-       JOIN events e ON e.id = t.event_id
+       FROM tenant_event t
+       JOIN acara_kampus e ON e.id = t.event_id
        JOIN pengguna p ON p.id = t.user_id
       ORDER BY t.id DESC`
   );
@@ -661,7 +661,7 @@ async function getEmergencyLoans() {
             COALESCE(el.admin_note, '') AS admin_note, el.dibuat_pada,
             p.external_id AS user_external, p.nama_lengkap AS nama,
             COALESCE(p.nim, '') AS nim
-       FROM emergency_loans el
+       FROM pinjaman_darurat el
        JOIN pengguna p ON p.id = el.user_id
       ORDER BY el.id DESC`
   );
@@ -809,7 +809,7 @@ router.get("/public/student-lookup", async (req, res, next) => {
 
     const [rows] = await pool.query(
       `SELECT nim, campus_email, full_name, major, angkatan
-         FROM master_students
+         FROM mahasiswa_induk
         WHERE nim = ? AND LOWER(campus_email) = ?
         LIMIT 1`,
       [nim, campusEmail]
@@ -961,13 +961,13 @@ router.post("/public/password-reset/request", async (req, res, next) => {
     const hash = await bcrypt.hash(otp, 10);
 
     await pool.query(
-      `UPDATE password_resets SET used = 1
+      `UPDATE reset_kata_sandi SET used = 1
         WHERE user_id = ? AND used = 0`,
       [user.id]
     );
 
     await pool.query(
-      `INSERT INTO password_resets (user_id, email, otp_hash, expires_at)
+      `INSERT INTO reset_kata_sandi (user_id, email, otp_hash, expires_at)
        VALUES (?, ?, ?, DATE_ADD(NOW(), INTERVAL 10 MINUTE))`,
       [user.id, user.email, hash]
     );
@@ -1082,7 +1082,7 @@ router.post("/public/password-reset/confirm", async (req, res, next) => {
 
     const [rows] = await pool.query(
       `SELECT pr.id, pr.user_id, pr.otp_hash, pr.attempts
-         FROM password_resets pr
+         FROM reset_kata_sandi pr
         WHERE pr.user_id = ? AND pr.used = 0 AND pr.expires_at > NOW()
         ORDER BY pr.id DESC LIMIT 1`,
       [user.id]
@@ -1099,11 +1099,11 @@ router.post("/public/password-reset/confirm", async (req, res, next) => {
       const attempts = Number(reset.attempts) + 1;
 
       if (attempts >= 5) {
-        await pool.query("UPDATE password_resets SET used = 1, attempts = ? WHERE id = ?", [attempts, reset.id]);
+        await pool.query("UPDATE reset_kata_sandi SET used = 1, attempts = ? WHERE id = ?", [attempts, reset.id]);
         return res.status(429).json({ error: "Terlalu banyak percobaan. Minta kode baru." });
       }
 
-      await pool.query("UPDATE password_resets SET attempts = ? WHERE id = ?", [attempts, reset.id]);
+      await pool.query("UPDATE reset_kata_sandi SET attempts = ? WHERE id = ?", [attempts, reset.id]);
       return res.status(400).json({ error: "Kode verifikasi salah." });
     }
 
@@ -1116,7 +1116,7 @@ router.post("/public/password-reset/confirm", async (req, res, next) => {
       [hash, reset.user_id]
     );
 
-    await pool.query("UPDATE password_resets SET used = 1 WHERE id = ?", [reset.id]);
+    await pool.query("UPDATE reset_kata_sandi SET used = 1 WHERE id = ?", [reset.id]);
 
     await tulisLog(
       reset.user_id,
@@ -1163,7 +1163,7 @@ router.post("/public/register-student", async (req, res, next) => {
     }
 
     const [students] = await connection.query(
-      `SELECT * FROM master_students
+      `SELECT * FROM mahasiswa_induk
         WHERE nim = ? AND LOWER(campus_email) = ? LIMIT 1`,
       [nim, campusEmail]
     );
@@ -1262,7 +1262,7 @@ router.post("/public/register-student", async (req, res, next) => {
         existing.id,
         "Mahasiswa",
         "Daftar Ulang Mahasiswa",
-        "master_students",
+        "mahasiswa_induk",
         existing.id,
         `${student.full_name} (${student.nim}) mendaftar ulang setelah ditolak.`
       ).catch(() => {});
@@ -1311,7 +1311,7 @@ router.post("/public/register-student", async (req, res, next) => {
       result.insertId,
       "Mahasiswa",
       "Registrasi Mahasiswa",
-      "master_students",
+      "mahasiswa_induk",
       result.insertId,
       `Pendaftaran ${student.full_name} (${student.nim}) menunggu ACC Humas.`
     ).catch(() => {});
@@ -1491,7 +1491,7 @@ async function getStudentBootstrap(student) {
     `SELECT id, code, principal_amount, admin_fee, disbursed_amount,
             repayment_amount, purpose, disbursement_account, due_date,
             status, COALESCE(admin_note, '') AS admin_note, dibuat_pada
-       FROM emergency_loans
+       FROM pinjaman_darurat
       WHERE user_id = ? ORDER BY id DESC`,
     [student.id]
   );
@@ -1501,8 +1501,8 @@ async function getStudentBootstrap(student) {
             COALESCE(t.notes, '') AS notes, t.status,
             COALESCE(t.admin_note, '') AS admin_note, t.dibuat_pada,
             e.title AS event_title, e.event_date
-       FROM event_tenants t
-       JOIN events e ON e.id = t.event_id
+       FROM tenant_event t
+       JOIN acara_kampus e ON e.id = t.event_id
       WHERE t.user_id = ? ORDER BY t.id DESC`,
     [student.id]
   );
@@ -2007,7 +2007,7 @@ router.post("/student/cart", requireStudent, async (req, res, next) => {
     }
 
     const [existing] = await connection.query(
-      "SELECT id, jumlah FROM keranjang_item WHERE user_id = ? AND produk_id = ? LIMIT 1",
+      "SELECT id, jumlah FROM item_keranjang WHERE user_id = ? AND produk_id = ? LIMIT 1",
       [req.student.id, produk.id]
     );
 
@@ -2021,12 +2021,12 @@ router.post("/student/cart", requireStudent, async (req, res, next) => {
 
     if (existing.length > 0) {
       await connection.query(
-        "UPDATE keranjang_item SET jumlah = ? WHERE id = ?",
+        "UPDATE item_keranjang SET jumlah = ? WHERE id = ?",
         [jumlahBaru, existing[0].id]
       );
     } else {
       await connection.query(
-        `INSERT INTO keranjang_item (external_id, user_id, produk_id, jumlah)
+        `INSERT INTO item_keranjang (external_id, user_id, produk_id, jumlah)
          VALUES (?, ?, ?, ?)`,
         [uuid(), req.student.id, produk.id, jumlahBaru]
       );
@@ -2050,7 +2050,7 @@ router.put("/student/cart/:id", requireStudent, async (req, res, next) => {
 
     const [rows] = await pool.query(
       `SELECT k.id, pr.stok, pr.nama_produk
-         FROM keranjang_item k
+         FROM item_keranjang k
          JOIN produk_marketplace pr ON pr.id = k.produk_id
         WHERE k.external_id = ? AND k.user_id = ? AND pr.dihapus_pada IS NULL
         LIMIT 1`,
@@ -2067,7 +2067,7 @@ router.put("/student/cart/:id", requireStudent, async (req, res, next) => {
       });
     }
 
-    await pool.query("UPDATE keranjang_item SET jumlah = ? WHERE id = ?", [
+    await pool.query("UPDATE item_keranjang SET jumlah = ? WHERE id = ?", [
       jumlah,
       rows[0].id,
     ]);
@@ -2081,7 +2081,7 @@ router.put("/student/cart/:id", requireStudent, async (req, res, next) => {
 router.delete("/student/cart/:id", requireStudent, async (req, res, next) => {
   try {
     await pool.query(
-      "DELETE FROM keranjang_item WHERE external_id = ? AND user_id = ?",
+      "DELETE FROM item_keranjang WHERE external_id = ? AND user_id = ?",
       [req.params.id, req.student.id]
     );
     return res.json(await ambilKeranjang(req.student.id));
@@ -2092,7 +2092,7 @@ router.delete("/student/cart/:id", requireStudent, async (req, res, next) => {
 
 router.delete("/student/cart", requireStudent, async (req, res, next) => {
   try {
-    await pool.query("DELETE FROM keranjang_item WHERE user_id = ?", [req.student.id]);
+    await pool.query("DELETE FROM item_keranjang WHERE user_id = ?", [req.student.id]);
     return res.json(await ambilKeranjang(req.student.id));
   } catch (error) {
     return next(error);
@@ -2228,7 +2228,7 @@ router.post("/student/orders/checkout", requireStudent, async (req, res, next) =
     }
 
     await connection.query(
-      "DELETE FROM keranjang_item WHERE user_id = ? AND produk_id IN (?)",
+      "DELETE FROM item_keranjang WHERE user_id = ? AND produk_id IN (?)",
       [req.student.id, produkRows.map((row) => row.id)]
     );
 
@@ -2773,7 +2773,7 @@ router.post("/student/event-tenants", requireStudent, async (req, res, next) => 
     const eventId = Number(body.eventId);
 
     const [eventRows] = await pool.query(
-      "SELECT id, quota, status FROM events WHERE id = ? LIMIT 1",
+      "SELECT id, quota, status FROM acara_kampus WHERE id = ? LIMIT 1",
       [eventId]
     );
 
@@ -2782,7 +2782,7 @@ router.post("/student/event-tenants", requireStudent, async (req, res, next) => 
     }
 
     const [duplikat] = await pool.query(
-      `SELECT id FROM event_tenants
+      `SELECT id FROM tenant_event
         WHERE event_id = ? AND user_id = ? AND status IN ('pending', 'approved')
         LIMIT 1`,
       [eventId, req.student.id]
@@ -2796,7 +2796,7 @@ router.post("/student/event-tenants", requireStudent, async (req, res, next) => 
 
     if (quota > 0) {
       const [[approved]] = await pool.query(
-        "SELECT COUNT(*) AS total FROM event_tenants WHERE event_id = ? AND status = 'approved'",
+        "SELECT COUNT(*) AS total FROM tenant_event WHERE event_id = ? AND status = 'approved'",
         [eventId]
       );
 
@@ -2810,7 +2810,7 @@ router.post("/student/event-tenants", requireStudent, async (req, res, next) => 
     }
 
     const [result] = await pool.query(
-      `INSERT INTO event_tenants
+      `INSERT INTO tenant_event
         (event_id, user_id, booth_name, category, product_summary, notes, status)
        VALUES (?, ?, ?, ?, ?, ?, 'pending')`,
       [
@@ -2827,7 +2827,7 @@ router.post("/student/event-tenants", requireStudent, async (req, res, next) => 
       req.student.id,
       "Mahasiswa",
       "Daftar Event Tenant",
-      "event_tenants",
+      "tenant_event",
       result.insertId,
       `${req.student.nama_lengkap} — ${body.boothName}.`
     ).catch(() => {});
@@ -2869,7 +2869,7 @@ router.post("/student/emergency-loans", requireStudent, async (req, res, next) =
     const q = hitungBiaya(principal);
 
     const [result] = await pool.query(
-      `INSERT INTO emergency_loans
+      `INSERT INTO pinjaman_darurat
         (code, user_id, principal_amount, admin_fee, disbursed_amount,
          repayment_amount, purpose, disbursement_account, due_date, status)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')`,
@@ -2890,7 +2890,7 @@ router.post("/student/emergency-loans", requireStudent, async (req, res, next) =
       req.student.id,
       "Mahasiswa",
       "Ajukan Dana Darurat",
-      "emergency_loans",
+      "pinjaman_darurat",
       result.insertId,
       `${req.student.nama_lengkap} mengajukan Rp${q.principal.toLocaleString("id-ID")}.`
     ).catch(() => {});
@@ -3063,13 +3063,13 @@ router.post("/student/wallet/topup/request", requireStudent, async (req, res, ne
     const code = "TOPUP-" + uuid().slice(0, 8).toUpperCase();
 
     await pool.query(
-      `UPDATE wallet_topups SET status = 'rejected'
+      `UPDATE topup_dompet SET status = 'rejected'
         WHERE user_id = ? AND status = 'pending'`,
       [req.student.id]
     );
 
     await pool.query(
-      `INSERT INTO wallet_topups
+      `INSERT INTO topup_dompet
         (code, user_id, nominal, otp_hash, expires_at)
        VALUES (?, ?, ?, ?, DATE_ADD(NOW(), INTERVAL 10 MINUTE))`,
       [code, req.student.id, nominal, hash]
@@ -3120,7 +3120,7 @@ router.post("/student/wallet/topup/confirm", requireStudent, async (req, res, ne
 
     const [rows] = await connection.query(
       `SELECT id, nominal, otp_hash, attempts
-         FROM wallet_topups
+         FROM topup_dompet
         WHERE code = ? AND user_id = ? AND status = 'pending'
           AND expires_at > NOW()
         LIMIT 1
@@ -3140,7 +3140,7 @@ router.post("/student/wallet/topup/confirm", requireStudent, async (req, res, ne
       const attempts = Number(topup.attempts) + 1;
 
       await connection.query(
-        "UPDATE wallet_topups SET attempts = ?, status = ? WHERE id = ?",
+        "UPDATE topup_dompet SET attempts = ?, status = ? WHERE id = ?",
         [attempts, attempts >= 5 ? "rejected" : "pending", topup.id]
       );
       await connection.commit();
@@ -3162,7 +3162,7 @@ router.post("/student/wallet/topup/confirm", requireStudent, async (req, res, ne
     );
 
     await connection.query(
-      `UPDATE wallet_topups
+      `UPDATE topup_dompet
           SET status = 'confirmed', confirmed_at = NOW()
         WHERE id = ?`,
       [topup.id]
@@ -3362,12 +3362,12 @@ router.post("/master-students", async (req, res, next) => {
     }
 
     const [result] = await pool.query(
-      `INSERT INTO master_students (nim, campus_email, full_name, major, angkatan)
+      `INSERT INTO mahasiswa_induk (nim, campus_email, full_name, major, angkatan)
        VALUES (?, ?, ?, ?, ?)`,
       [nim, campusEmail, fullName, major, angkatan]
     );
 
-    await tulisLog(req.user.id, req.user.jabatan, "Tambah Master Mahasiswa", "master_students", result.insertId, `${fullName} (${nim}).`);
+    await tulisLog(req.user.id, req.user.jabatan, "Tambah Master Mahasiswa", "mahasiswa_induk", result.insertId, `${fullName} (${nim}).`);
     return res.status(201).json({ id: result.insertId });
   } catch (error) {
     if (error.code === "ER_DUP_ENTRY") {
@@ -3381,7 +3381,7 @@ router.put("/master-students/:id", async (req, res, next) => {
   try {
     const body = req.body || {};
     await pool.query(
-      `UPDATE master_students
+      `UPDATE mahasiswa_induk
           SET nim = ?, campus_email = ?, full_name = ?, major = ?, angkatan = ?
         WHERE id = ?`,
       [
@@ -3393,7 +3393,7 @@ router.put("/master-students/:id", async (req, res, next) => {
         req.params.id,
       ]
     );
-    await tulisLog(req.user.id, req.user.jabatan, "Edit Master Mahasiswa", "master_students", Number(req.params.id), `Memperbarui data ${body.fullName}.`);
+    await tulisLog(req.user.id, req.user.jabatan, "Edit Master Mahasiswa", "mahasiswa_induk", Number(req.params.id), `Memperbarui data ${body.fullName}.`);
     return res.json({ id: req.params.id });
   } catch (error) {
     return next(error);
@@ -3402,8 +3402,8 @@ router.put("/master-students/:id", async (req, res, next) => {
 
 router.delete("/master-students/:id", async (req, res, next) => {
   try {
-    await pool.query("DELETE FROM master_students WHERE id = ?", [req.params.id]);
-    await tulisLog(req.user.id, req.user.jabatan, "Hapus Master Mahasiswa", "master_students", Number(req.params.id), `Menghapus master mahasiswa ${req.params.id}.`);
+    await pool.query("DELETE FROM mahasiswa_induk WHERE id = ?", [req.params.id]);
+    await tulisLog(req.user.id, req.user.jabatan, "Hapus Master Mahasiswa", "mahasiswa_induk", Number(req.params.id), `Menghapus master mahasiswa ${req.params.id}.`);
     return res.json({ ok: true });
   } catch (error) {
     return next(error);
@@ -3860,7 +3860,7 @@ router.post("/events", async (req, res, next) => {
     }
 
     const [result] = await pool.query(
-      `INSERT INTO events (title, description, event_date, location, quota, status)
+      `INSERT INTO acara_kampus (title, description, event_date, location, quota, status)
        VALUES (?, ?, ?, ?, ?, ?)`,
       [
         teks(body.title),
@@ -3872,7 +3872,7 @@ router.post("/events", async (req, res, next) => {
       ]
     );
 
-    await tulisLog(req.user.id, req.user.jabatan, "Tambah Event", "events", result.insertId, body.title);
+    await tulisLog(req.user.id, req.user.jabatan, "Tambah Event", "acara_kampus", result.insertId, body.title);
     return res.status(201).json({ id: result.insertId });
   } catch (error) {
     return next(error);
@@ -3883,7 +3883,7 @@ router.put("/events/:id", async (req, res, next) => {
   try {
     const body = req.body || {};
     await pool.query(
-      `UPDATE events
+      `UPDATE acara_kampus
           SET title = ?, description = ?, event_date = ?, location = ?, quota = ?, status = ?
         WHERE id = ?`,
       [
@@ -3896,7 +3896,7 @@ router.put("/events/:id", async (req, res, next) => {
         req.params.id,
       ]
     );
-    await tulisLog(req.user.id, req.user.jabatan, "Edit Event", "events", Number(req.params.id), body.title);
+    await tulisLog(req.user.id, req.user.jabatan, "Edit Event", "acara_kampus", Number(req.params.id), body.title);
     return res.json({ id: req.params.id });
   } catch (error) {
     return next(error);
@@ -3905,8 +3905,8 @@ router.put("/events/:id", async (req, res, next) => {
 
 router.delete("/events/:id", async (req, res, next) => {
   try {
-    await pool.query("DELETE FROM events WHERE id = ?", [req.params.id]);
-    await tulisLog(req.user.id, req.user.jabatan, "Hapus Event", "events", Number(req.params.id), `Event ${req.params.id}.`);
+    await pool.query("DELETE FROM acara_kampus WHERE id = ?", [req.params.id]);
+    await tulisLog(req.user.id, req.user.jabatan, "Hapus Event", "acara_kampus", Number(req.params.id), `Event ${req.params.id}.`);
     return res.json({ ok: true });
   } catch (error) {
     return next(error);
@@ -3924,7 +3924,7 @@ router.post("/event-tenants", async (req, res, next) => {
     }
 
     const [eventRows] = await pool.query(
-      "SELECT id, quota, status FROM events WHERE id = ? LIMIT 1",
+      "SELECT id, quota, status FROM acara_kampus WHERE id = ? LIMIT 1",
       [eventId]
     );
 
@@ -3937,7 +3937,7 @@ router.post("/event-tenants", async (req, res, next) => {
     }
 
     const [duplikat] = await pool.query(
-      `SELECT id FROM event_tenants
+      `SELECT id FROM tenant_event
         WHERE event_id = ? AND user_id = ? AND status IN ('pending', 'approved')
         LIMIT 1`,
       [eventId, user.id]
@@ -3951,7 +3951,7 @@ router.post("/event-tenants", async (req, res, next) => {
 
     if (quota > 0) {
       const [[approved]] = await pool.query(
-        "SELECT COUNT(*) AS total FROM event_tenants WHERE event_id = ? AND status = 'approved'",
+        "SELECT COUNT(*) AS total FROM tenant_event WHERE event_id = ? AND status = 'approved'",
         [eventId]
       );
 
@@ -3961,7 +3961,7 @@ router.post("/event-tenants", async (req, res, next) => {
     }
 
     const [result] = await pool.query(
-      `INSERT INTO event_tenants
+      `INSERT INTO tenant_event
         (event_id, user_id, booth_name, category, product_summary, notes, status)
        VALUES (?, ?, ?, 'Event Tenant', ?, ?, 'pending')`,
       [
@@ -3973,7 +3973,7 @@ router.post("/event-tenants", async (req, res, next) => {
       ]
     );
 
-    await tulisLog(req.user.id, req.user.jabatan, "Daftar Event Tenant", "event_tenants", result.insertId, `${user.nama_lengkap} — ${body.boothName}.`);
+    await tulisLog(req.user.id, req.user.jabatan, "Daftar Event Tenant", "tenant_event", result.insertId, `${user.nama_lengkap} — ${body.boothName}.`);
     return res.status(201).json({ id: result.insertId });
   } catch (error) {
     return next(error);
@@ -3991,8 +3991,8 @@ router.put("/event-tenants/:id/status", async (req, res, next) => {
 
     const [rows] = await pool.query(
       `SELECT t.id, t.event_id, t.status, e.quota
-         FROM event_tenants t
-         JOIN events e ON e.id = t.event_id
+         FROM tenant_event t
+         JOIN acara_kampus e ON e.id = t.event_id
         WHERE t.id = ? LIMIT 1`,
       [req.params.id]
     );
@@ -4012,7 +4012,7 @@ router.put("/event-tenants/:id/status", async (req, res, next) => {
 
     if (nextStatus === "approved" && Number(tenant.quota) > 0) {
       const [[approved]] = await pool.query(
-        "SELECT COUNT(*) AS total FROM event_tenants WHERE event_id = ? AND status = 'approved'",
+        "SELECT COUNT(*) AS total FROM tenant_event WHERE event_id = ? AND status = 'approved'",
         [tenant.event_id]
       );
 
@@ -4022,11 +4022,11 @@ router.put("/event-tenants/:id/status", async (req, res, next) => {
     }
 
     await pool.query(
-      `UPDATE event_tenants SET status = ?, admin_note = ? WHERE id = ?`,
+      `UPDATE tenant_event SET status = ?, admin_note = ? WHERE id = ?`,
       [nextStatus, note, tenant.id]
     );
 
-    await tulisLog(req.user.id, req.user.jabatan, action === "approve" ? "ACC Tenant" : "Tolak Tenant", "event_tenants", tenant.id, note);
+    await tulisLog(req.user.id, req.user.jabatan, action === "approve" ? "ACC Tenant" : "Tolak Tenant", "tenant_event", tenant.id, note);
     return res.json({ id: req.params.id, status: nextStatus });
   } catch (error) {
     return next(error);
@@ -4035,8 +4035,8 @@ router.put("/event-tenants/:id/status", async (req, res, next) => {
 
 router.delete("/event-tenants/:id", async (req, res, next) => {
   try {
-    await pool.query("DELETE FROM event_tenants WHERE id = ?", [req.params.id]);
-    await tulisLog(req.user.id, req.user.jabatan, "Hapus Tenant", "event_tenants", Number(req.params.id), `Tenant ${req.params.id}.`);
+    await pool.query("DELETE FROM tenant_event WHERE id = ?", [req.params.id]);
+    await tulisLog(req.user.id, req.user.jabatan, "Hapus Tenant", "tenant_event", Number(req.params.id), `Tenant ${req.params.id}.`);
     return res.json({ ok: true });
   } catch (error) {
     return next(error);
@@ -4079,7 +4079,7 @@ router.post("/emergency-loans", async (req, res, next) => {
     const q = hitungBiaya(principal);
 
     const [result] = await pool.query(
-      `INSERT INTO emergency_loans
+      `INSERT INTO pinjaman_darurat
         (code, user_id, principal_amount, admin_fee, disbursed_amount,
          repayment_amount, purpose, disbursement_account, due_date, status)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')`,
@@ -4096,7 +4096,7 @@ router.post("/emergency-loans", async (req, res, next) => {
       ]
     );
 
-    await tulisLog(req.user.id, req.user.jabatan, "Ajukan Dana Darurat", "emergency_loans", result.insertId, `${user.nama_lengkap} mengajukan Rp${q.principal.toLocaleString("id-ID")}.`);
+    await tulisLog(req.user.id, req.user.jabatan, "Ajukan Dana Darurat", "pinjaman_darurat", result.insertId, `${user.nama_lengkap} mengajukan Rp${q.principal.toLocaleString("id-ID")}.`);
     return res.status(201).json({ id: result.insertId, ...q });
   } catch (error) {
     return next(error);
@@ -4114,7 +4114,7 @@ router.put("/emergency-loans/:id/status", async (req, res, next) => {
     }
 
     const [rows] = await pool.query(
-      "SELECT id, status FROM emergency_loans WHERE id = ? LIMIT 1",
+      "SELECT id, status FROM pinjaman_darurat WHERE id = ? LIMIT 1",
       [req.params.id]
     );
 
@@ -4135,11 +4135,11 @@ router.put("/emergency-loans/:id/status", async (req, res, next) => {
     }
 
     await pool.query(
-      `UPDATE emergency_loans SET status = ?, admin_note = ? WHERE id = ?`,
+      `UPDATE pinjaman_darurat SET status = ?, admin_note = ? WHERE id = ?`,
       [status, note, rows[0].id]
     );
 
-    await tulisLog(req.user.id, req.user.jabatan, "Ubah Status Dana Darurat", "emergency_loans", rows[0].id, `Status menjadi ${status}. ${note}`);
+    await tulisLog(req.user.id, req.user.jabatan, "Ubah Status Dana Darurat", "pinjaman_darurat", rows[0].id, `Status menjadi ${status}. ${note}`);
     return res.json({ id: req.params.id, status });
   } catch (error) {
     return next(error);
@@ -4148,8 +4148,8 @@ router.put("/emergency-loans/:id/status", async (req, res, next) => {
 
 router.delete("/emergency-loans/:id", async (req, res, next) => {
   try {
-    await pool.query("DELETE FROM emergency_loans WHERE id = ?", [req.params.id]);
-    await tulisLog(req.user.id, req.user.jabatan, "Hapus Dana Darurat", "emergency_loans", Number(req.params.id), `Pengajuan ${req.params.id}.`);
+    await pool.query("DELETE FROM pinjaman_darurat WHERE id = ?", [req.params.id]);
+    await tulisLog(req.user.id, req.user.jabatan, "Hapus Dana Darurat", "pinjaman_darurat", Number(req.params.id), `Pengajuan ${req.params.id}.`);
     return res.json({ ok: true });
   } catch (error) {
     return next(error);

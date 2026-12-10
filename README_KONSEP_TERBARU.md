@@ -35,7 +35,7 @@ Jalankan sekali (aman diulang; akan membuat database bila belum ada):
 node scripts/setup-v2.js
 ```
 
-Perintah ini menjalankan `schema.sql`, `migration.sql`, menambah kolom/tabel konsep
+Perintah ini menjalankan `schema.sql` (skema lengkap), menambah kolom/tabel konsep
 terbaru, lalu mengisi data awal: master mahasiswa, anggota verified/pending,
 lapak, produk, event, tenant, pesanan, dan pengajuan dana darurat.
 
@@ -56,7 +56,7 @@ databases/seed-v2.sql
 
 Isinya: admin, 8 akun penjual, 2 akun pending, 40 produk, 8 lapak, wallet
 KoperasiPay, event, tenant, pesanan, dan dana darurat contoh. File ini memakai
-`INSERT IGNORE`, jadi aman diimpor setelah `schema.sql`, `migration.sql`, dan
+`INSERT IGNORE`, jadi aman diimpor setelah `schema.sql` dan
 `setup-database.js`.
 
 Urutan import yang disarankan:
