@@ -84,6 +84,15 @@ const hitungBiaya = (principal) => {
   };
 };
 
+const LOAN_MIN = 50000;
+const LOAN_MAX = 500000;
+
+const batasiNominalPinjaman = (value) => {
+  const angka = Math.round(Number(value) || 0);
+  if (angka < 0) return 0;
+  return Math.min(LOAN_MAX, angka);
+};
+
 const statusLabelOrder = {
   pending_payment: "Menunggu Pembayaran",
   waiting_verification: "Menunggu Verifikasi",
@@ -886,7 +895,12 @@ export default function StudentPortal() {
         setEvents(list);
         setTenantForm((prev) => ({
           ...prev,
-          eventId: prev.eventId || String(list[0]?.id || "")
+          eventId: prev.eventId || String(list[0]?.id || ""),
+          boothName:
+            prev.boothName ||
+            (data?.profile?.nama
+              ? `Stan ${data.profile.nama.split(" ")[0]}`
+              : "")
         }));
       })
       .catch(() => {});
@@ -991,6 +1005,11 @@ export default function StudentPortal() {
 
   /* Statistik dan filter workspace lapak. */
   const produkLapak = data?.products || [];
+
+  const lapakSayaIds = useMemo(
+    () => (data?.lapak || []).map((item) => item.id),
+    [data?.lapak]
+  );
 
   const sellerStats = useMemo(() => {
     const list = data?.products || [];
@@ -1779,6 +1798,21 @@ export default function StudentPortal() {
     e.preventDefault();
     setError("");
 
+    if (!tenantForm.eventId) {
+      setError("Pilih event yang ingin diikuti terlebih dahulu.");
+      return;
+    }
+
+    if (!tenantForm.boothName.trim()) {
+      setError("Nama booth wajib diisi.");
+      return;
+    }
+
+    if (!tenantAgree) {
+      setError("Centang pernyataan persetujuan sebelum mendaftar.");
+      return;
+    }
+
     try {
       await studentRequest("/v2/student/event-tenants", {
         method: "POST",
@@ -1790,6 +1824,11 @@ export default function StudentPortal() {
         productSummary: "",
         notes: ""
       }));
+      setTenantAgree(false);
+      tampilkanToast(
+        "Pendaftaran terkirim",
+        "Pengajuan tenant Anda menunggu review admin koperasi."
+      );
       await refresh();
     } catch (err) {
       if (!handleAuthError(err)) {
@@ -1801,6 +1840,18 @@ export default function StudentPortal() {
   const submitLoan = async (e) => {
     e.preventDefault();
     setError("");
+
+    const nominal = Math.round(Number(loanForm.principal) || 0);
+
+    if (nominal < LOAN_MIN) {
+      setError("Nominal pengajuan minimal Rp50.000.");
+      return;
+    }
+
+    if (nominal > LOAN_MAX) {
+      setError("Nominal pengajuan maksimal Rp500.000.");
+      return;
+    }
 
     if (!loanAgree) {
       setError("Centang pernyataan pemahaman biaya sebelum mengajukan.");
@@ -2154,7 +2205,10 @@ export default function StudentPortal() {
                     <p>Coba ubah kata kunci atau filter kategori.</p>
                   </div>
                 ) : (
-                  catalog.map((item) => (
+                  catalog.map((item) => {
+                    const milikSendiri = lapakSayaIds.includes(item.lapakId);
+
+                    return (
                     <article className="student-product-card" key={item.id}>
                       <div className="student-product-image">
                         {item.gambarUrl ? (
@@ -2165,6 +2219,11 @@ export default function StudentPortal() {
                         <span className="student-chip student-chip-overlay">
                           {item.kategori}
                         </span>
+                        {milikSendiri && (
+                          <span className="student-own-badge">
+                            <Store size={12} /> Produk Anda
+                          </span>
+                        )}
                       </div>
                       <div className="student-product-body">
                         <h3>{item.nama}</h3>
@@ -2174,50 +2233,81 @@ export default function StudentPortal() {
                           <span>Stok {item.stok}</span>
                         </div>
                         <div className="student-product-seller">
-                          <Store size={14} /> {item.lapak || "Lapak mahasiswa"}
+                          <Store size={14} />{" "}
+                          {milikSendiri
+                            ? item.lapak || "Lapak Anda"
+                            : item.lapak || "Lapak mahasiswa"}
                         </div>
                         <div className="student-product-actions">
-                          <button
-                            type="button"
-                            className={`student-primary ${
-                              addedId === item.id ? "added" : ""
-                            }`}
-                            disabled={item.stok <= 0}
-                            onClick={() => tambahKeranjang(item, 1)}
-                          >
-                            {addedId === item.id ? (
-                              <>
-                                <CheckCircle2 size={16} />
-                                Ditambahkan
-                              </>
-                            ) : (
-                              <>
-                                <ShoppingCart size={16} />
-                                {item.stok <= 0 ? "Stok Habis" : "Tambah"}
-                              </>
-                            )}
-                          </button>
-                          <button
-                            type="button"
-                            className="student-secondary"
-                            disabled={item.stok <= 0}
-                            onClick={() => {
-                              setOrderTarget(item);
-                              setOrderForm({
-                                jumlah: 1,
-                                metode: "qris",
-                                catatan: ""
-                              });
-                              setOrderFile(null);
-                              setOrderProofUrl("");
-                            }}
-                          >
-                            Beli Sekarang
-                          </button>
+                          {milikSendiri ? (
+                            <>
+                              <button
+                                type="button"
+                                className="student-primary"
+                                onClick={() => {
+                                  setSellerTab("Produk");
+                                  setTab("Lapak Saya");
+                                }}
+                              >
+                                <Settings size={16} /> Kelola Produk
+                              </button>
+                              <button
+                                type="button"
+                                className="student-secondary"
+                                onClick={() => {
+                                  setSellerTab("Ringkasan");
+                                  setTab("Lapak Saya");
+                                }}
+                              >
+                                Lihat Lapak
+                              </button>
+                            </>
+                          ) : (
+                            <>
+                              <button
+                                type="button"
+                                className={`student-primary ${
+                                  addedId === item.id ? "added" : ""
+                                }`}
+                                disabled={item.stok <= 0}
+                                onClick={() => tambahKeranjang(item, 1)}
+                              >
+                                {addedId === item.id ? (
+                                  <>
+                                    <CheckCircle2 size={16} />
+                                    Ditambahkan
+                                  </>
+                                ) : (
+                                  <>
+                                    <ShoppingCart size={16} />
+                                    {item.stok <= 0 ? "Stok Habis" : "Tambah"}
+                                  </>
+                                )}
+                              </button>
+                              <button
+                                type="button"
+                                className="student-secondary"
+                                disabled={item.stok <= 0}
+                                onClick={() => {
+                                  setOrderTarget(item);
+                                  setOrderForm({
+                                    jumlah: 1,
+                                    metode: "qris",
+                                    catatan: ""
+                                  });
+                                  setOrderFile(null);
+                                  setOrderProofUrl("");
+                                }}
+                              >
+                                Beli Sekarang
+                              </button>
+                            </>
+                          )}
                         </div>
                       </div>
                     </article>
-                  ))
+                    );
+                  })
                 )}
               </div>
             </>
@@ -3831,26 +3921,56 @@ export default function StudentPortal() {
                   </div>
 
                   <form className="student-form" onSubmit={submitTenant}>
-                    <label>Event</label>
-                    <select
-                      value={tenantForm.eventId}
-                      onChange={(e) =>
-                        setTenantForm((prev) => ({
-                          ...prev,
-                          eventId: e.target.value
-                        }))
-                      }
-                      required
-                    >
-                      <option value="">Pilih event</option>
+                    <label>Pilih Event</label>
+                    <div className="tenant-event-picker">
+                      {events.filter((item) => item.status === "active")
+                        .length === 0 && (
+                        <div className="tenant-event-empty">
+                          <CalendarDays size={22} />
+                          <p>Belum ada event yang membuka pendaftaran tenant.</p>
+                        </div>
+                      )}
+
                       {events
                         .filter((item) => item.status === "active")
                         .map((item) => (
-                          <option key={item.id} value={item.id}>
-                            {item.title} • {item.dateLabel} • kuota {item.quota}
-                          </option>
+                          <button
+                            type="button"
+                            key={item.id}
+                            className={
+                              tenantForm.eventId === String(item.id)
+                                ? "tenant-event-option active"
+                                : "tenant-event-option"
+                            }
+                            onClick={() => {
+                              setTenantForm((prev) => ({
+                                ...prev,
+                                eventId: String(item.id),
+                                boothName:
+                                  prev.boothName ||
+                                  `Stan ${
+                                    data?.profile?.nama?.split(" ")[0] ||
+                                    "Mahasiswa"
+                                  }`
+                              }));
+                              setError("");
+                            }}
+                          >
+                            <span className="tenant-event-radio" />
+                            <span className="tenant-event-copy">
+                              <strong>{item.title}</strong>
+                              <span className="tenant-event-meta">
+                                <Clock size={13} /> {item.dateLabel}
+                                {item.location ? ` • ${item.location}` : ""}
+                              </span>
+                              <span className="tenant-event-meta">
+                                Kuota {item.quota} • {item.tenantCount} tenant
+                                terdaftar
+                              </span>
+                            </span>
+                          </button>
                         ))}
-                    </select>
+                    </div>
 
                     <label>Nama Booth / Stan</label>
                     <input
@@ -3862,6 +3982,7 @@ export default function StudentPortal() {
                         }))
                       }
                       placeholder="Contoh: Stan Risoles Remansson"
+                      maxLength={150}
                       required
                     />
 
@@ -3890,10 +4011,10 @@ export default function StudentPortal() {
                         }))
                       }
                       rows={2}
-                      placeholder="Produk yang akan dijual"
+                      placeholder="Produk yang akan dijual, misalnya risoles, jas hujan, dan jasa desain."
                     />
 
-                    <label>Catatan</label>
+                    <label>Catatan untuk Panitia</label>
                     <textarea
                       value={tenantForm.notes}
                       onChange={(e) =>
@@ -3903,9 +4024,37 @@ export default function StudentPortal() {
                         }))
                       }
                       rows={2}
+                      placeholder="Kebutuhan stan: listrik, meja tambahan, atau lokasi tertentu."
                     />
 
-                    <button className="student-primary" type="submit">
+                    {error && (
+                      <p className="calendar-error">{error}</p>
+                    )}
+
+                    <label className="student-checkbox">
+                      <input
+                        type="checkbox"
+                        checked={tenantAgree}
+                        onChange={(e) => {
+                          setTenantAgree(e.target.checked);
+                          setError("");
+                        }}
+                      />
+                      <span>
+                        Saya memahami pendaftaran akan direview admin koperasi
+                        dan bersedia mengikuti ketentuan tenant event.
+                      </span>
+                    </label>
+
+                    <button
+                      className="student-primary"
+                      type="submit"
+                      disabled={
+                        !tenantForm.eventId ||
+                        !tenantForm.boothName.trim() ||
+                        !tenantAgree
+                      }
+                    >
                       Daftar Sebagai Tenant
                     </button>
                   </form>
@@ -4019,7 +4168,9 @@ export default function StudentPortal() {
                         onChange={(e) =>
                           setLoanForm((prev) => ({
                             ...prev,
-                            principal: angkaDariInput(e.target.value)
+                            principal: batasiNominalPinjaman(
+                              angkaDariInput(e.target.value)
+                            )
                           }))
                         }
                         placeholder="50.000"

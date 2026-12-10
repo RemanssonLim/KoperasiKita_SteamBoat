@@ -5403,3 +5403,131 @@
 .seller-history-panel .seller-toolbar {
   margin-bottom: 6px;
 }
+
+/* =========================================================
+   PILIH EVENT TENANT
+   ========================================================= */
+
+.tenant-event-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 2px 0 6px;
+}
+
+.tenant-event-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid #e1ebe6;
+  border-radius: 12px;
+  background: #fbfdfc;
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease,
+    box-shadow 0.16s ease;
+}
+
+.tenant-event-option:hover {
+  background: #f3f9f6;
+  border-color: #cfe3da;
+}
+
+.tenant-event-option.active {
+  background: #eef8f3;
+  border-color: #7fc7b0;
+  box-shadow: 0 0 0 3px rgba(18, 133, 106, 0.1);
+}
+
+.tenant-event-radio {
+  width: 17px;
+  height: 17px;
+  margin-top: 2px;
+  border: 2px solid #c3d8cf;
+  border-radius: 50%;
+  flex: none;
+  position: relative;
+  transition: border-color 0.16s ease;
+}
+
+.tenant-event-option.active .tenant-event-radio {
+  border-color: #0e7a60;
+}
+
+.tenant-event-option.active .tenant-event-radio::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  background: #0e7a60;
+}
+
+.tenant-event-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.tenant-event-copy strong {
+  color: #14352c;
+  font-size: 0.86rem;
+  letter-spacing: -0.01em;
+}
+
+.tenant-event-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #7d918a;
+  font-size: 0.71rem;
+  line-height: 1.4;
+}
+
+.tenant-event-meta svg {
+  flex: none;
+  color: #0e7a60;
+}
+
+.tenant-event-empty {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 14px;
+  border: 1px dashed #dbe9e3;
+  border-radius: 12px;
+  background: #fbfdfc;
+  color: #8fa39c;
+}
+
+.tenant-event-empty p {
+  margin: 0;
+  font-size: 0.76rem;
+}
+
+.student-primary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* Badge produk milik sendiri di katalog */
+.student-own-badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(11, 59, 51, 0.92);
+  color: #eafff7;
+  font-size: 0.63rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  box-shadow: 0 4px 12px rgba(3, 32, 27, 0.18);
+}
