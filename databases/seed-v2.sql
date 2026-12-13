@@ -120,9 +120,5 @@ INSERT IGNORE INTO `pengaturan_sistem` (`id`, `nama_koperasi`, `institusi`, `ema
 INSERT IGNORE INTO `kas_koperasi` (`id`, `total_uang_jaminan`, `total_simpanan_wajib`, `total_pinjaman_aktif`, `pendapatan_admin`, `pendapatan_bunga`, `pendapatan_pinalti`, `diubah_pada`) VALUES
 (1,'0.00','0.00','0.00','0.00','0.00','0.00','2026-12-13 07:09:31.000');
 
-INSERT IGNORE INTO `tingkat_pinjaman` (`id`, `level_tier`, `nama_tier`, `plafon_minimal`, `plafon_maksimal`, `tenor_maksimal_bulan`, `bunga_per_bulan`, `denda_per_hari`, `batas_maksimal_denda`, `masa_tenggang_hari`, `syarat_simpanan_wajib`, `syarat_lunas_tier_sebelumnya`, `dibuat_pada`, `diubah_pada`, `dihapus_pada`) VALUES
-(1,1,'Tier Pemula','100000.00','1000000.00',3,'1.00','5000.00','10.00',3,'50000.00',0,'2026-12-13 07:09:31.000','2026-12-13 07:09:31.000',NULL),
-(2,2,'Tier Aktif','1000001.00','3000000.00',6,'1.25','7500.00','10.00',3,'150000.00',1,'2026-12-13 07:09:31.000','2026-12-13 07:09:31.000',NULL),
-(3,3,'Tier Lanjutan','3000001.00','10000000.00',12,'1.50','10000.00','10.00',3,'300000.00',1,'2026-12-13 07:09:31.000','2026-12-13 07:09:31.000',NULL);
 
 SET FOREIGN_KEY_CHECKS = 1;

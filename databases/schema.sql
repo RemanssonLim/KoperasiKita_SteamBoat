@@ -43,29 +43,6 @@ CREATE TABLE IF NOT EXISTS `pengguna` (
   CONSTRAINT `pengguna_chk_2` CHECK ((`versi_sesi` >= 1))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
--- 2. Dokumen verifikasi anggota (KTP, KTM, bukti jaminan)
-CREATE TABLE IF NOT EXISTS `dokumen_verifikasi` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `id_pengguna` int NOT NULL,
-  `jenis_pengajuan` enum('DAFTAR_BARU','UPGRADE_MAHASISWA','VERIF_ULANG') NOT NULL,
-  `kategori_tujuan` enum('mahasiswa','dosen','umum') NOT NULL,
-  `foto_ktp` varchar(255) NOT NULL,
-  `foto_ktm` varchar(255) DEFAULT NULL,
-  `bukti_transfer_jaminan` varchar(255) DEFAULT NULL,
-  `status` enum('MENUNGGU','DISETUJUI','DITOLAK') NOT NULL DEFAULT 'MENUNGGU',
-  `diverifikasi_oleh` int DEFAULT NULL,
-  `waktu_verifikasi` timestamp NULL DEFAULT NULL,
-  `catatan_admin` text,
-  `dibuat_pada` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
-  `diubah_pada` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  `dihapus_pada` timestamp NULL DEFAULT NULL,
-  PRIMARY KEY (`id`),
-  KEY `id_pengguna` (`id_pengguna`),
-  KEY `diverifikasi_oleh` (`diverifikasi_oleh`),
-  CONSTRAINT `dokumen_verifikasi_ibfk_1` FOREIGN KEY (`id_pengguna`) REFERENCES `pengguna` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE,
-  CONSTRAINT `dokumen_verifikasi_ibfk_2` FOREIGN KEY (`diverifikasi_oleh`) REFERENCES `pengguna` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
-
 -- 3. Dompet digital anggota (saldo aktif, tertahan, jaminan, simpanan wajib)
 CREATE TABLE IF NOT EXISTS `dompet` (
   `id` int NOT NULL AUTO_INCREMENT,
@@ -146,28 +123,6 @@ CREATE TABLE IF NOT EXISTS `pengajuan_saldo` (
   CONSTRAINT `pengajuan_saldo_chk_2` CHECK ((`potongan_pinalti` >= 0)),
   CONSTRAINT `pengajuan_saldo_chk_3` CHECK ((`potongan_tunggakan` >= 0)),
   CONSTRAINT `pengajuan_saldo_chk_4` CHECK ((`nominal_bersih` >= 0))
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
-
--- 6. Tagihan simpanan wajib dan biaya admin bulanan
-CREATE TABLE IF NOT EXISTS `tagihan_iuran_bulanan` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `id_pengguna` int NOT NULL,
-  `periode_bulan` char(7) NOT NULL,
-  `nominal_simpanan` decimal(15,2) NOT NULL DEFAULT '10000.00',
-  `biaya_admin` decimal(15,2) NOT NULL DEFAULT '1000.00',
-  `total_tagihan` decimal(15,2) NOT NULL DEFAULT '11000.00',
-  `status` enum('LUNAS_OTOMATIS','TERTUNGGAK','LUNAS_SAAT_TOPUP') NOT NULL,
-  `tanggal_jatuh_tempo` date NOT NULL,
-  `waktu_lunas` timestamp NULL DEFAULT NULL,
-  `dibuat_pada` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
-  `diubah_pada` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  `dihapus_pada` timestamp NULL DEFAULT NULL,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uq_tagihan_pengguna_periode` (`id_pengguna`,`periode_bulan`),
-  CONSTRAINT `tagihan_iuran_bulanan_ibfk_1` FOREIGN KEY (`id_pengguna`) REFERENCES `pengguna` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE,
-  CONSTRAINT `tagihan_iuran_bulanan_chk_1` CHECK ((`nominal_simpanan` >= 0)),
-  CONSTRAINT `tagihan_iuran_bulanan_chk_2` CHECK ((`biaya_admin` >= 0)),
-  CONSTRAINT `tagihan_iuran_bulanan_chk_3` CHECK ((`total_tagihan` >= 0))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 -- 7. Ringkasan kas koperasi (satu baris, id = 1)
@@ -304,109 +259,6 @@ CREATE TABLE IF NOT EXISTS `tenant_event` (
   KEY `id_pengguna` (`id_pengguna`),
   CONSTRAINT `tenant_event_ibfk_1` FOREIGN KEY (`id_acara`) REFERENCES `acara_kampus` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT `tenant_event_ibfk_2` FOREIGN KEY (`id_pengguna`) REFERENCES `pengguna` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
-
--- 14. Pinjaman anggota
-CREATE TABLE IF NOT EXISTS `pinjaman` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `kode_pinjaman` varchar(50) NOT NULL,
-  `id_peminjam` int NOT NULL,
-  `id_tier` int NOT NULL,
-  `pokok_pinjaman` decimal(15,2) NOT NULL,
-  `tenor_bulan` int NOT NULL,
-  `persentase_bunga` decimal(5,2) NOT NULL,
-  `total_bunga` decimal(15,2) NOT NULL,
-  `total_harus_dibayar` decimal(15,2) NOT NULL,
-  `total_sudah_dibayar` decimal(15,2) NOT NULL DEFAULT '0.00',
-  `total_denda_berjalan` decimal(15,2) NOT NULL DEFAULT '0.00',
-  `batas_maksimal_denda` decimal(15,2) NOT NULL,
-  `tujuan_pinjaman` text NOT NULL,
-  `status` enum('MENUNGGU_PERSETUJUAN','AKTIF','LUNAS_TEPAT_WAKTU','LUNAS_TERLAMBAT','DITOLAK','GAGAL_BAYAR') NOT NULL DEFAULT 'MENUNGGU_PERSETUJUAN',
-  `disetujui_oleh` int DEFAULT NULL,
-  `waktu_disetujui` timestamp NULL DEFAULT NULL,
-  `waktu_dicairkan` timestamp NULL DEFAULT NULL,
-  `alasan_penolakan` text,
-  `dibuat_pada` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
-  `diubah_pada` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  `dihapus_pada` timestamp NULL DEFAULT NULL,
-  `id_eksternal` varchar(64) DEFAULT NULL,
-  `jenis_pinjaman` varchar(50) DEFAULT NULL,
-  `status_ui` varchar(20) NOT NULL DEFAULT 'Menunggu',
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uq_pinjaman_kode` (`kode_pinjaman`),
-  UNIQUE KEY `uq_pinjaman_external_id` (`id_eksternal`),
-  KEY `id_peminjam` (`id_peminjam`),
-  KEY `id_tier` (`id_tier`),
-  KEY `disetujui_oleh` (`disetujui_oleh`),
-  CONSTRAINT `pinjaman_ibfk_1` FOREIGN KEY (`id_peminjam`) REFERENCES `pengguna` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE,
-  CONSTRAINT `pinjaman_ibfk_2` FOREIGN KEY (`id_tier`) REFERENCES `tingkat_pinjaman` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE,
-  CONSTRAINT `pinjaman_ibfk_3` FOREIGN KEY (`disetujui_oleh`) REFERENCES `pengguna` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
-  CONSTRAINT `pinjaman_chk_1` CHECK ((`pokok_pinjaman` > 0)),
-  CONSTRAINT `pinjaman_chk_2` CHECK ((`tenor_bulan` > 0)),
-  CONSTRAINT `pinjaman_chk_3` CHECK ((`persentase_bunga` >= 0)),
-  CONSTRAINT `pinjaman_chk_4` CHECK ((`total_bunga` >= 0)),
-  CONSTRAINT `pinjaman_chk_5` CHECK ((`total_harus_dibayar` >= 0)),
-  CONSTRAINT `pinjaman_chk_6` CHECK ((`total_sudah_dibayar` >= 0)),
-  CONSTRAINT `pinjaman_chk_7` CHECK ((`total_denda_berjalan` >= 0)),
-  CONSTRAINT `pinjaman_chk_8` CHECK ((`batas_maksimal_denda` >= 0))
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
-
--- 15. Tingkat pinjaman beserta bunga dan denda
-CREATE TABLE IF NOT EXISTS `tingkat_pinjaman` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `level_tier` int NOT NULL,
-  `nama_tier` varchar(100) NOT NULL,
-  `plafon_minimal` decimal(15,2) NOT NULL,
-  `plafon_maksimal` decimal(15,2) NOT NULL,
-  `tenor_maksimal_bulan` int NOT NULL,
-  `bunga_per_bulan` decimal(5,2) NOT NULL,
-  `denda_per_hari` decimal(15,2) NOT NULL,
-  `batas_maksimal_denda` decimal(5,2) NOT NULL,
-  `masa_tenggang_hari` int NOT NULL DEFAULT '3',
-  `syarat_simpanan_wajib` decimal(15,2) NOT NULL,
-  `syarat_lunas_tier_sebelumnya` int NOT NULL DEFAULT '0',
-  `dibuat_pada` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
-  `diubah_pada` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  `dihapus_pada` timestamp NULL DEFAULT NULL,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uq_tingkat_pinjaman_level` (`level_tier`),
-  CONSTRAINT `tingkat_pinjaman_chk_1` CHECK ((`level_tier` > 0)),
-  CONSTRAINT `tingkat_pinjaman_chk_10` CHECK ((`syarat_lunas_tier_sebelumnya` >= 0)),
-  CONSTRAINT `tingkat_pinjaman_chk_2` CHECK ((`plafon_minimal` >= 0)),
-  CONSTRAINT `tingkat_pinjaman_chk_3` CHECK ((`plafon_maksimal` >= `plafon_minimal`)),
-  CONSTRAINT `tingkat_pinjaman_chk_4` CHECK ((`tenor_maksimal_bulan` > 0)),
-  CONSTRAINT `tingkat_pinjaman_chk_5` CHECK ((`bunga_per_bulan` >= 0)),
-  CONSTRAINT `tingkat_pinjaman_chk_6` CHECK ((`denda_per_hari` >= 0)),
-  CONSTRAINT `tingkat_pinjaman_chk_7` CHECK ((`batas_maksimal_denda` >= 0)),
-  CONSTRAINT `tingkat_pinjaman_chk_8` CHECK ((`masa_tenggang_hari` >= 0)),
-  CONSTRAINT `tingkat_pinjaman_chk_9` CHECK ((`syarat_simpanan_wajib` >= 0))
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
-
--- 16. Jadwal dan pembayaran cicilan pinjaman
-CREATE TABLE IF NOT EXISTS `cicilan_pinjaman` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `id_pinjaman` int NOT NULL,
-  `cicilan_ke` int NOT NULL,
-  `tanggal_jatuh_tempo` date NOT NULL,
-  `akhir_masa_tenggang` date NOT NULL,
-  `tagihan_pokok` decimal(15,2) NOT NULL,
-  `tagihan_bunga` decimal(15,2) NOT NULL,
-  `tagihan_denda` decimal(15,2) NOT NULL DEFAULT '0.00',
-  `nominal_terbayar` decimal(15,2) NOT NULL DEFAULT '0.00',
-  `status` enum('BELUM_BAYAR','TERLAMBAT','LUNAS_TEPAT_WAKTU','LUNAS_TERLAMBAT') NOT NULL DEFAULT 'BELUM_BAYAR',
-  `waktu_bayar` timestamp NULL DEFAULT NULL,
-  `dibuat_pada` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
-  `diubah_pada` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  `dihapus_pada` timestamp NULL DEFAULT NULL,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uq_cicilan_pinjaman_ke` (`id_pinjaman`,`cicilan_ke`),
-  CONSTRAINT `cicilan_pinjaman_ibfk_1` FOREIGN KEY (`id_pinjaman`) REFERENCES `pinjaman` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT `cicilan_pinjaman_chk_1` CHECK ((`cicilan_ke` > 0)),
-  CONSTRAINT `cicilan_pinjaman_chk_2` CHECK ((`akhir_masa_tenggang` >= `tanggal_jatuh_tempo`)),
-  CONSTRAINT `cicilan_pinjaman_chk_3` CHECK ((`tagihan_pokok` >= 0)),
-  CONSTRAINT `cicilan_pinjaman_chk_4` CHECK ((`tagihan_bunga` >= 0)),
-  CONSTRAINT `cicilan_pinjaman_chk_5` CHECK ((`tagihan_denda` >= 0)),
-  CONSTRAINT `cicilan_pinjaman_chk_6` CHECK ((`nominal_terbayar` >= 0))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 -- 17. Pengajuan dana darurat mahasiswa
@@ -551,46 +403,6 @@ CREATE TABLE IF NOT EXISTS `detail_pesanan_marketplace` (
   CONSTRAINT `detail_pesanan_marketplace_chk_2` CHECK ((`jumlah` > 0)),
   CONSTRAINT `detail_pesanan_marketplace_chk_3` CHECK (((`durasi_sewa` is null) or (`durasi_sewa` > 0))),
   CONSTRAINT `detail_pesanan_marketplace_chk_4` CHECK ((`subtotal` >= 0))
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
-
--- 23. Buku simpanan anggota
-CREATE TABLE IF NOT EXISTS `simpanan_anggota` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `id_eksternal` varchar(64) NOT NULL,
-  `id_pengguna` int NOT NULL,
-  `jenis` enum('Simpanan Pokok','Simpanan Wajib','Simpanan Sukarela') NOT NULL,
-  `nominal` decimal(15,2) NOT NULL,
-  `tanggal` date NOT NULL,
-  `keterangan` varchar(255) DEFAULT NULL,
-  `dibuat_pada` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
-  `diubah_pada` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  `dihapus_pada` timestamp NULL DEFAULT NULL,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uq_simpanan_external_id` (`id_eksternal`),
-  KEY `id_pengguna` (`id_pengguna`),
-  CONSTRAINT `simpanan_anggota_ibfk_1` FOREIGN KEY (`id_pengguna`) REFERENCES `pengguna` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE,
-  CONSTRAINT `simpanan_anggota_chk_1` CHECK ((`nominal` > 0))
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
-
--- 24. Riwayat transaksi untuk tampilan admin
-CREATE TABLE IF NOT EXISTS `riwayat_transaksi` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `id_eksternal` varchar(64) NOT NULL,
-  `id_pengguna` int DEFAULT NULL,
-  `nama` varchar(150) NOT NULL,
-  `nim` varchar(30) NOT NULL,
-  `jenis` varchar(50) NOT NULL,
-  `nominal` decimal(15,2) NOT NULL,
-  `tanggal` date NOT NULL,
-  `status` enum('Berhasil','Diproses','Ditolak') NOT NULL DEFAULT 'Berhasil',
-  `keterangan` varchar(255) DEFAULT NULL,
-  `dibuat_pada` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
-  `dihapus_pada` timestamp NULL DEFAULT NULL,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uq_riwayat_external_id` (`id_eksternal`),
-  KEY `id_pengguna` (`id_pengguna`),
-  CONSTRAINT `riwayat_transaksi_ibfk_1` FOREIGN KEY (`id_pengguna`) REFERENCES `pengguna` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
-  CONSTRAINT `riwayat_transaksi_chk_1` CHECK ((`nominal` > 0))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 -- 25. Pajak bulanan aplikasi koperasi
