@@ -77,22 +77,6 @@
         android:label="Top-Up KoperasiPay"
         tools:layout="@layout/fragment_top_up" />
 
-    <!-- TARIK SALDO -->
-
-    <fragment
-        android:id="@+id/withdrawFragment"
-        android:name="com.example.demokoperasikita.ui.wallet.WithdrawFragment"
-        android:label="Tarik Saldo Aktif"
-        tools:layout="@layout/fragment_withdraw" />
-
-    <!-- PENGUNDURAN DIRI -->
-
-    <fragment
-        android:id="@+id/resignFragment"
-        android:name="com.example.demokoperasikita.ui.wallet.ResignFragment"
-        android:label="Pengunduran Diri (Resign)"
-        tools:layout="@layout/fragment_resign" />
-
     <!-- PENGAJUAN PINJAMAN -->
 
     <fragment
@@ -100,14 +84,6 @@
         android:name="com.example.demokoperasikita.ui.loans.LoanApplyFragment"
         android:label="Pengajuan Pinjaman Darurat"
         tools:layout="@layout/fragment_loan_apply" />
-
-    <!-- AUDIT LOG -->
-
-    <fragment
-        android:id="@+id/auditLogFragment"
-        android:name="com.example.demokoperasikita.ui.profile.AuditLogFragment"
-        android:label="Audit Log Sistem"
-        tools:layout="@layout/fragment_audit_log" />
 
     <!-- SIMPANAN ANGGOTA - STEP 10 -->
 

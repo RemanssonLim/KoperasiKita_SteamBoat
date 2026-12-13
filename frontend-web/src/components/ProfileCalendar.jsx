@@ -4,9 +4,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Plus,
-  Trash2,
-  X,
-  CheckCircle2
+  Trash2,  CheckCircle2
 } from "lucide-react";
 
 import "./ProfileCalendar.css";

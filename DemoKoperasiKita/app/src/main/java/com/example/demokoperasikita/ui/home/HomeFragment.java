@@ -15,7 +15,6 @@ import androidx.navigation.Navigation;
 
 import com.example.demokoperasikita.R;
 import com.example.demokoperasikita.repository.KoperasiDemoRepository;
-import com.example.demokoperasikita.ui.demo.DemoSimulatorBottomSheet;
 
 import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
@@ -156,15 +155,12 @@ public class HomeFragment extends Fragment {
                 );
 
         // TARIK SALDO
+        // Belum tersedia sebagai endpoint anggota; disembunyikan.
 
-        view.findViewById(R.id.btnNavWithdraw)
-                .setOnClickListener(v ->
-
-                        Navigation.findNavController(view)
-                                .navigate(
-                                        R.id.withdrawFragment
-                                )
-                );
+        View btnNavWithdraw = view.findViewById(R.id.btnNavWithdraw);
+        if (btnNavWithdraw != null) {
+            btnNavWithdraw.setVisibility(View.GONE);
+        }
 
         // DOMPET KOPERASIPAY
 
@@ -180,23 +176,12 @@ public class HomeFragment extends Fragment {
         // SIMPANAN
 
         view.findViewById(R.id.btnNavSavings)
-                .setOnClickListener(v -> {
-
-                    View ringkasanDana =
-                            view.findViewById(
-                                    R.id.tvRingkasanDana
-                            );
-
-                    ringkasanDana.requestRectangleOnScreen(
-                            new Rect(
-                                    0,
-                                    0,
-                                    ringkasanDana.getWidth(),
-                                    ringkasanDana.getHeight()
-                            ),
-                            false
-                    );
-                });
+                .setOnClickListener(v ->
+                        Navigation.findNavController(view)
+                                .navigate(
+                                        R.id.savingsFragment
+                                )
+                );
 
         // PINJAMAN
 
@@ -232,18 +217,12 @@ public class HomeFragment extends Fragment {
                 );
 
         // CONTROL DEMO
+        // Dinonaktifkan pada mode data produksi.
 
-        view.findViewById(R.id.btnNavAdmin)
-                .setOnClickListener(v -> {
-
-                    DemoSimulatorBottomSheet bottomSheet =
-                            new DemoSimulatorBottomSheet();
-
-                    bottomSheet.show(
-                            getParentFragmentManager(),
-                            "DemoSimulatorBottomSheet"
-                    );
-                });
+        View btnNavAdmin = view.findViewById(R.id.btnNavAdmin);
+        if (btnNavAdmin != null) {
+            btnNavAdmin.setVisibility(View.GONE);
+        }
     }
 
     // =========================================

@@ -43,5 +43,8 @@ public class MarketplaceItem {
     public String getRentalUnit() { return rentalUnit; }
     public String getImageUri() { return imageUri; }
     public int getStock() { return stock; }
+    public void setStock(int stock) { this.stock = stock; }
+    public void setSellerId(String sellerId) { this.sellerId = sellerId; }
     public float getRating() { return rating; }
+    public void setRating(float rating) { this.rating = rating; }
 }

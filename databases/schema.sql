@@ -29,16 +29,16 @@ CREATE TABLE IF NOT EXISTS `pengguna` (
   `dibuat_pada` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   `diubah_pada` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   `dihapus_pada` timestamp NULL DEFAULT NULL,
-  `external_id` varchar(64) DEFAULT NULL,
+  `id_eksternal` varchar(64) DEFAULT NULL,
   `program_studi` varchar(100) DEFAULT NULL,
   `jabatan` varchar(50) DEFAULT NULL,
-  `master_student_id` int DEFAULT NULL,
+  `id_mahasiswa_induk` int DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `uq_pengguna_email` (`email`),
   UNIQUE KEY `uq_pengguna_no_hp` (`no_hp`),
   UNIQUE KEY `uq_pengguna_nik` (`nik`),
   UNIQUE KEY `uq_pengguna_nim` (`nim`),
-  UNIQUE KEY `uq_pengguna_external_id` (`external_id`),
+  UNIQUE KEY `uq_pengguna_external_id` (`id_eksternal`),
   CONSTRAINT `pengguna_chk_1` CHECK (((`tanggal_tagih_bulanan` is null) or ((`tanggal_tagih_bulanan` >= 1) and (`tanggal_tagih_bulanan` <= 28)))),
   CONSTRAINT `pengguna_chk_2` CHECK ((`versi_sesi` >= 1))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
@@ -133,11 +133,11 @@ CREATE TABLE IF NOT EXISTS `pengajuan_saldo` (
   `dibuat_pada` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   `diubah_pada` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   `dihapus_pada` timestamp NULL DEFAULT NULL,
-  `external_id` varchar(64) DEFAULT NULL,
+  `id_eksternal` varchar(64) DEFAULT NULL,
   `metode` varchar(50) DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `uq_pengajuan_saldo_kode` (`kode_pengajuan`),
-  UNIQUE KEY `uq_pengajuan_saldo_external_id` (`external_id`),
+  UNIQUE KEY `uq_pengajuan_saldo_external_id` (`id_eksternal`),
   KEY `id_pengguna` (`id_pengguna`),
   KEY `diverifikasi_oleh` (`diverifikasi_oleh`),
   CONSTRAINT `pengajuan_saldo_ibfk_1` FOREIGN KEY (`id_pengguna`) REFERENCES `pengguna` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE,
@@ -210,14 +210,14 @@ CREATE TABLE IF NOT EXISTS `pengaturan_sistem` (
 CREATE TABLE IF NOT EXISTS `mahasiswa_induk` (
   `id` int NOT NULL AUTO_INCREMENT,
   `nim` varchar(30) NOT NULL,
-  `campus_email` varchar(150) NOT NULL,
-  `full_name` varchar(150) NOT NULL,
-  `major` varchar(100) NOT NULL,
+  `email_kampus` varchar(150) NOT NULL,
+  `nama_lengkap` varchar(150) NOT NULL,
+  `program_studi` varchar(100) NOT NULL,
   `angkatan` int NOT NULL,
   `dibuat_pada` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   UNIQUE KEY `uq_mahasiswa_induk_nim` (`nim`),
-  UNIQUE KEY `uq_mahasiswa_induk_email` (`campus_email`)
+  UNIQUE KEY `uq_mahasiswa_induk_email` (`email_kampus`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 -- 10. Produk, jasa, barang bekas, dan sewa alat marketplace
@@ -238,12 +238,12 @@ CREATE TABLE IF NOT EXISTS `produk_marketplace` (
   `dibuat_pada` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   `diubah_pada` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   `dihapus_pada` timestamp NULL DEFAULT NULL,
-  `external_id` varchar(64) DEFAULT NULL,
+  `id_eksternal` varchar(64) DEFAULT NULL,
   `id_lapak` int DEFAULT NULL,
   `gambar_url` varchar(255) DEFAULT NULL,
   `kategori_ui` varchar(50) NOT NULL DEFAULT 'Lainnya',
   PRIMARY KEY (`id`),
-  UNIQUE KEY `uq_produk_external_id` (`external_id`),
+  UNIQUE KEY `uq_produk_external_id` (`id_eksternal`),
   KEY `id_penjual` (`id_penjual`),
   KEY `id_lapak` (`id_lapak`),
   CONSTRAINT `produk_marketplace_ibfk_1` FOREIGN KEY (`id_penjual`) REFERENCES `pengguna` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE,
@@ -256,7 +256,7 @@ CREATE TABLE IF NOT EXISTS `produk_marketplace` (
 -- 11. Lapak atau toko milik penjual
 CREATE TABLE IF NOT EXISTS `lapak` (
   `id` int NOT NULL AUTO_INCREMENT,
-  `external_id` varchar(64) NOT NULL,
+  `id_eksternal` varchar(64) NOT NULL,
   `id_pengguna` int NOT NULL,
   `nama_lapak` varchar(150) NOT NULL,
   `status` enum('Aktif','Nonaktif') NOT NULL DEFAULT 'Aktif',
@@ -267,7 +267,7 @@ CREATE TABLE IF NOT EXISTS `lapak` (
   `whatsapp` varchar(20) DEFAULT NULL,
   `kategori` varchar(50) NOT NULL DEFAULT 'Lainnya',
   PRIMARY KEY (`id`),
-  UNIQUE KEY `uq_lapak_external_id` (`external_id`),
+  UNIQUE KEY `uq_lapak_external_id` (`id_eksternal`),
   KEY `id_pengguna` (`id_pengguna`),
   CONSTRAINT `lapak_ibfk_1` FOREIGN KEY (`id_pengguna`) REFERENCES `pengguna` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
@@ -275,35 +275,35 @@ CREATE TABLE IF NOT EXISTS `lapak` (
 -- 12. Acara atau event koperasi kampus
 CREATE TABLE IF NOT EXISTS `acara_kampus` (
   `id` int NOT NULL AUTO_INCREMENT,
-  `title` varchar(150) NOT NULL,
-  `description` text,
-  `event_date` date NOT NULL,
-  `location` varchar(150) NOT NULL,
-  `quota` int NOT NULL DEFAULT '0',
+  `judul` varchar(150) NOT NULL,
+  `deskripsi` text,
+  `tanggal_acara` date NOT NULL,
+  `lokasi` varchar(150) NOT NULL,
+  `kuota` int NOT NULL DEFAULT '0',
   `status` enum('active','closed') NOT NULL DEFAULT 'active',
   `dibuat_pada` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
-  CONSTRAINT `acara_kampus_chk_1` CHECK ((`quota` >= 0))
+  CONSTRAINT `acara_kampus_chk_1` CHECK ((`kuota` >= 0))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 -- 13. Pendaftaran tenant pada acara kampus
 CREATE TABLE IF NOT EXISTS `tenant_event` (
   `id` int NOT NULL AUTO_INCREMENT,
-  `event_id` int NOT NULL,
-  `user_id` int NOT NULL,
-  `booth_name` varchar(150) NOT NULL,
-  `category` varchar(50) NOT NULL DEFAULT 'Event Tenant',
-  `product_summary` text,
-  `notes` text,
+  `id_acara` int NOT NULL,
+  `id_pengguna` int NOT NULL,
+  `nama_booth` varchar(150) NOT NULL,
+  `kategori` varchar(50) NOT NULL DEFAULT 'Event Tenant',
+  `ringkasan_produk` text,
+  `catatan` text,
   `status` enum('pending','approved','rejected') NOT NULL DEFAULT 'pending',
-  `admin_note` text,
+  `catatan_admin` text,
   `dibuat_pada` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   `diubah_pada` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
-  KEY `event_id` (`event_id`),
-  KEY `user_id` (`user_id`),
-  CONSTRAINT `tenant_event_ibfk_1` FOREIGN KEY (`event_id`) REFERENCES `acara_kampus` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT `tenant_event_ibfk_2` FOREIGN KEY (`user_id`) REFERENCES `pengguna` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+  KEY `id_acara` (`id_acara`),
+  KEY `id_pengguna` (`id_pengguna`),
+  CONSTRAINT `tenant_event_ibfk_1` FOREIGN KEY (`id_acara`) REFERENCES `acara_kampus` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `tenant_event_ibfk_2` FOREIGN KEY (`id_pengguna`) REFERENCES `pengguna` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 -- 14. Pinjaman anggota
@@ -329,12 +329,12 @@ CREATE TABLE IF NOT EXISTS `pinjaman` (
   `dibuat_pada` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   `diubah_pada` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   `dihapus_pada` timestamp NULL DEFAULT NULL,
-  `external_id` varchar(64) DEFAULT NULL,
+  `id_eksternal` varchar(64) DEFAULT NULL,
   `jenis_pinjaman` varchar(50) DEFAULT NULL,
   `status_ui` varchar(20) NOT NULL DEFAULT 'Menunggu',
   PRIMARY KEY (`id`),
   UNIQUE KEY `uq_pinjaman_kode` (`kode_pinjaman`),
-  UNIQUE KEY `uq_pinjaman_external_id` (`external_id`),
+  UNIQUE KEY `uq_pinjaman_external_id` (`id_eksternal`),
   KEY `id_peminjam` (`id_peminjam`),
   KEY `id_tier` (`id_tier`),
   KEY `disetujui_oleh` (`disetujui_oleh`),
@@ -412,79 +412,79 @@ CREATE TABLE IF NOT EXISTS `cicilan_pinjaman` (
 -- 17. Pengajuan dana darurat mahasiswa
 CREATE TABLE IF NOT EXISTS `pinjaman_darurat` (
   `id` int NOT NULL AUTO_INCREMENT,
-  `code` varchar(50) NOT NULL,
-  `user_id` int NOT NULL,
-  `principal_amount` decimal(15,2) NOT NULL,
-  `admin_fee` decimal(15,2) NOT NULL,
-  `disbursed_amount` decimal(15,2) NOT NULL,
-  `repayment_amount` decimal(15,2) NOT NULL,
-  `purpose` text NOT NULL,
-  `disbursement_account` varchar(150) NOT NULL,
-  `due_date` date NOT NULL,
+  `kode` varchar(50) NOT NULL,
+  `id_pengguna` int NOT NULL,
+  `pokok_pinjaman` decimal(15,2) NOT NULL,
+  `biaya_admin` decimal(15,2) NOT NULL,
+  `jumlah_dicairkan` decimal(15,2) NOT NULL,
+  `total_pengembalian` decimal(15,2) NOT NULL,
+  `tujuan` text NOT NULL,
+  `rekening_pencairan` varchar(150) NOT NULL,
+  `tanggal_jatuh_tempo` date NOT NULL,
   `status` enum('pending','approved','disbursed','repaid','rejected') NOT NULL DEFAULT 'pending',
-  `admin_note` text,
+  `catatan_admin` text,
   `dibuat_pada` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   `diubah_pada` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
-  UNIQUE KEY `uq_pinjaman_darurat_code` (`code`),
-  KEY `user_id` (`user_id`),
-  CONSTRAINT `pinjaman_darurat_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `pengguna` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT `pinjaman_darurat_chk_1` CHECK ((`principal_amount` > 0)),
-  CONSTRAINT `pinjaman_darurat_chk_2` CHECK ((`admin_fee` >= 0)),
-  CONSTRAINT `pinjaman_darurat_chk_3` CHECK ((`disbursed_amount` >= 0)),
-  CONSTRAINT `pinjaman_darurat_chk_4` CHECK ((`repayment_amount` >= 0))
+  UNIQUE KEY `uq_pinjaman_darurat_code` (`kode`),
+  KEY `id_pengguna` (`id_pengguna`),
+  CONSTRAINT `pinjaman_darurat_ibfk_1` FOREIGN KEY (`id_pengguna`) REFERENCES `pengguna` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `pinjaman_darurat_chk_1` CHECK ((`pokok_pinjaman` > 0)),
+  CONSTRAINT `pinjaman_darurat_chk_2` CHECK ((`biaya_admin` >= 0)),
+  CONSTRAINT `pinjaman_darurat_chk_3` CHECK ((`jumlah_dicairkan` >= 0)),
+  CONSTRAINT `pinjaman_darurat_chk_4` CHECK ((`total_pengembalian` >= 0))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 -- 18. Permintaan reset kata sandi (kode OTP)
 CREATE TABLE IF NOT EXISTS `reset_kata_sandi` (
   `id` int NOT NULL AUTO_INCREMENT,
-  `user_id` int NOT NULL,
+  `id_pengguna` int NOT NULL,
   `email` varchar(150) NOT NULL,
-  `otp_hash` varchar(255) NOT NULL,
-  `attempts` int NOT NULL DEFAULT '0',
-  `expires_at` datetime NOT NULL,
-  `used` tinyint(1) NOT NULL DEFAULT '0',
+  `hash_otp` varchar(255) NOT NULL,
+  `percobaan` int NOT NULL DEFAULT '0',
+  `kedaluwarsa_pada` datetime NOT NULL,
+  `sudah_dipakai` tinyint(1) NOT NULL DEFAULT '0',
   `dibuat_pada` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   KEY `idx_reset_kata_sandi_email` (`email`),
-  KEY `user_id` (`user_id`),
-  CONSTRAINT `reset_kata_sandi_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `pengguna` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+  KEY `id_pengguna` (`id_pengguna`),
+  CONSTRAINT `reset_kata_sandi_ibfk_1` FOREIGN KEY (`id_pengguna`) REFERENCES `pengguna` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 -- 19. Permintaan top up saldo dompet
 CREATE TABLE IF NOT EXISTS `topup_dompet` (
   `id` int NOT NULL AUTO_INCREMENT,
-  `code` varchar(50) NOT NULL,
-  `user_id` int NOT NULL,
+  `kode` varchar(50) NOT NULL,
+  `id_pengguna` int NOT NULL,
   `nominal` decimal(15,2) NOT NULL,
   `status` enum('pending','confirmed','rejected') NOT NULL DEFAULT 'pending',
-  `otp_hash` varchar(255) NOT NULL,
-  `attempts` int NOT NULL DEFAULT '0',
-  `expires_at` datetime NOT NULL,
+  `hash_otp` varchar(255) NOT NULL,
+  `percobaan` int NOT NULL DEFAULT '0',
+  `kedaluwarsa_pada` datetime NOT NULL,
   `dibuat_pada` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
-  `confirmed_at` datetime DEFAULT NULL,
+  `dikonfirmasi_pada` datetime DEFAULT NULL,
   PRIMARY KEY (`id`),
-  UNIQUE KEY `uq_topup_dompet_code` (`code`),
-  KEY `user_id` (`user_id`),
-  CONSTRAINT `topup_dompet_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `pengguna` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  UNIQUE KEY `uq_topup_dompet_code` (`kode`),
+  KEY `id_pengguna` (`id_pengguna`),
+  CONSTRAINT `topup_dompet_ibfk_1` FOREIGN KEY (`id_pengguna`) REFERENCES `pengguna` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT `topup_dompet_chk_1` CHECK ((`nominal` > 0))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 -- 20. Item keranjang belanja mahasiswa
 CREATE TABLE IF NOT EXISTS `item_keranjang` (
   `id` int NOT NULL AUTO_INCREMENT,
-  `external_id` varchar(36) NOT NULL,
-  `user_id` int NOT NULL,
-  `produk_id` int NOT NULL,
+  `id_eksternal` varchar(36) NOT NULL,
+  `id_pengguna` int NOT NULL,
+  `id_produk` int NOT NULL,
   `jumlah` int NOT NULL DEFAULT '1',
   `dibuat_pada` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   `diubah_pada` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
-  UNIQUE KEY `uq_keranjang_user_produk` (`user_id`,`produk_id`),
-  UNIQUE KEY `uq_keranjang_external` (`external_id`),
-  KEY `produk_id` (`produk_id`),
-  CONSTRAINT `item_keranjang_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `pengguna` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT `item_keranjang_ibfk_2` FOREIGN KEY (`produk_id`) REFERENCES `produk_marketplace` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  UNIQUE KEY `uq_keranjang_user_produk` (`id_pengguna`,`id_produk`),
+  UNIQUE KEY `uq_keranjang_external` (`id_eksternal`),
+  KEY `id_produk` (`id_produk`),
+  CONSTRAINT `item_keranjang_ibfk_1` FOREIGN KEY (`id_pengguna`) REFERENCES `pengguna` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `item_keranjang_ibfk_2` FOREIGN KEY (`id_produk`) REFERENCES `produk_marketplace` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT `item_keranjang_chk_1` CHECK ((`jumlah` > 0))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
@@ -505,7 +505,7 @@ CREATE TABLE IF NOT EXISTS `pesanan_marketplace` (
   `dibuat_pada` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   `diubah_pada` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   `dihapus_pada` timestamp NULL DEFAULT NULL,
-  `external_id` varchar(64) DEFAULT NULL,
+  `id_eksternal` varchar(64) DEFAULT NULL,
   `escrow_status` varchar(20) NOT NULL DEFAULT 'Ditahan',
   `metode_pembayaran` varchar(20) NOT NULL DEFAULT 'transfer',
   `bukti_transfer_url` varchar(255) DEFAULT NULL,
@@ -516,9 +516,11 @@ CREATE TABLE IF NOT EXISTS `pesanan_marketplace` (
   `metode_pengambilan` varchar(30) NOT NULL DEFAULT 'Ambil di lapak',
   `lokasi_ambil` varchar(150) DEFAULT NULL,
   `jam_ambil` varchar(30) DEFAULT NULL,
+  `grup_pembayaran` varchar(64) DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `uq_pesanan_marketplace_kode` (`kode_pesanan`),
-  UNIQUE KEY `uq_pesanan_external_id` (`external_id`),
+  UNIQUE KEY `uq_pesanan_external_id` (`id_eksternal`),
+  KEY `idx_pesanan_grup` (`grup_pembayaran`),
   KEY `id_pembeli` (`id_pembeli`),
   KEY `id_penjual` (`id_penjual`),
   CONSTRAINT `pesanan_marketplace_ibfk_1` FOREIGN KEY (`id_pembeli`) REFERENCES `pengguna` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE,
@@ -555,7 +557,7 @@ CREATE TABLE IF NOT EXISTS `detail_pesanan_marketplace` (
 -- 23. Buku simpanan anggota
 CREATE TABLE IF NOT EXISTS `simpanan_anggota` (
   `id` int NOT NULL AUTO_INCREMENT,
-  `external_id` varchar(64) NOT NULL,
+  `id_eksternal` varchar(64) NOT NULL,
   `id_pengguna` int NOT NULL,
   `jenis` enum('Simpanan Pokok','Simpanan Wajib','Simpanan Sukarela') NOT NULL,
   `nominal` decimal(15,2) NOT NULL,
@@ -565,7 +567,7 @@ CREATE TABLE IF NOT EXISTS `simpanan_anggota` (
   `diubah_pada` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   `dihapus_pada` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`id`),
-  UNIQUE KEY `uq_simpanan_external_id` (`external_id`),
+  UNIQUE KEY `uq_simpanan_external_id` (`id_eksternal`),
   KEY `id_pengguna` (`id_pengguna`),
   CONSTRAINT `simpanan_anggota_ibfk_1` FOREIGN KEY (`id_pengguna`) REFERENCES `pengguna` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE,
   CONSTRAINT `simpanan_anggota_chk_1` CHECK ((`nominal` > 0))
@@ -574,7 +576,7 @@ CREATE TABLE IF NOT EXISTS `simpanan_anggota` (
 -- 24. Riwayat transaksi untuk tampilan admin
 CREATE TABLE IF NOT EXISTS `riwayat_transaksi` (
   `id` int NOT NULL AUTO_INCREMENT,
-  `external_id` varchar(64) NOT NULL,
+  `id_eksternal` varchar(64) NOT NULL,
   `id_pengguna` int DEFAULT NULL,
   `nama` varchar(150) NOT NULL,
   `nim` varchar(30) NOT NULL,
@@ -586,7 +588,7 @@ CREATE TABLE IF NOT EXISTS `riwayat_transaksi` (
   `dibuat_pada` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   `dihapus_pada` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`id`),
-  UNIQUE KEY `uq_riwayat_external_id` (`external_id`),
+  UNIQUE KEY `uq_riwayat_external_id` (`id_eksternal`),
   KEY `id_pengguna` (`id_pengguna`),
   CONSTRAINT `riwayat_transaksi_ibfk_1` FOREIGN KEY (`id_pengguna`) REFERENCES `pengguna` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
   CONSTRAINT `riwayat_transaksi_chk_1` CHECK ((`nominal` > 0))
@@ -595,17 +597,17 @@ CREATE TABLE IF NOT EXISTS `riwayat_transaksi` (
 -- 25. Pajak bulanan aplikasi koperasi
 CREATE TABLE IF NOT EXISTS `pajak_bulanan` (
   `id` int NOT NULL AUTO_INCREMENT,
-  `user_id` int NOT NULL,
+  `id_pengguna` int NOT NULL,
   `periode` char(7) NOT NULL,
   `nominal` decimal(15,2) NOT NULL,
   `status` enum('unpaid','paid') NOT NULL DEFAULT 'unpaid',
   `jatuh_tempo` date NOT NULL,
-  `paid_at` timestamp NULL DEFAULT NULL,
+  `dibayar_pada` timestamp NULL DEFAULT NULL,
   `referensi` varchar(100) DEFAULT NULL,
   `dibuat_pada` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
-  UNIQUE KEY `uq_pajak_user_periode` (`user_id`,`periode`),
-  CONSTRAINT `pajak_bulanan_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `pengguna` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  UNIQUE KEY `uq_pajak_user_periode` (`id_pengguna`,`periode`),
+  CONSTRAINT `pajak_bulanan_ibfk_1` FOREIGN KEY (`id_pengguna`) REFERENCES `pengguna` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT `pajak_bulanan_chk_1` CHECK ((`nominal` > 0))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
@@ -622,11 +624,11 @@ CREATE TABLE IF NOT EXISTS `log_aktivitas` (
   `alamat_ip` varchar(45) DEFAULT NULL,
   `info_perangkat` varchar(255) DEFAULT NULL,
   `dibuat_pada` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
-  `external_id` varchar(64) DEFAULT NULL,
+  `id_eksternal` varchar(64) DEFAULT NULL,
   `keterangan` text,
   `status` varchar(20) NOT NULL DEFAULT 'Berhasil',
   PRIMARY KEY (`id`),
-  UNIQUE KEY `uq_log_external_id` (`external_id`),
+  UNIQUE KEY `uq_log_external_id` (`id_eksternal`),
   KEY `id_pelaku` (`id_pelaku`),
   CONSTRAINT `log_aktivitas_ibfk_1` FOREIGN KEY (`id_pelaku`) REFERENCES `pengguna` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
   CONSTRAINT `log_aktivitas_chk_1` CHECK ((`id_data` > 0))

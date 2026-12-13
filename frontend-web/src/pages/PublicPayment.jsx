@@ -10,23 +10,19 @@ import {
   X
 } from "lucide-react";
 
+import { rupiah } from "../utils/format";
+
 import { apiRequest } from "../api/client";
 
 import "./PublicPayment.css";
 
-const rupiah = (value) =>
-  new Intl.NumberFormat("id-ID", {
-    style: "currency",
-    currency: "IDR",
-    maximumFractionDigits: 0
-  }).format(Number(value || 0));
+
 
 export default function PublicPayment() {
   const { token } = useParams();
   const [order, setOrder] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
   const [paid, setPaid] = useState(false);
   const [receipt, setReceipt] = useState(null);
 
@@ -42,7 +38,7 @@ export default function PublicPayment() {
             setReceipt({
               kode: data.kode,
               total: data.total,
-              referensi: "Sudah dibayar"
+              referensi: data.referensi || "Sudah dibayar"
             });
           }
         }
@@ -59,24 +55,34 @@ export default function PublicPayment() {
     };
   }, [token]);
 
-  const bayar = async () => {
-    setBusy(true);
-    setError("");
+  /* Pantau status pembayaran otomatis. */
+  useEffect(() => {
+    if (paid) return undefined;
 
-    try {
-      const hasil = await apiRequest(
-        `/v2/public/qris/${encodeURIComponent(token)}/confirm`,
-        { method: "POST", auth: false, body: {} }
-      );
+    const timer = setInterval(async () => {
+      try {
+        const data = await apiRequest(
+          `/v2/public/qris/${encodeURIComponent(token)}`,
+          { auth: false }
+        );
 
-      setReceipt(hasil);
-      setPaid(true);
-    } catch (err) {
-      setError(err?.message || "Gagal mengonfirmasi pembayaran.");
-    } finally {
-      setBusy(false);
-    }
-  };
+        setOrder(data);
+
+        if (["confirmed", "completed"].includes(data.status)) {
+          setPaid(true);
+          setReceipt({
+            kode: data.kode,
+            total: data.total,
+            referensi: data.referensi || "Sudah dibayar"
+          });
+        }
+      } catch {
+        /* coba lagi */
+      }
+    }, 4000);
+
+    return () => clearInterval(timer);
+  }, [token, paid]);
 
   if (loading) {
     return (
@@ -107,7 +113,7 @@ export default function PublicPayment() {
           </div>
           <div>
             <strong>KoperasiKita</strong>
-            <span>Pembayaran QRIS</span>
+            <span>Pembayaran QRIS · Simulasi internal</span>
           </div>
         </div>
 
@@ -169,18 +175,23 @@ export default function PublicPayment() {
 
             {error && <p className="public-pay-alert">{error}</p>}
 
-            <button
-              type="button"
-              className="public-pay-button"
-              onClick={bayar}
-              disabled={busy}
-            >
-              {busy ? "Memproses..." : "Konfirmasi Pembayaran"}
-            </button>
+            {order.bisaDibayar === false ? (
+              <p className="public-pay-alert">
+                Pesanan ini sudah dibayar atau tidak dapat dibayar lagi.
+              </p>
+            ) : (
+              <div className="public-pay-qris-note">
+                <strong>Pembayaran QRIS</strong>
+                <p>
+                  Pindai QR ini dari menu <b>Bayar QRIS</b> di aplikasi
+                  KoperasiKita. Pembayaran tercatat otomatis setelah dikonfirmasi
+                  lewat aplikasi.
+                </p>
+              </div>
+            )}
 
             <p className="public-pay-hint">
-              Ini adalah konfirmasi pembayaran QRIS KoperasiKita. Dana diteruskan
-              ke penjual setelah konfirmasi.
+              QRIS ini adalah simulasi internal KoperasiKita, bukan QRIS berlisensi.
             </p>
           </>
         ) : (

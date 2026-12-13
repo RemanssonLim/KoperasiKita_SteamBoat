@@ -9,10 +9,13 @@ import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
 import StudentPortal from "./pages/StudentPortal";
 import PublicPayment from "./pages/PublicPayment";
+import PublicTax from "./pages/PublicTax";
 
 import {
   KoperasiProvider
 } from "./context/KoperasiContext";
+
+import { ConfirmHost } from "./components/Confirm";
 
 import { cekLogin } from "./utils/auth";
 
@@ -43,6 +46,8 @@ function App() {
   return (
     <BrowserRouter>
 
+      <ConfirmHost />
+
       <Routes>
 
         {/* Portal mahasiswa adalah halaman utama publik. */}
@@ -59,6 +64,11 @@ function App() {
         <Route
           path="/bayar/:token"
           element={<PublicPayment />}
+        />
+
+        <Route
+          path="/bayar-pajak/:token"
+          element={<PublicTax />}
         />
 
         {/* Area admin hanya lewat /admin. */}

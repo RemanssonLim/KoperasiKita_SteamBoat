@@ -105,6 +105,22 @@ public class MarketplaceAdapter extends
 
         MarketplaceItem item = items.get(position);
 
+        // FOTO PRODUK
+
+        String imagePath = item.getImageUri();
+
+        if (imagePath != null && !imagePath.trim().isEmpty()) {
+            holder.ivMarketPhoto.setVisibility(View.VISIBLE);
+            holder.ivMarketCategoryIcon.setVisibility(View.GONE);
+            com.example.demokoperasikita.utils.ImageLoader.load(
+                    holder.ivMarketPhoto,
+                    imagePath
+            );
+        } else {
+            holder.ivMarketPhoto.setVisibility(View.GONE);
+            holder.ivMarketCategoryIcon.setVisibility(View.VISIBLE);
+        }
+
         // NAMA PRODUK
 
         holder.tvTitle.setText(
@@ -362,6 +378,7 @@ public class MarketplaceAdapter extends
             extends RecyclerView.ViewHolder {
 
         ImageView ivMarketCategoryIcon;
+        ImageView ivMarketPhoto;
 
         TextView tvFestivalBadge;
         TextView tvCategory;
@@ -381,6 +398,11 @@ public class MarketplaceAdapter extends
             ivMarketCategoryIcon =
                     itemView.findViewById(
                             R.id.ivMarketCategoryIcon
+                    );
+
+            ivMarketPhoto =
+                    itemView.findViewById(
+                            R.id.ivMarketPhoto
                     );
 
             tvFestivalBadge =

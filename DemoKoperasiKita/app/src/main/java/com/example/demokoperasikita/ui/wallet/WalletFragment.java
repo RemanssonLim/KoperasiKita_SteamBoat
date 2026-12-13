@@ -143,27 +143,20 @@ public class WalletFragment extends Fragment {
                     );
                 });
 
-        // TARIK SALDO
+        // TARIK SALDO & RESIGN
+        // Belum tersedia sebagai endpoint anggota di API produksi.
+        // Disembunyikan agar tidak menampilkan alur palsu.
 
-        view.findViewById(R.id.btnWithdraw)
-                .setOnClickListener(v -> {
+        View btnWithdraw = view.findViewById(R.id.btnWithdraw);
+        View btnResign = view.findViewById(R.id.btnResign);
 
-                    navigateIfVerified(
-                            view,
-                            R.id.withdrawFragment
-                    );
-                });
+        if (btnWithdraw != null) {
+            btnWithdraw.setVisibility(View.GONE);
+        }
 
-        // RESIGN
-
-        view.findViewById(R.id.btnResign)
-                .setOnClickListener(v -> {
-
-                    navigateIfVerified(
-                            view,
-                            R.id.resignFragment
-                    );
-                });
+        if (btnResign != null) {
+            btnResign.setVisibility(View.GONE);
+        }
     }
 
     // =========================================

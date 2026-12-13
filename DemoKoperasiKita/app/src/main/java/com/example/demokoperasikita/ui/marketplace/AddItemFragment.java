@@ -734,7 +734,7 @@ public class AddItemFragment extends Fragment {
                         : "Tidak ada")
 
                         + "\n\nProduk akan ditampilkan "
-                        + "pada Marketplace KoperasiKita demo.";
+                        + "pada Marketplace KoperasiKita.";
 
         activeDialog =
                 new AlertDialog.Builder(requireContext())
@@ -824,53 +824,49 @@ public class AddItemFragment extends Fragment {
                 "Memproses..."
         );
 
-        try {
+        repository.addMarketplaceItem(
+                title,
+                desc,
+                price,
+                category,
+                isFestival,
+                rentalUnit,
+                imgUri,
+                (error, info) -> {
 
-            // METHOD REPOSITORY ASLI
-            // TIDAK DIUBAH
+                    submitting = false;
 
-            repository.addMarketplaceItem(
-                    title,
-                    desc,
-                    price,
-                    category,
-                    isFestival,
-                    rentalUnit,
-                    imgUri
-            );
+                    if (getView() != null) {
 
-            Toast.makeText(
-                    requireContext(),
-                    "Lapak berhasil ditayangkan "
-                            + "di Marketplace demo!",
-                    Toast.LENGTH_LONG
-            ).show();
+                        btnSubmitAddItem.setEnabled(true);
 
-            productImageUri = null;
+                        btnSubmitAddItem.setText(
+                                "Publikasikan Produk"
+                        );
+                    }
 
-            Navigation.findNavController(
-                    requireView()
-            ).navigateUp();
+                    if (error != null) {
 
-        } catch (RuntimeException e) {
+                        showMessage(error);
+                        return;
+                    }
 
-            showMessage(
-                    "Produk belum dapat dipublikasikan."
-            );
+                    Toast.makeText(
+                            requireContext(),
+                            info,
+                            Toast.LENGTH_LONG
+                    ).show();
 
-        } finally {
+                    productImageUri = null;
 
-            submitting = false;
+                    if (getView() != null) {
 
-            if (getView() != null) {
-
-                btnSubmitAddItem.setEnabled(true);
-
-                btnSubmitAddItem.setText(
-                        "Publikasikan Produk"
-                );
-            }
-        }
+                        Navigation.findNavController(
+                                requireView()
+                        ).navigateUp();
+                    }
+                }
+        );
     }
 
     // ========================================

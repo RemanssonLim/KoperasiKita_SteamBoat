@@ -136,22 +136,31 @@ public class MarketplaceFragment extends Fragment {
                 "• Penjual: " + item.getSellerName() + "\n" +
                 "• Total Bayar: " + KoperasiDemoRepository.formatRupiah(totalPrice) + "\n" +
                 "• Komisi Koperasi: 0%\n\n" +
-                "Dana pembayaran akan ditahan di Sistem Rekber Escrow hingga Anda mengonfirmasi 'Pesanan Selesai'. Tekan 'Bayar Saldo KoperasiPay' untuk memproses.";
+                "Dana pembayaran ditahan di escrow KoperasiKita dan diteruskan ke penjual setelah kamu menekan \"Diterima\".";
 
         new AlertDialog.Builder(requireContext())
-                .setTitle("Konfirmasi Checkout Escrow")
+                .setTitle("Konfirmasi Checkout")
                 .setMessage(msg)
-                .setPositiveButton("Bayar Saldo KoperasiPay", (dialog, which) -> {
-                    String err = repository.buyMarketplaceItem(item, rentalDuration);
-                    if (err != null) {
-                        Toast.makeText(requireContext(), err, Toast.LENGTH_LONG).show();
-                    } else {
-                        Toast.makeText(requireContext(), "Pembayaran Berhasil! Dana masuk ke Escrow Penjual.", Toast.LENGTH_SHORT).show();
-                        Navigation.findNavController(requireView()).navigate(R.id.ordersFragment);
-                    }
-                })
+                .setPositiveButton("KoperasiPay", (dialog, which) ->
+                        checkout(item, rentalDuration, "koperasipay"))
+                .setNeutralButton("QRIS", (dialog, which) ->
+                        checkout(item, rentalDuration, "qris"))
                 .setNegativeButton("Batal", null)
                 .show();
+    }
+
+    private void checkout(MarketplaceItem item, int quantity, String metode) {
+        repository.buyMarketplaceItem(item, quantity, metode, (error, info) -> {
+            if (!isAdded()) return;
+
+            if (error != null) {
+                Toast.makeText(requireContext(), error, Toast.LENGTH_LONG).show();
+                return;
+            }
+
+            Toast.makeText(requireContext(), info, Toast.LENGTH_LONG).show();
+            Navigation.findNavController(requireView()).navigate(R.id.ordersFragment);
+        });
     }
 
     private void showKycRequiredDialog() {
