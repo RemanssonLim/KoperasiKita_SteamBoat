@@ -21,6 +21,14 @@
         android:label="Marketplace Kampus"
         tools:layout="@layout/fragment_marketplace" />
 
+    <!-- KERANJANG -->
+
+    <fragment
+        android:id="@+id/navigation_cart"
+        android:name="com.example.demokoperasikita.ui.cart.CartFragment"
+        android:label="Keranjang"
+        tools:layout="@layout/fragment_cart" />
+
     <!-- DOMPET KOPERASIPAY -->
 
     <fragment

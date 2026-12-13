@@ -109,9 +109,9 @@ public class MainActivity extends AppCompatActivity {
 
                         R.id.navigation_marketplace,
 
-                        R.id.navigation_wallet,
+                        R.id.navigation_cart,
 
-                        R.id.navigation_loans,
+                        R.id.navigation_wallet,
 
                         R.id.navigation_profile
 
@@ -138,6 +138,35 @@ public class MainActivity extends AppCompatActivity {
                         R.color.kk_bottom_nav_indicator
                 )
         );
+
+        // =====================================
+        // BADGE KERANJANG
+        // =====================================
+
+        com.example.demokoperasikita.repository.KoperasiDemoRepository
+                .getInstance()
+                .getCart()
+                .observe(this, items -> {
+
+                    int jumlah = 0;
+
+                    if (items != null) {
+                        for (com.example.demokoperasikita.model.CartItem item : items) {
+                            jumlah += item.getJumlah();
+                        }
+                    }
+
+                    com.google.android.material.badge.BadgeDrawable badge =
+                            bottomNavigationView.getOrCreateBadge(
+                                    R.id.navigation_cart
+                            );
+
+                    badge.setVisible(jumlah > 0);
+                    badge.setNumber(jumlah);
+                    badge.setBackgroundColor(
+                            ContextCompat.getColor(this, R.color.kk_error)
+                    );
+                });
 
         // =====================================
         // SUBTITLE TOOLBAR

@@ -29,6 +29,8 @@ public class MarketplaceAdapter extends
     public interface OnItemClickListener {
 
         void onItemClick(MarketplaceItem item);
+
+        void onCartClick(MarketplaceItem item);
     }
 
     private final List<MarketplaceItem> items =
@@ -204,29 +206,47 @@ public class MarketplaceAdapter extends
 
         if (isRental) {
 
-            priceText += "\n/ "
+            priceText += " / "
                     + rentalUnit.toLowerCase(
                     Locale.ROOT
             );
 
             holder.btnBuy.setText(
-                    "Sewa Sekarang"
+                    "Sewa"
             );
 
         } else {
 
             holder.btnBuy.setText(
-                    "Beli Sekarang"
+                    "Beli"
             );
         }
 
         holder.tvPrice.setText(priceText);
+        holder.tvStock.setText(
+                "Stok " + Math.max(0, item.getStock())
+        );
 
         // CLICK TOMBOL BELI
 
         holder.btnBuy.setOnClickListener(
                 v -> dispatchItemClick(holder)
         );
+
+        holder.btnAddCart.setOnClickListener(v -> {
+
+            int cartPosition =
+                    holder.getBindingAdapterPosition();
+
+            if (cartPosition == RecyclerView.NO_POSITION
+                    || cartPosition >= items.size()) {
+                return;
+            }
+
+            if (listener != null) {
+                listener.onCartClick(items.get(cartPosition));
+            }
+        });
 
         // CLICK SELURUH CARD
 
@@ -386,8 +406,10 @@ public class MarketplaceAdapter extends
         TextView tvDescription;
         TextView tvPrice;
         TextView tvSeller;
+        TextView tvStock;
 
         MaterialButton btnBuy;
+        MaterialButton btnAddCart;
 
         public ViewHolder(
                 @NonNull View itemView
@@ -435,9 +457,19 @@ public class MarketplaceAdapter extends
                             R.id.tvSeller
                     );
 
+            tvStock =
+                    itemView.findViewById(
+                            R.id.tvStock
+                    );
+
             btnBuy =
                     itemView.findViewById(
                             R.id.btnBuy
+                    );
+
+            btnAddCart =
+                    itemView.findViewById(
+                            R.id.btnAddCart
                     );
         }
     }

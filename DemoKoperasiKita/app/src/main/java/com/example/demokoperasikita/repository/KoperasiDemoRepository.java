@@ -5,6 +5,7 @@ import androidx.lifecycle.MutableLiveData;
 
 import com.example.demokoperasikita.KoperasiApp;
 import com.example.demokoperasikita.model.AppNotification;
+import com.example.demokoperasikita.model.CartItem;
 import com.example.demokoperasikita.model.CooperativePool;
 import com.example.demokoperasikita.model.Loan;
 import com.example.demokoperasikita.model.MarketplaceItem;
@@ -39,6 +40,8 @@ public class KoperasiDemoRepository {
     private final MutableLiveData<List<MarketplaceItem>> marketplaceItems =
             new MutableLiveData<>(new ArrayList<>());
     private final MutableLiveData<List<Order>> orders =
+            new MutableLiveData<>(new ArrayList<>());
+    private final MutableLiveData<List<CartItem>> cart =
             new MutableLiveData<>(new ArrayList<>());
     private final MutableLiveData<List<Loan>> loans =
             new MutableLiveData<>(new ArrayList<>());
@@ -104,6 +107,7 @@ public class KoperasiDemoRepository {
     public LiveData<User> getCurrentUser() { return currentUser; }
     public LiveData<List<MarketplaceItem>> getMarketplaceItems() { return marketplaceItems; }
     public LiveData<List<Order>> getOrders() { return orders; }
+    public LiveData<List<CartItem>> getCart() { return cart; }
     public LiveData<List<Loan>> getLoans() { return loans; }
     public LiveData<List<Mutation>> getMutations() { return mutations; }
     public LiveData<CooperativePool> getCooperativePool() { return cooperativePool; }
@@ -189,6 +193,7 @@ public class KoperasiDemoRepository {
 
         currentUser.postValue(null);
         marketplaceItems.postValue(new ArrayList<>());
+        cart.postValue(new ArrayList<>());
         orders.postValue(new ArrayList<>());
         loans.postValue(new ArrayList<>());
         mutations.postValue(new ArrayList<>());
@@ -249,6 +254,8 @@ public class KoperasiDemoRepository {
     private void applyBootstrap(JSONObject body) {
         JSONObject profile = body.optJSONObject("profile");
         JSONObject wallet = body.optJSONObject("wallet");
+
+        applyCart(body.optJSONObject("cart"));
 
         if (profile != null && wallet != null) {
             User user = new User(
@@ -494,6 +501,145 @@ public class KoperasiDemoRepository {
                 body.optDouble("totalPinjamanAktif", 0),
                 body.optDouble("pendapatanAdmin", 0)
         ));
+    }
+
+    // ==========================================
+    // KERANJANG
+    // ==========================================
+
+    private void applyCart(JSONObject body) {
+        List<CartItem> list = new ArrayList<>();
+
+        if (body != null) {
+            JSONArray rows = body.optJSONArray("items");
+
+            if (rows != null) {
+                for (int i = 0; i < rows.length(); i++) {
+                    JSONObject row = rows.optJSONObject(i);
+
+                    if (row == null) continue;
+
+                    CartItem item = new CartItem();
+                    item.setId(row.optString("id", ""));
+                    item.setProdukId(row.optString("produkId", ""));
+                    item.setNama(row.optString("nama", "Produk"));
+                    item.setHarga(row.optDouble("harga", 0));
+                    item.setStok(row.optInt("stok", 0));
+                    item.setGambarUrl(row.optString("gambarUrl", ""));
+                    item.setKategori(row.optString("kategori", "Lainnya"));
+                    item.setLapakId(row.optString("lapakId", ""));
+                    item.setLapak(row.optString("lapak", ""));
+                    item.setPenjual(row.optString("penjual", ""));
+                    item.setJumlah(row.optInt("jumlah", 1));
+                    item.setSubtotal(row.optDouble("subtotal", 0));
+                    list.add(item);
+                }
+            }
+        }
+
+        cart.postValue(list);
+    }
+
+    public void addToCart(String produkId, int jumlah, ResultCallback callback) {
+        JSONObject body = new JSONObject();
+
+        try {
+            body.put("produkId", produkId);
+            body.put("jumlah", Math.max(1, jumlah));
+        } catch (Exception ignored) {
+        }
+
+        api.post("/api/v2/student/cart", body, result -> {
+            if (!result.isSuccess()) {
+                callback.onDone(result.error(), null);
+                return;
+            }
+
+            applyCart(result.body);
+            callback.onDone(null, "Ditambahkan ke keranjang.");
+        });
+    }
+
+    public void updateCartQty(String cartId, int jumlah, ResultCallback callback) {
+        JSONObject body = new JSONObject();
+
+        try {
+            body.put("jumlah", Math.max(1, jumlah));
+        } catch (Exception ignored) {
+        }
+
+        api.put("/api/v2/student/cart/" + cartId, body, result -> {
+            if (!result.isSuccess()) {
+                callback.onDone(result.error(), null);
+                return;
+            }
+
+            applyCart(result.body);
+            callback.onDone(null, null);
+        });
+    }
+
+    public void removeCartItem(String cartId, ResultCallback callback) {
+        api.delete("/api/v2/student/cart/" + cartId, result -> {
+            if (!result.isSuccess()) {
+                callback.onDone(result.error(), null);
+                return;
+            }
+
+            applyCart(result.body);
+            callback.onDone(null, "Item dihapus dari keranjang.");
+        });
+    }
+
+    public void checkoutAllCart(String metode, ResultCallback callback) {
+        JSONObject body = new JSONObject();
+
+        try {
+            body.put("metode", "qris".equalsIgnoreCase(metode) ? "qris" : "koperasipay");
+        } catch (Exception ignored) {
+        }
+
+        boolean qris = "qris".equalsIgnoreCase(metode);
+
+        api.post("/api/v2/student/orders/checkout-all", body, result -> {
+            if (!result.isSuccess()) {
+                callback.onDone(result.error(), null);
+                return;
+            }
+
+            loadDashboard((error, info) -> callback.onDone(
+                    error,
+                    qris
+                            ? "Pesanan dibuat. Selesaikan pembayaran QRIS di halaman Pesanan."
+                            : "Checkout berhasil dibayar dari KoperasiPay."
+            ));
+        });
+    }
+
+    public void checkoutLapakCart(String lapakId, String metode, ResultCallback callback) {
+        JSONObject body = new JSONObject();
+
+        try {
+            body.put("lapakId", lapakId);
+            body.put("metode", "qris".equalsIgnoreCase(metode) ? "qris" : "koperasipay");
+        } catch (Exception ignored) {
+        }
+
+        boolean qris = "qris".equalsIgnoreCase(metode);
+
+        api.post("/api/v2/student/orders/checkout", body, result -> {
+            if (!result.isSuccess()) {
+                callback.onDone(result.error(), null);
+                return;
+            }
+
+            loadDashboard((error, info) -> callback.onDone(
+                    error,
+                    qris
+                            ? "Pesanan dibuat. Selesaikan pembayaran QRIS di halaman Pesanan."
+                            : "Checkout berhasil dibayar dari KoperasiPay."
+            ));
+        });
     }
 
     // ==========================================
