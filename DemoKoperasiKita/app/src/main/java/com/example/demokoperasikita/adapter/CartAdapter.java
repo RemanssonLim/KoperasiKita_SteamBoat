@@ -17,16 +17,22 @@ import com.example.demokoperasikita.utils.ImageLoader;
 import com.google.android.material.button.MaterialButton;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
-public class CartAdapter extends RecyclerView.Adapter<CartAdapter.ViewHolder> {
+public class CartAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
 
     public interface OnCartActionListener {
         void onQtyChange(CartItem item, int jumlah);
         void onRemove(CartItem item);
+        void onCheckoutLapak(String lapakId, String lapakName);
     }
 
-    private final List<CartItem> items = new ArrayList<>();
+    private static final int TYPE_HEADER = 1;
+    private static final int TYPE_ITEM = 2;
+
+    private final List<Object> rows = new ArrayList<>();
     private final OnCartActionListener listener;
 
     public CartAdapter(OnCartActionListener listener) {
@@ -34,55 +40,115 @@ public class CartAdapter extends RecyclerView.Adapter<CartAdapter.ViewHolder> {
     }
 
     public void setItems(List<CartItem> data) {
-        items.clear();
+        rows.clear();
 
         if (data != null) {
+            Map<String, List<CartItem>> grup = new LinkedHashMap<>();
+
             for (CartItem item : data) {
-                if (item != null) items.add(item);
+                if (item == null) continue;
+
+                String key = item.getLapakId() == null || item.getLapakId().isEmpty()
+                        ? (item.getLapak() == null ? "lainnya" : item.getLapak())
+                        : item.getLapakId();
+
+                grup.computeIfAbsent(key, k -> new ArrayList<>()).add(item);
+            }
+
+            for (List<CartItem> items : grup.values()) {
+                rows.add(new Group(items));
+                rows.addAll(items);
             }
         }
 
         notifyDataSetChanged();
     }
 
+    @Override
+    public int getItemViewType(int position) {
+        return rows.get(position) instanceof Group ? TYPE_HEADER : TYPE_ITEM;
+    }
+
     @NonNull
     @Override
-    public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+    public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        if (viewType == TYPE_HEADER) {
+            View view = LayoutInflater.from(parent.getContext())
+                    .inflate(R.layout.item_cart_group, parent, false);
+            return new GroupHolder(view);
+        }
+
         View view = LayoutInflater.from(parent.getContext())
                 .inflate(R.layout.item_cart, parent, false);
-        return new ViewHolder(view);
+        return new ItemHolder(view);
     }
 
     @Override
-    public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
-        CartItem item = items.get(position);
+    public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
+        Object row = rows.get(position);
 
+        if (holder instanceof GroupHolder && row instanceof Group) {
+            bindGroup((GroupHolder) holder, (Group) row);
+        } else if (holder instanceof ItemHolder && row instanceof CartItem) {
+            bindItem((ItemHolder) holder, (CartItem) row);
+        }
+    }
+
+    private void bindGroup(GroupHolder holder, Group group) {
+        CartItem first = group.items.get(0);
+        int jumlah = 0;
+        double total = 0;
+
+        for (CartItem item : group.items) {
+            jumlah += item.getJumlah();
+            total += item.getSubtotal();
+        }
+
+        holder.tvLapak.setText(safe(first.getLapak(), "Lapak"));
+        holder.tvInfo.setText(group.items.size() + " produk · "
+                + KoperasiDemoRepository.formatRupiah(total));
+
+        final int jumlahFinal = jumlah;
+
+        holder.btnCheckout.setEnabled(jumlahFinal > 0);
+        holder.btnCheckout.setAlpha(jumlahFinal > 0 ? 1f : 0.4f);
+        holder.btnCheckout.setOnClickListener(v -> {
+            if (listener != null) {
+                listener.onCheckoutLapak(first.getLapakId(), first.getLapak());
+            }
+        });
+    }
+
+    private void bindItem(ItemHolder holder, CartItem item) {
         String gambar = item.getGambarUrl();
 
         if (gambar != null && !gambar.trim().isEmpty()) {
             holder.ivPhoto.setVisibility(View.VISIBLE);
-            holder.ivFallback.setVisibility(View.GONE);
-            ImageLoader.load(holder.ivPhoto, gambar);
+            ImageLoader.load(holder.ivPhoto, gambar, holder.ivFallback);
         } else {
             holder.ivPhoto.setVisibility(View.GONE);
+            holder.ivPhoto.setImageDrawable(null);
             holder.ivFallback.setVisibility(View.VISIBLE);
         }
 
         holder.tvName.setText(safe(item.getNama(), "Produk"));
-        holder.tvSeller.setText(
-                safe(item.getLapak(), "Lapak") + " · " + safe(item.getPenjual(), "Penjual"));
+        holder.tvSeller.setText(safe(item.getPenjual(), "Penjual"));
         holder.tvPrice.setText(KoperasiDemoRepository.formatRupiah(item.getHarga()));
         holder.tvQty.setText(String.valueOf(item.getJumlah()));
         holder.tvSubtotal.setText(KoperasiDemoRepository.formatRupiah(item.getSubtotal()));
 
+        holder.tvQty.setTextColor(
+                item.getJumlah() == 0
+                        ? holder.itemView.getContext().getResources().getColor(R.color.kk_placeholder, null)
+                        : holder.itemView.getContext().getResources().getColor(R.color.kk_text_primary, null)
+        );
+
         holder.btnMinus.setOnClickListener(v -> {
-            if (listener == null) return;
-            listener.onQtyChange(item, item.getJumlah() - 1);
+            if (listener != null) listener.onQtyChange(item, Math.max(0, item.getJumlah() - 1));
         });
 
         holder.btnPlus.setOnClickListener(v -> {
-            if (listener == null) return;
-            listener.onQtyChange(item, item.getJumlah() + 1);
+            if (listener != null) listener.onQtyChange(item, item.getJumlah() + 1);
         });
 
         holder.btnRemove.setOnClickListener(v -> {
@@ -96,10 +162,31 @@ public class CartAdapter extends RecyclerView.Adapter<CartAdapter.ViewHolder> {
 
     @Override
     public int getItemCount() {
-        return items.size();
+        return rows.size();
     }
 
-    static class ViewHolder extends RecyclerView.ViewHolder {
+    private static class Group {
+        final List<CartItem> items;
+
+        Group(List<CartItem> items) {
+            this.items = items;
+        }
+    }
+
+    static class GroupHolder extends RecyclerView.ViewHolder {
+        TextView tvLapak;
+        TextView tvInfo;
+        MaterialButton btnCheckout;
+
+        GroupHolder(@NonNull View itemView) {
+            super(itemView);
+            tvLapak = itemView.findViewById(R.id.tvCartGroupLapak);
+            tvInfo = itemView.findViewById(R.id.tvCartGroupInfo);
+            btnCheckout = itemView.findViewById(R.id.btnCheckoutLapak);
+        }
+    }
+
+    static class ItemHolder extends RecyclerView.ViewHolder {
         ImageView ivPhoto;
         ImageView ivFallback;
         TextView tvName;
@@ -112,7 +199,7 @@ public class CartAdapter extends RecyclerView.Adapter<CartAdapter.ViewHolder> {
         MaterialButton btnPlus;
         MaterialButton btnRemove;
 
-        ViewHolder(@NonNull View itemView) {
+        ItemHolder(@NonNull View itemView) {
             super(itemView);
 
             ivPhoto = itemView.findViewById(R.id.ivCartPhoto);

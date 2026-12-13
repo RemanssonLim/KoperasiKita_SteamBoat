@@ -21,6 +21,7 @@ import com.example.demokoperasikita.adapter.OrdersAdapter;
 import com.example.demokoperasikita.model.Order;
 import com.example.demokoperasikita.model.User;
 import com.example.demokoperasikita.repository.KoperasiDemoRepository;
+import com.example.demokoperasikita.utils.Konfirmasi;
 
 import com.google.android.material.chip.ChipGroup;
 
@@ -550,62 +551,23 @@ public class OrdersFragment extends Fragment {
 
         confirmationOpen = true;
 
-        confirmationDialog =
-                new AlertDialog.Builder(requireContext())
-
-                        .setTitle(
-                                order.isGrup()
-                                        ? "Terima Semua Pesanan"
-                                        : "Konfirmasi Pesanan Selesai"
-                        )
-
-                        .setMessage(
-
-                                "Produk: "
-                                        + order.getItemTitle()
-
-                                        + "\nPenjual: "
-                                        + order.getSellerName()
-
-                                        + "\nTotal dana Escrow: "
-                                        + rupiah(confirmedTotal)
-
-                                        + "\n\nPastikan barang atau "
-                                        + "jasa telah diterima "
-                                        + "dengan baik."
-
-                                        + "\n\nSetelah dikonfirmasi, "
-                                        + "dana escrow akan "
-                                        + "diteruskan kepada penjual."
-                        )
-
-                        .setNegativeButton(
-                                "Batal",
-                                null
-                        )
-
-                        .setPositiveButton(
-                                "Konfirmasi",
-                                (dialog, which) ->
-
-                                        completeOrder(
-                                                order,
-                                                confirmedTotal
-                                        )
-                        )
-
-                        .create();
-
-        confirmationDialog.setOnDismissListener(
-                dialog -> {
-
+        Konfirmasi.tampilkan(
+                requireContext(),
+                order.isGrup() ? "Terima semua pesanan?" : "Pesanan sudah diterima?",
+                "Produk: " + order.getItemTitle()
+                        + "\nPenjual: " + order.getSellerName()
+                        + "\nTotal escrow: " + rupiah(confirmedTotal)
+                        + "\n\nDana escrow akan diteruskan kepada penjual.",
+                order.isGrup() ? "Ya, terima semua" : "Ya, diterima",
+                false,
+                () -> {
                     confirmationOpen = false;
-
                     confirmationDialog = null;
+                    completeOrder(order, confirmedTotal);
                 }
         );
 
-        confirmationDialog.show();
+        confirmationOpen = false;
     }
 
     // PROSES PENYELESAIAN PESANAN
@@ -668,11 +630,13 @@ public class OrdersFragment extends Fragment {
                         + " pesanan sekaligus? Dana yang ditahan dikembalikan ke KoperasiPay kamu."
                 : "Batalkan pesanan ini? Dana yang ditahan dikembalikan ke KoperasiPay kamu.";
 
-        new AlertDialog.Builder(requireContext())
-                .setTitle(order.isGrup() ? "Batalkan Semua Pesanan" : "Batalkan Pesanan")
-                .setMessage(pesan)
-                .setNegativeButton("Tidak", null)
-                .setPositiveButton("Ya, batalkan", (dialog, which) -> {
+        Konfirmasi.tampilkan(
+                requireContext(),
+                order.isGrup() ? "Batalkan semua pesanan?" : "Batalkan pesanan?",
+                pesan,
+                "Ya, batalkan",
+                true,
+                () -> {
                     processing = true;
 
                     repository.cancelGroupOrder(order, (error, info) -> {
@@ -687,8 +651,8 @@ public class OrdersFragment extends Fragment {
 
                         showMessage("Pesanan dibatalkan. Dana dikembalikan.");
                     });
-                })
-                .show();
+                }
+        );
     }
 
     // PEMBAYARAN QRIS
@@ -735,31 +699,42 @@ public class OrdersFragment extends Fragment {
                     .setTitle("Pembayaran QRIS")
                     .setView(view)
                     .setNegativeButton("Tutup", null)
-                    .setPositiveButton("Saya Sudah Bayar", null)
                     .create();
 
-            dialog.setOnShowListener(d -> dialog
-                    .getButton(AlertDialog.BUTTON_POSITIVE)
-                    .setOnClickListener(v -> {
-                        v.setEnabled(false);
-                        repository.payOrderQris(order, (payError, info) -> {
-                            qrisOpen = false;
+            android.os.Handler handler =
+                    new android.os.Handler(android.os.Looper.getMainLooper());
 
-                            if (!isAdded()) return;
+            final boolean[] aktif = {true};
 
-                            if (payError != null) {
-                                v.setEnabled(true);
-                                showMessage(payError);
-                                return;
-                            }
+            final Runnable cekPembayaran = new Runnable() {
+                @Override
+                public void run() {
+                    if (!aktif[0] || !isAdded()) return;
 
+                    repository.isOrderPaid(order, (paid, error) -> {
+                        if (!aktif[0] || !isAdded()) return;
+
+                        if (paid) {
+                            aktif[0] = false;
                             dialog.dismiss();
-                            showMessage("Pembayaran QRIS berhasil.");
-                        });
-                    }));
+                            repository.refresh((refreshError, info) -> {});
+                            showMessage("Pembayaran QRIS diterima.");
+                            return;
+                        }
 
-            dialog.setOnDismissListener(d -> qrisOpen = false);
+                        handler.postDelayed(this, 3000);
+                    });
+                }
+            };
+
+            dialog.setOnDismissListener(d -> {
+                aktif[0] = false;
+                handler.removeCallbacks(cekPembayaran);
+                qrisOpen = false;
+            });
+
             dialog.show();
+            handler.postDelayed(cekPembayaran, 2500);
         });
     }
 

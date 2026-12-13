@@ -657,27 +657,20 @@ public class LoansFragment extends Fragment {
         User user = repository.getCurrentUser().getValue();
         boolean saldoCukup = user != null && user.getSaldoAktif() >= total;
 
-        new AlertDialog.Builder(requireContext())
-                .setTitle("Kembalikan Dana Darurat")
-                .setMessage(
-
-                        "Total pengembalian: " + rupiah(total)
-
-                                + "\nSaldo KoperasiPay: "
-                                + rupiah(user != null ? user.getSaldoAktif() : 0)
-
-                                + "\n\nDana akan langsung dipotong dari "
-                                + "saldo KoperasiPay kamu."
-                                + (saldoCukup
-                                ? ""
-                                : "\n\nSaldo belum cukup. Lakukan top-up terlebih dahulu.")
-                )
-                .setNegativeButton("Batal", null)
-                .setPositiveButton(
-                        "Ya, kembalikan",
-                        (dialog, which) -> repayLoan(loan)
-                )
-                .show();
+        com.example.demokoperasikita.utils.Konfirmasi.tampilkan(
+                requireContext(),
+                "Kembalikan Dana Darurat",
+                "Total pengembalian: " + rupiah(total)
+                        + "\nSaldo KoperasiPay: "
+                        + rupiah(user != null ? user.getSaldoAktif() : 0)
+                        + "\n\nDana akan langsung dipotong dari saldo KoperasiPay kamu."
+                        + (saldoCukup
+                        ? ""
+                        : "\n\nSaldo belum cukup. Lakukan top-up terlebih dahulu."),
+                "Ya, kembalikan",
+                false,
+                () -> repayLoan(loan)
+        );
     }
 
     private void repayLoan(Loan loan) {

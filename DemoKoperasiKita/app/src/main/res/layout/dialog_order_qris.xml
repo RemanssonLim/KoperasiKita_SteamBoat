@@ -51,7 +51,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp"
         android:gravity="center"
-        android:text="Pindai QRIS ini dengan aplikasi KoperasiPay, lalu tekan \u201cSaya Sudah Bayar\u201d. Pembayaran QRIS tidak memotong saldo dompet."
+        android:text="Pindai QRIS ini memakai aplikasi KoperasiPay di perangkat lain. Status pesanan diperbarui otomatis setelah pembayaran berhasil."
         android:textColor="@color/kk_text_secondary"
         android:textSize="12sp"
         android:lineSpacingExtra="3dp" />

@@ -205,14 +205,36 @@ public class HomeFragment extends Fragment {
                                 )
                 );
 
-        // BUKA LAPAK
+        // BUKA LAPAK / LAPAK SAYA
 
         view.findViewById(R.id.btnNavStore)
                 .setOnClickListener(v ->
 
                         Navigation.findNavController(view)
                                 .navigate(
-                                        R.id.addItemFragment
+                                        R.id.lapakSayaFragment
+                                )
+                );
+
+        // PESANAN
+
+        view.findViewById(R.id.btnNavOrders)
+                .setOnClickListener(v ->
+
+                        Navigation.findNavController(view)
+                                .navigate(
+                                        R.id.ordersFragment
+                                )
+                );
+
+        // EVENT TENANT
+
+        view.findViewById(R.id.btnNavTenant)
+                .setOnClickListener(v ->
+
+                        Navigation.findNavController(view)
+                                .navigate(
+                                        R.id.navigation_tenant
                                 )
                 );
 
@@ -278,12 +300,12 @@ public class HomeFragment extends Fragment {
                     }
 
                     String catDetail =
-                            "Kategori: " + katLabel;
+                            katLabel + " KoperasiKita";
 
                     if (user.isMahasiswa()) {
 
                         catDetail +=
-                                " • Simpanan Wajib "
+                                " · Simpanan wajib "
                                         + KoperasiDemoRepository
                                         .formatRupiah(
                                                 user.getSimpananWajib()
@@ -292,7 +314,7 @@ public class HomeFragment extends Fragment {
                     } else {
 
                         catDetail +=
-                                " • Bebas Iuran Bulanan";
+                                " · Bebas iuran bulanan";
                     }
 
                     tvUserCategory.setText(catDetail);

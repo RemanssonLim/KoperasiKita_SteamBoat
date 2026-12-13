@@ -113,13 +113,15 @@ public class MarketplaceAdapter extends
 
         if (imagePath != null && !imagePath.trim().isEmpty()) {
             holder.ivMarketPhoto.setVisibility(View.VISIBLE);
-            holder.ivMarketCategoryIcon.setVisibility(View.GONE);
+            holder.ivMarketCategoryIcon.setVisibility(View.VISIBLE);
             com.example.demokoperasikita.utils.ImageLoader.load(
                     holder.ivMarketPhoto,
-                    imagePath
+                    imagePath,
+                    holder.ivMarketCategoryIcon
             );
         } else {
             holder.ivMarketPhoto.setVisibility(View.GONE);
+            holder.ivMarketPhoto.setImageDrawable(null);
             holder.ivMarketCategoryIcon.setVisibility(View.VISIBLE);
         }
 

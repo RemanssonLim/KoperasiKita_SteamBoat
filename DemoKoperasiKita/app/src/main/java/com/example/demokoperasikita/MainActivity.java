@@ -111,6 +111,8 @@ public class MainActivity extends AppCompatActivity {
 
                         R.id.navigation_cart,
 
+                        R.id.navigation_tenant,
+
                         R.id.navigation_wallet,
 
                         R.id.navigation_profile

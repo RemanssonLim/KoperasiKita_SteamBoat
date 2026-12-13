@@ -126,7 +126,7 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Total Pembayaran"
+                android:text="Total Pesanan"
                 android:textColor="@color/kk_teal"
                 android:textSize="12sp" />
 
@@ -144,7 +144,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="Komisi Koperasi: 0%"
+                android:text="Biaya layanan: Rp0"
                 android:textColor="@color/kk_teal"
                 android:textSize="11sp" />
 

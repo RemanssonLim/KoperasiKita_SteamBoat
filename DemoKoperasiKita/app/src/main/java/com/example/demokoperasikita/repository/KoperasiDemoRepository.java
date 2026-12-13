@@ -7,6 +7,8 @@ import com.example.demokoperasikita.KoperasiApp;
 import com.example.demokoperasikita.model.AppNotification;
 import com.example.demokoperasikita.model.CartItem;
 import com.example.demokoperasikita.model.CooperativePool;
+import com.example.demokoperasikita.model.EventItem;
+import com.example.demokoperasikita.model.TenantRegistration;
 import com.example.demokoperasikita.model.Loan;
 import com.example.demokoperasikita.model.MarketplaceItem;
 import com.example.demokoperasikita.model.Mutation;
@@ -43,6 +45,13 @@ public class KoperasiDemoRepository {
             new MutableLiveData<>(new ArrayList<>());
     private final MutableLiveData<List<CartItem>> cart =
             new MutableLiveData<>(new ArrayList<>());
+    private final MutableLiveData<List<MarketplaceItem>> myProducts =
+            new MutableLiveData<>(new ArrayList<>());
+    private final MutableLiveData<List<EventItem>> events =
+            new MutableLiveData<>(new ArrayList<>());
+    private final MutableLiveData<List<TenantRegistration>> eventTenants =
+            new MutableLiveData<>(new ArrayList<>());
+    private volatile String namaLapakSaya = "";
     private final MutableLiveData<List<Loan>> loans =
             new MutableLiveData<>(new ArrayList<>());
     private final MutableLiveData<List<Mutation>> mutations =
@@ -108,6 +117,10 @@ public class KoperasiDemoRepository {
     public LiveData<List<MarketplaceItem>> getMarketplaceItems() { return marketplaceItems; }
     public LiveData<List<Order>> getOrders() { return orders; }
     public LiveData<List<CartItem>> getCart() { return cart; }
+    public LiveData<List<MarketplaceItem>> getMyProducts() { return myProducts; }
+    public LiveData<List<EventItem>> getEvents() { return events; }
+    public LiveData<List<TenantRegistration>> getEventTenants() { return eventTenants; }
+    public String getNamaLapakSaya() { return namaLapakSaya; }
     public LiveData<List<Loan>> getLoans() { return loans; }
     public LiveData<List<Mutation>> getMutations() { return mutations; }
     public LiveData<CooperativePool> getCooperativePool() { return cooperativePool; }
@@ -245,7 +258,13 @@ public class KoperasiDemoRepository {
                         applyPool(poolResult.body);
                     }
 
-                    callback.onDone(null, "Data berhasil dimuat.");
+                    api.get("/api/v2/student/events", eventResult -> {
+                        if (eventResult.isSuccess()) {
+                            applyEvents(eventResult.body);
+                        }
+
+                        callback.onDone(null, "Data berhasil dimuat.");
+                    });
                 });
             });
         });
@@ -278,6 +297,73 @@ public class KoperasiDemoRepository {
             user.setTanggalTerverifikasi(parseIsoTime(profile.optString("tanggalTerverifikasi", "")));
             currentUser.postValue(user);
         }
+
+        /* Produk dan lapak milik sendiri (untuk menu Lapak Saya). */
+        JSONArray lapakRows = body.optJSONArray("lapak");
+
+        if (lapakRows != null && lapakRows.length() > 0) {
+            JSONObject lapak = lapakRows.optJSONObject(0);
+            namaLapakSaya = lapak != null ? lapak.optString("nama", "") : "";
+        } else {
+            namaLapakSaya = "";
+        }
+
+        List<MarketplaceItem> produkSaya = new ArrayList<>();
+        JSONArray productRows = body.optJSONArray("products");
+
+        if (productRows != null) {
+            for (int i = 0; i < productRows.length(); i++) {
+                JSONObject row = productRows.optJSONObject(i);
+
+                if (row == null) continue;
+
+                MarketplaceItem item = new MarketplaceItem(
+                        row.optString("id", ""),
+                        "",
+                        row.optString("lapak", ""),
+                        row.optString("nama", "Produk"),
+                        row.optString("deskripsi", ""),
+                        row.optDouble("harga", 0),
+                        row.optString("kategori", "Lainnya"),
+                        false,
+                        "",
+                        row.optString("gambarUrl", "")
+                );
+
+                item.setStock(row.optInt("stok", 0));
+                item.setLapakId(row.optString("lapakId", ""));
+                produkSaya.add(item);
+            }
+        }
+
+        myProducts.postValue(produkSaya);
+
+        /* Riwayat pendaftaran tenant milik mahasiswa. */
+        List<TenantRegistration> tenantList = new ArrayList<>();
+        JSONArray tenantRows = body.optJSONArray("eventTenants");
+
+        if (tenantRows != null) {
+            for (int i = 0; i < tenantRows.length(); i++) {
+                JSONObject row = tenantRows.optJSONObject(i);
+
+                if (row == null) continue;
+
+                TenantRegistration t = new TenantRegistration();
+                t.setId(row.optLong("id", 0));
+                t.setEvent(row.optString("event", ""));
+                t.setDate(row.optString("date", ""));
+                t.setBoothName(row.optString("boothName", ""));
+                t.setCategory(row.optString("category", ""));
+                t.setProductSummary(row.optString("productSummary", ""));
+                t.setNotes(row.optString("notes", ""));
+                t.setStatus(row.optString("status", "pending"));
+                t.setStatusLabel(row.optString("statusLabel", ""));
+                t.setAdminNote(row.optString("adminNote", ""));
+                tenantList.add(t);
+            }
+        }
+
+        eventTenants.postValue(tenantList);
 
         List<Order> orderList = new ArrayList<>();
         JSONArray orderRows = body.optJSONArray("orders");
@@ -487,6 +573,7 @@ public class KoperasiDemoRepository {
                 );
 
                 item.setStock(row.optInt("stok", 0));
+                item.setLapakId(row.optString("lapakId", ""));
                 items.add(item);
             }
         }
@@ -501,6 +588,121 @@ public class KoperasiDemoRepository {
                 body.optDouble("totalPinjamanAktif", 0),
                 body.optDouble("pendapatanAdmin", 0)
         ));
+    }
+
+    private void applyEvents(JSONObject body) {
+        List<EventItem> list = new ArrayList<>();
+        JSONArray rows = body.optJSONArray("events");
+
+        if (rows != null) {
+            for (int i = 0; i < rows.length(); i++) {
+                JSONObject row = rows.optJSONObject(i);
+
+                if (row == null) continue;
+
+                EventItem event = new EventItem();
+                event.setId(row.optLong("id", 0));
+                event.setTitle(row.optString("title", "Event Kampus"));
+                event.setDescription(row.optString("description", ""));
+                event.setDate(row.optString("date", ""));
+                event.setDateLabel(row.optString("dateLabel", ""));
+                event.setLocation(row.optString("location", ""));
+                event.setQuota(row.optInt("quota", 0));
+                event.setTenantCount(row.optInt("tenantCount", 0));
+                event.setStatus(row.optString("status", ""));
+                list.add(event);
+            }
+        }
+
+        events.postValue(list);
+    }
+
+    public void fetchEvents(ResultCallback callback) {
+        api.get("/api/v2/student/events", result -> {
+            if (!result.isSuccess()) {
+                callback.onDone(result.error(), null);
+                return;
+            }
+
+            applyEvents(result.body);
+            callback.onDone(null, null);
+        });
+    }
+
+    public void registerTenant(
+            long eventId,
+            String boothName,
+            String category,
+            String productSummary,
+            String notes,
+            ResultCallback callback
+    ) {
+        JSONObject body = new JSONObject();
+
+        try {
+            body.put("eventId", eventId);
+            body.put("boothName", boothName);
+            body.put("category", category);
+            body.put("productSummary", productSummary);
+            body.put("notes", notes);
+        } catch (Exception ignored) {
+        }
+
+        api.post("/api/v2/student/event-tenants", body, result -> {
+            if (!result.isSuccess()) {
+                callback.onDone(result.error(), null);
+                return;
+            }
+
+            loadDashboard((error, info) ->
+                    callback.onDone(error, "Pendaftaran tenant terkirim dan menunggu persetujuan."));
+        });
+    }
+
+    public void deleteProduct(String productId, ResultCallback callback) {
+        api.delete("/api/v2/student/products/" + productId, result -> {
+            if (!result.isSuccess()) {
+                callback.onDone(result.error(), null);
+                return;
+            }
+
+            loadDashboard((error, info) ->
+                    callback.onDone(error, "Produk dihapus."));
+        });
+    }
+
+    public void updateProduct(
+            MarketplaceItem item,
+            double harga,
+            int stok,
+            boolean aktif,
+            ResultCallback callback
+    ) {
+        JSONObject body = new JSONObject();
+
+        try {
+            body.put("lapakId", item.getLapakId());
+            body.put("nama", item.getTitle());
+            body.put("deskripsi", item.getDescription());
+            body.put("harga", Math.round(harga));
+            body.put("stok", stok);
+            body.put("kategori", item.getCategory());
+            body.put("gambarUrl", item.getImageUri());
+            body.put("status", aktif ? "Aktif" : "Nonaktif");
+        } catch (Exception ignored) {
+        }
+
+        User user = currentUser.getValue();
+
+        api.put("/api/v2/student/products/" + item.getId(), body, result -> {
+            if (!result.isSuccess()) {
+                callback.onDone(result.error(), null);
+                return;
+            }
+
+            loadDashboard((error, info) ->
+                    callback.onDone(error, "Produk diperbarui."));
+        });
     }
 
     // ==========================================
@@ -964,8 +1166,7 @@ public class KoperasiDemoRepository {
         });
     }
 
-    public void checkOrderStatus(Order order, JsonCallback callback) {
-        if (order == null) {
+    public void checkOrderStatus(Order order, JsonCallback callback) {        if (order == null) {
             callback.onResult(null, "Pesanan tidak ditemukan.");
             return;
         }
@@ -991,6 +1192,85 @@ public class KoperasiDemoRepository {
     /* ==========================================
        PAJAK / IURAN BULANAN
        ========================================== */
+
+    public interface PaidCallback {
+        void onResult(boolean paid, String error);
+    }
+
+    /** Cek apakah pesanan sudah dibayar (untuk QRIS yang dipindai di luar). */
+    public void isOrderPaid(Order order, PaidCallback callback) {
+        if (order == null) {
+            callback.onResult(false, "Pesanan tidak ditemukan.");
+            return;
+        }
+
+        if (order.isGrup()) {
+            api.get("/api/v2/student/orders/grup/" + order.getGrup() + "/qris", result -> {
+                if (result.status == 0) {
+                    callback.onResult(false, result.error());
+                    return;
+                }
+
+                if (result.isSuccess()) {
+                    callback.onResult(false, null);
+                    return;
+                }
+
+                // Grup yang sudah lunas tidak lagi menyediakan QRIS.
+                callback.onResult(true, null);
+            });
+            return;
+        }
+
+        api.get("/api/v2/student/orders/" + order.getId(), result -> {
+            if (!result.isSuccess()) {
+                callback.onResult(false, result.error());
+                return;
+            }
+
+            String status = result.body.optString("status", "pending_payment");
+            callback.onResult(!"pending_payment".equals(status), null);
+        });
+    }
+
+    /** Bayar QRIS hasil pindai (dari kamera/galeri KoperasiPay). */
+    public void payScannedQris(String content, ResultCallback callback) {
+        String qr = content == null ? "" : content.trim();
+        String grup = "";
+        String token = "";
+
+        if (qr.startsWith("KOPERASIKITA-QRIS:")) {
+            try {
+                JSONObject payload = new JSONObject(
+                        qr.substring("KOPERASIKITA-QRIS:".length()));
+                token = payload.optString("order", "");
+            } catch (Exception ignored) {
+            }
+        } else if (qr.contains("/bayar-grup/")) {
+            grup = qr.split("/bayar-grup/")[1].split("[?#]")[0];
+        } else if (qr.contains("/bayar/")) {
+            token = qr.split("/bayar/")[1].split("[?#]")[0];
+        }
+
+        if (grup.isEmpty() && token.isEmpty()) {
+            callback.onDone("QR ini bukan QRIS KoperasiKita.", null);
+            return;
+        }
+
+        String path = !grup.isEmpty()
+                ? "/api/v2/student/orders/grup/" + grup + "/qris/pay"
+                : "/api/v2/student/orders/" + token + "/qris/pay";
+
+        api.post(path, new JSONObject(), result -> {
+            if (!result.isSuccess()) {
+                callback.onDone(result.error(), null);
+                return;
+            }
+
+            loadDashboard((error, info) ->
+                    callback.onDone(error, "Pembayaran QRIS berhasil."));
+        });
+    }
 
     public interface JsonCallback {
         void onResult(JSONObject data, String error);

@@ -484,8 +484,7 @@ CREATE TABLE IF NOT EXISTS `item_keranjang` (
   UNIQUE KEY `uq_keranjang_external` (`id_eksternal`),
   KEY `id_produk` (`id_produk`),
   CONSTRAINT `item_keranjang_ibfk_1` FOREIGN KEY (`id_pengguna`) REFERENCES `pengguna` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT `item_keranjang_ibfk_2` FOREIGN KEY (`id_produk`) REFERENCES `produk_marketplace` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT `item_keranjang_chk_1` CHECK ((`jumlah` > 0))
+  CONSTRAINT `item_keranjang_ibfk_2` FOREIGN KEY (`id_produk`) REFERENCES `produk_marketplace` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 -- 21. Pesanan marketplace dan sewa alat

@@ -40,6 +40,11 @@ public final class ApiClient {
             BuildConfig.API_BASE_URL
     };
 
+    /** Daftar alamat backend untuk pemuat gambar. */
+    public static String[] baseUrls() {
+        return BASE_URLS.clone();
+    }
+
     private static ApiClient instance;
 
     private final ExecutorService executor = Executors.newFixedThreadPool(3);

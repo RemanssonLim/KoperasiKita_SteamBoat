@@ -158,14 +158,16 @@ public class TaxPaywallActivity extends AppCompatActivity {
     }
 
     private void konfirmasiBayarSaldo() {
-        new AlertDialog.Builder(this)
-                .setTitle("Bayar Iuran Bulanan")
-                .setMessage("Potong saldo KoperasiPay sebesar "
+        com.example.demokoperasikita.utils.Konfirmasi.tampilkan(
+                this,
+                "Bayar Iuran Bulanan",
+                "Potong saldo KoperasiPay sebesar "
                         + tvNominal.getText()
-                        + " untuk membuka seluruh menu portal?")
-                .setNegativeButton("Batal", null)
-                .setPositiveButton("Ya, bayar", (dialog, which) -> bayarSaldo())
-                .show();
+                        + " untuk membuka seluruh menu portal?",
+                "Ya, bayar",
+                false,
+                this::bayarSaldo
+        );
     }
 
     private void bayarSaldo() {

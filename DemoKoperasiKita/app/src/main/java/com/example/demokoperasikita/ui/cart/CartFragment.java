@@ -20,6 +20,8 @@ import com.example.demokoperasikita.R;
 import com.example.demokoperasikita.adapter.CartAdapter;
 import com.example.demokoperasikita.model.CartItem;
 import com.example.demokoperasikita.repository.KoperasiDemoRepository;
+import com.example.demokoperasikita.utils.Konfirmasi;
+import com.example.demokoperasikita.utils.PilihPembayaran;
 
 import java.util.List;
 
@@ -72,10 +74,7 @@ public class CartFragment extends Fragment {
             public void onQtyChange(CartItem item, int jumlah) {
                 if (busy) return;
 
-                if (jumlah <= 0) {
-                    konfirmasiHapus(item);
-                    return;
-                }
+                if (jumlah < 0) return;
 
                 if (jumlah > item.getStok()) {
                     Toast.makeText(requireContext(),
@@ -95,6 +94,11 @@ public class CartFragment extends Fragment {
             @Override
             public void onRemove(CartItem item) {
                 konfirmasiHapus(item);
+            }
+
+            @Override
+            public void onCheckoutLapak(String lapakId, String lapakName) {
+                pilihPembayaran(lapakId, lapakName);
             }
         });
 
@@ -151,37 +155,45 @@ public class CartFragment extends Fragment {
     }
 
     private void konfirmasiHapus(CartItem item) {
-        new AlertDialog.Builder(requireContext())
-                .setTitle("Hapus dari keranjang")
-                .setMessage("Hapus " + item.getNama() + " dari keranjang?")
-                .setNegativeButton("Batal", null)
-                .setPositiveButton("Hapus", (dialog, which) ->
-                        repository.removeCartItem(item.getId(), (error, info) -> {
-                            if (error != null && isAdded()) {
-                                Toast.makeText(requireContext(), error, Toast.LENGTH_SHORT).show();
-                            }
-                        }))
-                .show();
+        Konfirmasi.tampilkan(
+                requireContext(),
+                "Hapus item?",
+                item.getNama() + " akan dihapus dari keranjang.",
+                "Ya, hapus",
+                true,
+                () -> repository.removeCartItem(item.getId(), (error, info) -> {
+                    if (error != null && isAdded()) {
+                        Toast.makeText(requireContext(), error, Toast.LENGTH_SHORT).show();
+                    }
+                })
+        );
     }
 
     private void konfirmasiKosongkan() {
-        new AlertDialog.Builder(requireContext())
-                .setTitle("Kosongkan keranjang")
-                .setMessage("Hapus semua produk dari keranjang?")
-                .setNegativeButton("Batal", null)
-                .setPositiveButton("Kosongkan", (dialog, which) -> {
+        Konfirmasi.tampilkan(
+                requireContext(),
+                "Kosongkan keranjang?",
+                "Semua produk akan dihapus dari keranjang.",
+                "Ya, kosongkan",
+                true,
+                () -> {
                     List<CartItem> items = repository.getCart().getValue();
 
                     if (items == null || items.isEmpty()) return;
 
                     for (CartItem item : new java.util.ArrayList<>(items)) {
-                        repository.removeCartItem(item.getId(), (error, info) -> {});
+                        repository.removeCartItem(item.getId(), (error, info) -> {
+                        });
                     }
-                })
-                .show();
+                }
+        );
     }
 
     private void pilihPembayaran() {
+        pilihPembayaran("", "");
+    }
+
+    private void pilihPembayaran(String lapakId, String lapakName) {
         if (busy) return;
 
         List<CartItem> items = repository.getCart().getValue();
@@ -191,20 +203,40 @@ public class CartFragment extends Fragment {
             return;
         }
 
-        new AlertDialog.Builder(requireContext())
-                .setTitle("Checkout Semua")
-                .setMessage("Bayar seluruh produk dari " + hitungLapak(items)
-                        + " lapak dalam satu transaksi?")
-                .setPositiveButton("KoperasiPay", (d, w) -> checkout("koperasipay"))
-                .setNeutralButton("QRIS", (d, w) -> checkout("qris"))
-                .setNegativeButton("Batal", null)
-                .show();
+        int aktif = 0;
+
+        for (CartItem item : items) {
+            if (item.getJumlah() > 0) aktif++;
+        }
+
+        if (aktif == 0) {
+            Toast.makeText(requireContext(),
+                    "Jumlah semua produk masih 0. Tambahkan jumlah dulu.",
+                    Toast.LENGTH_LONG).show();
+            return;
+        }
+
+        boolean satuan = lapakId != null && !lapakId.isEmpty();
+        String judul = satuan
+                ? "Checkout " + (lapakName == null || lapakName.isEmpty() ? "lapak ini" : lapakName)
+                : "Checkout Semua";
+
+        String pesan = satuan
+                ? "Bayar produk dari lapak ini saja. Produk lapak lain tetap di keranjang."
+                : "Bayar seluruh produk dari " + hitungLapak(items) + " lapak dalam satu transaksi?";
+
+        PilihPembayaran.tampilkan(
+                requireContext(),
+                judul,
+                pesan,
+                metode -> checkout(satuan, lapakId, metode)
+        );
     }
 
-    private void checkout(String metode) {
+    private void checkout(boolean satuan, String lapakId, String metode) {
         busy = true;
 
-        repository.checkoutAllCart(metode, (error, info) -> {
+        KoperasiDemoRepository.ResultCallback callback = (error, info) -> {
             busy = false;
 
             if (!isAdded()) return;
@@ -219,6 +251,12 @@ public class CartFragment extends Fragment {
             if (getView() != null) {
                 Navigation.findNavController(getView()).navigate(R.id.ordersFragment);
             }
-        });
+        };
+
+        if (satuan) {
+            repository.checkoutLapakCart(lapakId, metode, callback);
+        } else {
+            repository.checkoutAllCart(metode, callback);
+        }
     }
 }

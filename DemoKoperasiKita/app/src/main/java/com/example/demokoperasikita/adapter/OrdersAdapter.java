@@ -167,15 +167,14 @@ public class OrdersAdapter extends
                 });
             }
         } else {
-            holder.tvOrderStatus.setText(
-                    order.isGrup() ? "Dana Tertahan" : "Dana Tertahan");
+            holder.tvOrderStatus.setText("Diproses");
             holder.tvOrderStatus.setBackgroundResource(R.drawable.bg_badge_yellow);
             holder.tvOrderStatus.setTextColor(ContextCompat.getColor(
                     holder.itemView.getContext(), R.color.kk_pending));
             holder.tvOrderEscrowInfo.setText(
                     isBuyer
-                            ? "Dana ditahan di escrow. Tekan Diterima setelah pesanan diterima."
-                            : "Menunggu konfirmasi penyelesaian dari pembeli.");
+                            ? "Dana ditahan dengan aman. Tekan Diterima setelah pesanan sampai."
+                            : "Menunggu pembeli mengonfirmasi pesanan.");
             holder.tvOrderEscrowInfo.setTextColor(ContextCompat.getColor(
                     holder.itemView.getContext(), R.color.kk_teal));
 

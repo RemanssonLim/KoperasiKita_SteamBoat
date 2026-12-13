@@ -29,7 +29,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="Dana Pesanan Tertahan"
+                android:text="Dana Ditahan"
                 android:textColor="@color/kk_purple_soft"
                 android:textSize="13sp" />
 
@@ -57,7 +57,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
-            android:text="Total dana tertahan dari daftar pesanan."
+            android:text="Dana pesananmu aman sampai kamu menekan Diterima."
             android:textColor="@color/kk_purple_soft"
             android:textSize="11sp" />
 
@@ -154,7 +154,7 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Sistem Rekber Escrow"
+                android:text="Perlindungan Pembeli"
                 android:textColor="@color/kk_teal"
                 android:textSize="14sp"
                 android:textStyle="bold" />
@@ -163,7 +163,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="Konfirmasi pesanan selesai setelah barang atau jasa diterima dengan baik."
+                android:text="Dana diteruskan ke penjual hanya setelah kamu menerima pesanan."
                 android:textColor="@color/kk_teal"
                 android:textSize="11sp"
                 android:lineSpacingExtra="3dp" />

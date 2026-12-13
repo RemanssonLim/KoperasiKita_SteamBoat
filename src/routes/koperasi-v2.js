@@ -2363,7 +2363,7 @@ router.put("/student/cart/:id", requireStudent, async (req, res, next) => {
   try {
     const jumlah = Number(req.body?.jumlah);
 
-    if (!Number.isInteger(jumlah) || jumlah <= 0) {
+    if (!Number.isInteger(jumlah) || jumlah < 0) {
       return res.status(400).json({ error: "Jumlah keranjang tidak valid." });
     }
 
@@ -2441,6 +2441,17 @@ router.post("/student/orders/checkout", requireStudent, async (req, res, next) =
     if (!group) {
       return res.status(400).json({
         error: "Pilih salah satu lapak untuk checkout. Satu pesanan hanya untuk satu lapak.",
+      });
+    }
+
+    group = {
+      ...group,
+      items: group.items.filter((item) => Number(item.jumlah) > 0),
+    };
+
+    if (group.items.length === 0) {
+      return res.status(400).json({
+        error: "Jumlah produk pada lapak ini masih 0. Tambahkan jumlah terlebih dahulu.",
       });
     }
 
@@ -2620,6 +2631,23 @@ router.post("/student/orders/checkout-all", requireStudent, async (req, res, nex
       return res.status(400).json({ error: "Keranjang masih kosong." });
     }
 
+    const itemsAktif = keranjang.items.filter(
+      (item) => Number(item.jumlah) > 0
+    );
+
+    if (itemsAktif.length === 0) {
+      return res.status(400).json({
+        error: "Semua jumlah produk di keranjang masih 0. Tambahkan jumlah terlebih dahulu.",
+      });
+    }
+
+    const groupsAktif = keranjang.groups
+      .map((group) => ({
+        ...group,
+        items: group.items.filter((item) => Number(item.jumlah) > 0),
+      }))
+      .filter((group) => group.items.length > 0);
+
     const metode = ["qris", "koperasipay"].includes(body.metode)
       ? body.metode
       : "transfer";
@@ -2628,7 +2656,7 @@ router.post("/student/orders/checkout-all", requireStudent, async (req, res, nex
 
     await connection.beginTransaction();
 
-    const produkIds = keranjang.items.map((item) => item.produkId);
+    const produkIds = itemsAktif.map((item) => item.produkId);
     const [produkRows] = await connection.query(
       `SELECT id, id_eksternal, id_penjual, nama_produk, harga, stok, status
          FROM produk_marketplace
@@ -2644,7 +2672,7 @@ router.post("/student/orders/checkout-all", requireStudent, async (req, res, nex
 
     const produkMap = new Map(produkRows.map((row) => [row.id_eksternal, row]));
 
-    for (const item of keranjang.items) {
+    for (const item of itemsAktif) {
       const produk = produkMap.get(item.produkId);
 
       if (!produk || produk.status !== "AKTIF") {
@@ -2668,7 +2696,7 @@ router.post("/student/orders/checkout-all", requireStudent, async (req, res, nex
     const created = [];
     let totalAll = 0;
 
-    for (const group of keranjang.groups) {
+    for (const group of groupsAktif) {
       let total = 0;
       let idPenjual = null;
 
