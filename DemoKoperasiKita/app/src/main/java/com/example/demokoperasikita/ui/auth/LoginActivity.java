@@ -942,16 +942,14 @@ public class LoginActivity extends AppCompatActivity {
 
                 "BR-01, BR-02, BR-03",
 
-                "• Pendaftaran awal berstatus BELUM_VERIF. "
-                        + "Pembelian, Top-Up, dan Pinjaman "
-                        + "memerlukan Verifikasi KYC."
+                "Pendaftaran mahasiswa memakai NIM dan email kampus. "
+                        + "Pengurus memverifikasi data keanggotaan sebelum akun aktif."
 
-                        + "\n\n• Mahasiswa wajib mengunggah NIK, "
-                        + "Foto KTP, NIM, Foto KTM, dan Bukti "
-                        + "Transfer Jaminan awal Rp25.000."
+                        + "\n\nAkun yang sudah aktif dapat menggunakan "
+                        + "KoperasiPay, marketplace, dan layanan koperasi lainnya."
 
-                        + "\n\n• Dosen & Umum wajib NIK, "
-                        + "Foto KTP, dan Bukti Jaminan Rp25.000."
+                        + "\n\nData keanggotaan dikelola oleh pengurus koperasi "
+                        + "melalui panel admin."
         );
 
         // =====================================
