@@ -40,6 +40,21 @@
                 app:tint="@color/kk_teal" />
 
             <TextView
+                android:id="@+id/tvOwnBadge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="top|end"
+                android:layout_margin="8dp"
+                android:background="@drawable/bg_badge_green"
+                android:paddingHorizontal="8dp"
+                android:paddingVertical="3dp"
+                android:text="Produk Anda"
+                android:textColor="@color/status_green"
+                android:textSize="8sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
+
+            <TextView
                 android:id="@+id/tvFestivalBadge"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"

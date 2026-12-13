@@ -8,6 +8,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -70,6 +71,12 @@ public class MarketplaceFragment extends Fragment {
             public void onCartClick(MarketplaceItem item) {
                 tambahKeKeranjang(item);
             }
+
+            @Override
+            public void onManageClick(MarketplaceItem item) {
+                Navigation.findNavController(requireView())
+                        .navigate(R.id.lapakSayaFragment);
+            }
         });
         rvMarketplace.setAdapter(adapter);
 
@@ -91,10 +98,9 @@ public class MarketplaceFragment extends Fragment {
 
         ChipGroup chipGroup = view.findViewById(R.id.chipGroupCategory);
         chipGroup.setOnCheckedStateChangeListener((group, checkedIds) -> {
-            if (checkedIds.contains(R.id.chipProduk)) selectedCategory = "Produk & Makanan Harian";
-            else if (checkedIds.contains(R.id.chipJasa)) selectedCategory = "Jasa & Skill";
-            else if (checkedIds.contains(R.id.chipPreloved)) selectedCategory = "Barang Bekas (Preloved)";
-            else if (checkedIds.contains(R.id.chipRental)) selectedCategory = "Sewa Alat (P2P Rental)";
+            if (checkedIds.contains(R.id.chipProduk)) selectedCategory = "Kuliner";
+            else if (checkedIds.contains(R.id.chipJasa)) selectedCategory = "Jasa";
+            else if (checkedIds.contains(R.id.chipRental)) selectedCategory = "Sewa";
             else selectedCategory = "Semua";
 
             filterAndRenderItems();
@@ -141,7 +147,7 @@ public class MarketplaceFragment extends Fragment {
 
         for (MarketplaceItem item : allItems) {
             boolean cocokKategori = "Semua".equals(selectedCategory)
-                    || selectedCategory.equalsIgnoreCase(item.getCategory());
+                    || selectedCategory.equalsIgnoreCase(kategoriTampil(item));
 
             if (!cocokKategori) continue;
 
@@ -158,9 +164,44 @@ public class MarketplaceFragment extends Fragment {
 
         adapter.setItems(filtered);
 
+        java.util.Set<String> own = new java.util.HashSet<>();
+
+        for (MarketplaceItem item : allItems) {
+            if (repository.isLapakSaya(item.getLapakId())) {
+                own.add(item.getLapakId());
+            }
+        }
+
+        adapter.setOwnLapakIds(own);
+
         if (layoutEmpty != null) {
             layoutEmpty.setVisibility(filtered.isEmpty() ? View.VISIBLE : View.GONE);
         }
+    }
+
+    /** Kategori ringkas yang dipakai chip di aplikasi. */
+    private String kategoriTampil(MarketplaceItem item) {
+        String nama = item.getTitle() == null ? "" : item.getTitle().toLowerCase();
+        String kategori = item.getCategory() == null ? "" : item.getCategory().toLowerCase();
+
+        if (nama.contains("bunga") || nama.contains("buket")
+                || nama.contains("bouquet") || nama.contains("wisuda")
+                || kategori.contains("sewa")) {
+            return "Sewa";
+        }
+
+        if (nama.contains("fotokopi") || nama.contains("foto kopi")
+                || nama.contains("print") || nama.contains("cetak")
+                || kategori.contains("jasa")) {
+            return "Jasa";
+        }
+
+        if (kategori.contains("makan") || kategori.contains("minum")
+                || kategori.contains("kuliner") || kategori.contains("produk")) {
+            return "Kuliner";
+        }
+
+        return "Lainnya";
     }
 
     private void tambahKeKeranjang(MarketplaceItem item) {
@@ -219,39 +260,149 @@ public class MarketplaceFragment extends Fragment {
     }
 
     private void showCheckoutConfirmDialog(MarketplaceItem item, int rentalDuration) {
+        new AlertDialog.Builder(requireContext())
+                .setTitle("Metode Pengambilan")
+                .setItems(new String[]{
+                        "Ambil di lapak (Gedung A)",
+                        "COD / ketemuan"
+                }, (dialog, which) -> {
+                    if (which == 0) {
+                        showPaymentDialog(
+                                item,
+                                rentalDuration,
+                                "Ambil di lapak",
+                                "Gedung A",
+                                "08:00 - 16:00"
+                        );
+                    } else {
+                        mintaDetailCod(item, rentalDuration);
+                    }
+                })
+                .setNegativeButton("Batal", null)
+                .show();
+    }
+
+    private void mintaDetailCod(MarketplaceItem item, int rentalDuration) {
+        LinearLayout container = new LinearLayout(requireContext());
+        container.setOrientation(LinearLayout.VERTICAL);
+
+        int pad = (int) (20 * getResources().getDisplayMetrics().density);
+        container.setPadding(pad, pad / 2, pad, 0);
+
+        EditText etLokasi = new EditText(requireContext());
+        etLokasi.setHint("Lokasi ketemuan (contoh: Gazebo Teknik)");
+        etLokasi.setInputType(InputType.TYPE_CLASS_TEXT);
+        container.addView(etLokasi);
+
+        EditText etJam = new EditText(requireContext());
+        etJam.setHint("Jam ketemuan (08:00 - 16:00)");
+        etJam.setInputType(InputType.TYPE_CLASS_DATETIME);
+        container.addView(etJam);
+
+        AlertDialog dialog = new AlertDialog.Builder(requireContext())
+                .setTitle("Detail COD")
+                .setMessage("Isi lokasi dan jam ketemuan. Jam operasional 08:00 - 16:00.")
+                .setView(container)
+                .setPositiveButton("Lanjut", null)
+                .setNegativeButton("Batal", null)
+                .create();
+
+        dialog.setOnShowListener(ignored -> dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+                .setOnClickListener(v -> {
+                    String lokasi = etLokasi.getText().toString().trim();
+                    String jam = etJam.getText().toString().trim();
+
+                    if (lokasi.isEmpty()) {
+                        etLokasi.setError("Lokasi wajib diisi");
+                        etLokasi.requestFocus();
+                        return;
+                    }
+
+                    if (!jam.matches("^([01]?\\d|2[0-3]):[0-5]\\d$")) {
+                        etJam.setError("Format jam HH:MM");
+                        etJam.requestFocus();
+                        return;
+                    }
+
+                    int menit = Integer.parseInt(jam.split(":")[0]) * 60
+                            + Integer.parseInt(jam.split(":")[1]);
+
+                    if (menit < 8 * 60 || menit > 16 * 60) {
+                        etJam.setError("Jam harus antara 08:00 dan 16:00");
+                        etJam.requestFocus();
+                        return;
+                    }
+
+                    dialog.dismiss();
+                    showPaymentDialog(
+                            item,
+                            rentalDuration,
+                            "COD / ketemuan",
+                            lokasi,
+                            jam
+                    );
+                }));
+
+        dialog.show();
+    }
+
+    private void showPaymentDialog(
+            MarketplaceItem item,
+            int rentalDuration,
+            String pengambilan,
+            String lokasi,
+            String jam
+    ) {
         int qty = (rentalDuration > 0) ? rentalDuration : 1;
         double totalPrice = item.getPrice() * qty;
 
-        String msg = "Rincian Transaksi Marketplace:\n" +
-                "• Item: " + item.getTitle() + "\n" +
-                "• Penjual: " + item.getSellerName() + "\n" +
-                "• Total Bayar: " + KoperasiDemoRepository.formatRupiah(totalPrice) + "\n" +
-                "• Komisi Koperasi: 0%\n\n" +
-                "Dana pembayaran ditahan di escrow KoperasiKita dan diteruskan ke penjual setelah kamu menekan \"Diterima\".";
+        String msg = "Rincian Transaksi Marketplace:\n"
+                + "Item: " + item.getTitle() + "\n"
+                + "Penjual: " + item.getSellerName() + "\n"
+                + "Total Bayar: " + KoperasiDemoRepository.formatRupiah(totalPrice) + "\n"
+                + "Pengambilan: " + pengambilan + "\n"
+                + "Lokasi: " + lokasi + "\n"
+                + "Jam: " + jam + "\n\n"
+                + "Dana ditahan di escrow sampai kamu menekan Diterima.";
 
         new AlertDialog.Builder(requireContext())
                 .setTitle("Konfirmasi Checkout")
                 .setMessage(msg)
                 .setPositiveButton("KoperasiPay", (dialog, which) ->
-                        checkout(item, rentalDuration, "koperasipay"))
+                        checkout(item, rentalDuration, "koperasipay", pengambilan, lokasi, jam))
                 .setNeutralButton("QRIS", (dialog, which) ->
-                        checkout(item, rentalDuration, "qris"))
+                        checkout(item, rentalDuration, "qris", pengambilan, lokasi, jam))
                 .setNegativeButton("Batal", null)
                 .show();
     }
 
-    private void checkout(MarketplaceItem item, int quantity, String metode) {
-        repository.buyMarketplaceItem(item, quantity, metode, (error, info) -> {
-            if (!isAdded()) return;
+    private void checkout(
+            MarketplaceItem item,
+            int quantity,
+            String metode,
+            String pengambilan,
+            String lokasi,
+            String jam
+    ) {
+        repository.buyMarketplaceItem(
+                item,
+                quantity,
+                metode,
+                pengambilan,
+                lokasi,
+                jam,
+                (error, info) -> {
+                    if (!isAdded()) return;
 
-            if (error != null) {
-                Toast.makeText(requireContext(), error, Toast.LENGTH_LONG).show();
-                return;
-            }
+                    if (error != null) {
+                        Toast.makeText(requireContext(), error, Toast.LENGTH_LONG).show();
+                        return;
+                    }
 
-            Toast.makeText(requireContext(), info, Toast.LENGTH_LONG).show();
-            Navigation.findNavController(requireView()).navigate(R.id.ordersFragment);
-        });
+                    Toast.makeText(requireContext(), info, Toast.LENGTH_LONG).show();
+                    Navigation.findNavController(requireView()).navigate(R.id.ordersFragment);
+                }
+        );
     }
 
     private void showKycRequiredDialog() {

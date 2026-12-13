@@ -52,6 +52,8 @@ public class OrdersFragment extends Fragment {
 
     private ChipGroup chipGroupOrderFilter;
 
+    private View btnCancelAllOrders;
+
     private final List<Order> allOrders =
             new ArrayList<>();
 
@@ -166,6 +168,12 @@ public class OrdersFragment extends Fragment {
         chipGroupOrderFilter = view.findViewById(
                 R.id.chipGroupOrderFilter
         );
+
+        btnCancelAllOrders = view.findViewById(R.id.btnCancelAllOrders);
+
+        if (btnCancelAllOrders != null) {
+            btnCancelAllOrders.setOnClickListener(v -> konfirmasiBatalkanSemua());
+        }
     }
 
     // RECYCLER VIEW
@@ -385,6 +393,19 @@ public class OrdersFragment extends Fragment {
         }
 
         adapter.setOrders(filtered);
+
+        if (btnCancelAllOrders != null) {
+            boolean ada = false;
+
+            for (Order order : allOrders) {
+                if (java.util.Arrays.asList("pending_payment", "confirmed").contains(order.getStatus())) {
+                    ada = true;
+                    break;
+                }
+            }
+
+            btnCancelAllOrders.setVisibility(ada ? View.VISIBLE : View.GONE);
+        }
 
         tvOrdersItemCount.setText(
                 filtered.size() + " Pesanan"
@@ -699,6 +720,7 @@ public class OrdersFragment extends Fragment {
                     .setTitle("Pembayaran QRIS")
                     .setView(view)
                     .setNegativeButton("Tutup", null)
+                    .setNeutralButton("Cek Status", null)
                     .create();
 
             android.os.Handler handler =
@@ -706,12 +728,41 @@ public class OrdersFragment extends Fragment {
 
             final boolean[] aktif = {true};
 
+            dialog.setOnShowListener(d -> dialog
+                    .getButton(android.app.AlertDialog.BUTTON_NEUTRAL)
+                    .setOnClickListener(v -> {
+                        v.setEnabled(false);
+
+                        repository.isOrderPaid(order, (paid, cekError) -> {
+                            v.setEnabled(true);
+
+                            if (!isAdded()) return;
+
+                            if (cekError != null) {
+                                showMessage(cekError);
+                                return;
+                            }
+
+                            if (paid) {
+                                aktif[0] = false;
+                                handler.removeCallbacksAndMessages(null);
+                                dialog.dismiss();
+                                repository.refresh((refreshError, info) -> {});
+                                showMessage("Pembayaran QRIS diterima.");
+                                return;
+                            }
+
+                            showMessage("Pembayaran belum diterima. "
+                                    + "Selesaikan scan QRIS, lalu cek status lagi.");
+                        });
+                    }));
+
             final Runnable cekPembayaran = new Runnable() {
                 @Override
                 public void run() {
                     if (!aktif[0] || !isAdded()) return;
 
-                    repository.isOrderPaid(order, (paid, error) -> {
+                    repository.isOrderPaid(order, (paid, cekError) -> {
                         if (!aktif[0] || !isAdded()) return;
 
                         if (paid) {
@@ -736,6 +787,40 @@ public class OrdersFragment extends Fragment {
             dialog.show();
             handler.postDelayed(cekPembayaran, 2500);
         });
+    }
+
+    private void konfirmasiBatalkanSemua() {
+        int jumlah = 0;
+
+        for (Order order : allOrders) {
+            if (java.util.Arrays.asList("pending_payment", "confirmed").contains(order.getStatus())) {
+                jumlah++;
+            }
+        }
+
+        if (jumlah == 0) {
+            showMessage("Tidak ada pesanan yang bisa dibatalkan.");
+            return;
+        }
+
+        Konfirmasi.tampilkan(
+                requireContext(),
+                "Batalkan semua pesanan?",
+                jumlah + " pesanan akan dibatalkan. Dana yang masih ditahan "
+                        + "dikembalikan ke KoperasiPay kamu.",
+                "Ya, batalkan semua",
+                true,
+                () -> repository.cancelAllOrders((error, info) -> {
+                    if (!isAdded()) return;
+
+                    if (error != null) {
+                        showMessage(error);
+                        return;
+                    }
+
+                    showMessage("Semua pesanan dibatalkan.");
+                })
+        );
     }
 
     // HELPER

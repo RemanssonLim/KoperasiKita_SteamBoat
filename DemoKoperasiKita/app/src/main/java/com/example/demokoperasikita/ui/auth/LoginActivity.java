@@ -39,6 +39,7 @@ public class LoginActivity extends AppCompatActivity {
 
     private static final String PREF_NAME = "KoperasiLogin";
     private static final String KEY_EMAIL = "saved_email";
+    private static final String KEY_PASSWORD = "saved_password";
     private static final String KEY_REMEMBER = "remember_me";
 
     // =========================================
@@ -91,6 +92,7 @@ public class LoginActivity extends AppCompatActivity {
 
                         preferences.edit()
                                 .remove(KEY_EMAIL)
+                                .remove(KEY_PASSWORD)
                                 .remove(KEY_REMEMBER)
                                 .apply();
                     }
@@ -147,18 +149,24 @@ public class LoginActivity extends AppCompatActivity {
     }
 
     private void saveRememberedEmail(String email) {
+        saveRememberedEmail(email, "");
+    }
+
+    private void saveRememberedEmail(String email, String currentPassword) {
 
         if (cbRememberMe.isChecked()) {
 
             preferences.edit()
                     .putBoolean(KEY_REMEMBER, true)
                     .putString(KEY_EMAIL, email)
+                    .putString(KEY_PASSWORD, currentPassword)
                     .apply();
 
         } else {
 
             preferences.edit()
                     .remove(KEY_EMAIL)
+                                .remove(KEY_PASSWORD)
                     .remove(KEY_REMEMBER)
                     .apply();
         }
@@ -213,16 +221,30 @@ public class LoginActivity extends AppCompatActivity {
                     return;
                 }
 
-                Toast.makeText(
-                        this,
-                        error,
-                        Toast.LENGTH_LONG
-                ).show();
+                // Akun pengurus memakai halaman login yang sama.
+                repository.loginAdmin(emailFinal, pass, (adminError, adminInfo) -> {
+
+                    if (adminError == null) {
+                        saveRememberedEmail(emailFinal, pass);
+                        startActivity(new Intent(
+                                LoginActivity.this,
+                                com.example.demokoperasikita.AdminActivity.class
+                        ));
+                        finish();
+                        return;
+                    }
+
+                    Toast.makeText(
+                            LoginActivity.this,
+                            error,
+                            Toast.LENGTH_LONG
+                    ).show();
+                });
 
                 return;
             }
 
-            saveRememberedEmail(emailFinal);
+            saveRememberedEmail(emailFinal, pass);
 
             Toast.makeText(
                     this,

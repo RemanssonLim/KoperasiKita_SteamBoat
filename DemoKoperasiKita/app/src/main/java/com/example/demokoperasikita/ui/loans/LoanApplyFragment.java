@@ -473,14 +473,15 @@ public class LoanApplyFragment extends Fragment {
                 | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
         container.addView(etPurpose);
 
-        EditText etAccount = new EditText(requireContext());
-        etAccount.setHint("Nomor rekening / e-wallet pencairan");
-        etAccount.setInputType(InputType.TYPE_CLASS_TEXT);
-        container.addView(etAccount);
+        android.widget.TextView infoPencairan = new android.widget.TextView(requireContext());
+        infoPencairan.setText("Dana dicairkan otomatis ke saldo KoperasiPay kamu.");
+        infoPencairan.setTextSize(12);
+        infoPencairan.setPadding(0, padding / 2, 0, 0);
+        container.addView(infoPencairan);
 
         AlertDialog dialog = new AlertDialog.Builder(requireContext())
                 .setTitle("Lengkapi Pengajuan")
-                .setMessage("Data ini diteruskan ke pengurus koperasi untuk proses pencairan.")
+                .setMessage("Pengajuan ini diteruskan ke pengurus koperasi.")
                 .setView(container)
                 .setPositiveButton("Kirim", null)
                 .setNegativeButton("Batal", null)
@@ -490,17 +491,11 @@ public class LoanApplyFragment extends Fragment {
                 .setOnClickListener(v -> {
 
                     String purpose = etPurpose.getText().toString().trim();
-                    String account = etAccount.getText().toString().trim();
+                    String account = "KoperasiPay";
 
                     if (purpose.isEmpty()) {
                         etPurpose.setError("Keperluan wajib diisi");
                         etPurpose.requestFocus();
-                        return;
-                    }
-
-                    if (account.isEmpty()) {
-                        etAccount.setError("Rekening wajib diisi");
-                        etAccount.requestFocus();
                         return;
                     }
 

@@ -173,14 +173,16 @@ public class HomeFragment extends Fragment {
                                 )
                 );
 
-        // SIMPANAN
+        // NOTIFIKASI (fitur mobile)
 
         view.findViewById(R.id.btnNavSavings)
                 .setOnClickListener(v ->
-                        Navigation.findNavController(view)
-                                .navigate(
-                                        R.id.savingsFragment
+                        startActivity(
+                                new android.content.Intent(
+                                        requireContext(),
+                                        com.example.demokoperasikita.ui.notification.NotificationActivity.class
                                 )
+                        )
                 );
 
         // PINJAMAN
@@ -540,7 +542,7 @@ public class HomeFragment extends Fragment {
                     )
             );
 
-            cardKycBanner.setVisibility(View.VISIBLE);
+            cardKycBanner.setVisibility(View.GONE);
 
         } else if ("MENUNGGU_UPGRADE".equals(status)) {
 
@@ -558,7 +560,7 @@ public class HomeFragment extends Fragment {
                     )
             );
 
-            cardKycBanner.setVisibility(View.VISIBLE);
+            cardKycBanner.setVisibility(View.GONE);
 
         } else {
 
@@ -583,7 +585,7 @@ public class HomeFragment extends Fragment {
                     )
             );
 
-            cardKycBanner.setVisibility(View.VISIBLE);
+            cardKycBanner.setVisibility(View.GONE);
         }
     }
 }

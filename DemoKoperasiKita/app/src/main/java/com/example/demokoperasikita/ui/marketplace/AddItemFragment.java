@@ -379,19 +379,11 @@ public class AddItemFragment extends Fragment {
                     "Harga Jasa"
             );
 
-        } else if (checkedId == R.id.rbCatPreloved) {
-
-            tvItemCategoryInfo.setText(
-                    "Untuk barang bekas yang masih "
-                            + "layak digunakan, seperti buku, "
-                            + "pakaian, atau perlengkapan kampus."
-            );
-
         } else if (checkedId == R.id.rbCatRental) {
 
             tvItemCategoryInfo.setText(
-                    "Untuk penyewaan alat seperti kamera, "
-                            + "proyektor, dan perlengkapan kegiatan."
+                    "Untuk penyewaan alat, dekorasi, "
+                            + "atau paket wisuda."
             );
 
             tvItemPriceLabel.setText(
@@ -418,18 +410,14 @@ public class AddItemFragment extends Fragment {
 
         if (checkedId == R.id.rbCatJasa) {
 
-            return "Jasa & Skill";
-
-        } else if (checkedId == R.id.rbCatPreloved) {
-
-            return "Barang Bekas (Preloved)";
+            return "Jasa";
 
         } else if (checkedId == R.id.rbCatRental) {
 
-            return "Sewa Alat (P2P Rental)";
+            return "Sewa";
         }
 
-        return "Produk & Makanan Harian";
+        return "Kuliner";
     }
 
     private String getRentalUnit() {

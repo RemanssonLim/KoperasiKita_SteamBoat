@@ -31,12 +31,15 @@ public class MarketplaceAdapter extends
         void onItemClick(MarketplaceItem item);
 
         void onCartClick(MarketplaceItem item);
+
+        void onManageClick(MarketplaceItem item);
     }
 
     private final List<MarketplaceItem> items =
             new ArrayList<>();
 
     private final OnItemClickListener listener;
+    private java.util.Set<String> ownLapakIds = new java.util.HashSet<>();
 
     // ========================================
     // CONSTRUCTOR
@@ -52,6 +55,11 @@ public class MarketplaceAdapter extends
     // ========================================
     // UPDATE DATA
     // ========================================
+
+    public void setOwnLapakIds(java.util.Set<String> ids) {
+        ownLapakIds = ids == null ? new java.util.HashSet<>() : ids;
+        notifyDataSetChanged();
+    }
 
     public void setItems(
             List<MarketplaceItem> newItems
@@ -107,6 +115,9 @@ public class MarketplaceAdapter extends
 
         MarketplaceItem item = items.get(position);
 
+        boolean milikSendiri = item.getLapakId() != null
+                && ownLapakIds.contains(item.getLapakId());
+
         // FOTO PRODUK
 
         String imagePath = item.getImageUri();
@@ -161,7 +172,8 @@ public class MarketplaceAdapter extends
 
         applyCategoryStyle(
                 holder,
-                category
+                category,
+                item.getTitle()
         );
 
         // FESTIVAL KAMPUS
@@ -229,11 +241,23 @@ public class MarketplaceAdapter extends
                 "Stok " + Math.max(0, item.getStock())
         );
 
+        holder.tvOwnBadge.setVisibility(milikSendiri ? View.VISIBLE : View.GONE);
+        holder.btnAddCart.setVisibility(milikSendiri ? View.GONE : View.VISIBLE);
+
+        if (milikSendiri) {
+            holder.btnBuy.setText("Kelola");
+        }
+
         // CLICK TOMBOL BELI
 
-        holder.btnBuy.setOnClickListener(
-                v -> dispatchItemClick(holder)
-        );
+        holder.btnBuy.setOnClickListener(v -> {
+            if (milikSendiri) {
+                if (listener != null) listener.onManageClick(item);
+                return;
+            }
+
+            dispatchItemClick(holder);
+        });
 
         holder.btnAddCart.setOnClickListener(v -> {
 
@@ -252,9 +276,14 @@ public class MarketplaceAdapter extends
 
         // CLICK SELURUH CARD
 
-        holder.itemView.setOnClickListener(
-                v -> dispatchItemClick(holder)
-        );
+        holder.itemView.setOnClickListener(v -> {
+            if (milikSendiri) {
+                if (listener != null) listener.onManageClick(item);
+                return;
+            }
+
+            dispatchItemClick(holder);
+        });
     }
 
     // ========================================
@@ -263,80 +292,59 @@ public class MarketplaceAdapter extends
 
     private void applyCategoryStyle(
             ViewHolder holder,
-            String category
+            String category,
+            String judul
     ) {
 
-        String normalized = category
-                .trim()
-                .toLowerCase(Locale.ROOT);
+        String normalized = category == null
+                ? ""
+                : category.trim().toLowerCase(Locale.ROOT);
 
-        switch (normalized) {
+        String nama = judul == null
+                ? ""
+                : judul.trim().toLowerCase(Locale.ROOT);
 
-            case "produk & makanan harian":
+        if (nama.contains("bunga")
+                || nama.contains("buket")
+                || nama.contains("bouquet")
+                || nama.contains("wisuda")
+                || normalized.contains("sewa")) {
 
-                holder.tvCategory.setText(
-                        "Produk & Kuliner"
-                );
-
-                holder.ivMarketCategoryIcon
-                        .setImageResource(
-                                R.drawable.ic_kk_market_food
-                        );
-
-                break;
-
-            case "jasa & skill":
-
-                holder.tvCategory.setText(
-                        "Jasa & Skill"
-                );
-
-                holder.ivMarketCategoryIcon
-                        .setImageResource(
-                                R.drawable.ic_kk_market_service
-                        );
-
-                break;
-
-            case "barang bekas (preloved)":
-
-                holder.tvCategory.setText(
-                        "Barang Preloved"
-                );
-
-                holder.ivMarketCategoryIcon
-                        .setImageResource(
-                                R.drawable.ic_kk_market_preloved
-                        );
-
-                break;
-
-            case "sewa alat (p2p rental)":
-
-                holder.tvCategory.setText(
-                        "Sewa Alat"
-                );
-
-                holder.ivMarketCategoryIcon
-                        .setImageResource(
-                                R.drawable.ic_kk_market_rental
-                        );
-
-                break;
-
-            default:
-
-                holder.tvCategory.setText(
-                        category
-                );
-
-                holder.ivMarketCategoryIcon
-                        .setImageResource(
-                                R.drawable.ic_kk_store
-                        );
-
-                break;
+            holder.tvCategory.setText("Sewa");
+            holder.ivMarketCategoryIcon.setImageResource(
+                    R.drawable.ic_kk_market_rental);
+            return;
         }
+
+        if (nama.contains("fotokopi")
+                || nama.contains("foto kopi")
+                || nama.contains("cetak")
+                || nama.contains("print")
+                || normalized.contains("jasa")) {
+
+            holder.tvCategory.setText("Jasa");
+            holder.ivMarketCategoryIcon.setImageResource(
+                    R.drawable.ic_kk_market_service);
+            return;
+        }
+
+        if (normalized.contains("makan")
+                || normalized.contains("minum")
+                || normalized.contains("kuliner")
+                || normalized.contains("produk")) {
+
+            holder.tvCategory.setText("Kuliner");
+            holder.ivMarketCategoryIcon.setImageResource(
+                    R.drawable.ic_kk_market_food);
+            return;
+        }
+
+        holder.tvCategory.setText(
+                category == null || category.trim().isEmpty()
+                        ? "Lainnya"
+                        : category);
+        holder.ivMarketCategoryIcon.setImageResource(
+                R.drawable.ic_kk_store);
     }
 
     // ========================================
@@ -409,6 +417,7 @@ public class MarketplaceAdapter extends
         TextView tvPrice;
         TextView tvSeller;
         TextView tvStock;
+        TextView tvOwnBadge;
 
         MaterialButton btnBuy;
         MaterialButton btnAddCart;
@@ -462,6 +471,11 @@ public class MarketplaceAdapter extends
             tvStock =
                     itemView.findViewById(
                             R.id.tvStock
+                    );
+
+            tvOwnBadge =
+                    itemView.findViewById(
+                            R.id.tvOwnBadge
                     );
 
             btnBuy =

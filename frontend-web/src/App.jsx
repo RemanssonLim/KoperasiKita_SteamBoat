@@ -9,6 +9,7 @@ import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
 import StudentPortal from "./pages/StudentPortal";
 import PublicPayment from "./pages/PublicPayment";
+import PublicGroupPayment from "./pages/PublicGroupPayment";
 import PublicTax from "./pages/PublicTax";
 
 import {
@@ -64,6 +65,11 @@ function App() {
         <Route
           path="/bayar/:token"
           element={<PublicPayment />}
+        />
+
+        <Route
+          path="/bayar-grup/:grup"
+          element={<PublicGroupPayment />}
         />
 
         <Route

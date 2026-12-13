@@ -132,11 +132,18 @@
                 app:iconTint="@color/kk_teal_dark"
                 app:strokeColor="@color/kk_border" />
 
-            <TextView
-                android:id="@+id/tvCartQty"
-                android:layout_width="42dp"
-                android:layout_height="wrap_content"
+            <EditText
+                android:id="@+id/etCartQty"
+                android:layout_width="52dp"
+                android:layout_height="36dp"
+                android:background="@drawable/bg_chip_category"
                 android:gravity="center"
+                android:imeOptions="actionDone"
+                android:inputType="number"
+                android:maxLength="3"
+                android:maxLines="1"
+                android:padding="0dp"
+                android:selectAllOnFocus="true"
                 android:text="1"
                 android:textColor="@color/kk_text_primary"
                 android:textSize="13sp"

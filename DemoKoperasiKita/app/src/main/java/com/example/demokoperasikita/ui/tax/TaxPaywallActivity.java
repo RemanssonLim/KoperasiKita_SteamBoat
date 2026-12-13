@@ -122,7 +122,17 @@ public class TaxPaywallActivity extends AppCompatActivity {
             ivQris.setVisibility(View.VISIBLE);
 
             if (error != null || data == null) {
-                tvStatus.setText(error != null ? error : "QRIS tidak tersedia.");
+                repository.cekPajakLunas((lunas, err) -> {
+                    if (isFinishing()) return;
+
+                    if (lunas) {
+                        selesai = true;
+                        bukaPortal();
+                        return;
+                    }
+
+                    tvStatus.setText(error != null ? error : "QRIS tidak tersedia.");
+                });
                 return;
             }
 
@@ -207,7 +217,20 @@ public class TaxPaywallActivity extends AppCompatActivity {
         if (pajakToken.isEmpty()) return;
 
         repository.checkPajakPublic(pajakToken, (data, error) -> {
-            if (data == null || selesai) return;
+            if (selesai) return;
+
+            if (data == null) {
+                // Token bisa sudah tidak berlaku setelah pembayaran;
+                // periksa langsung daftar tagihan mahasiswa.
+                repository.cekPajakLunas((lunas, err) -> {
+                    if (lunas) {
+                        selesai = true;
+                        stopPolling();
+                        bukaPortal();
+                    }
+                });
+                return;
+            }
 
             if ("paid".equalsIgnoreCase(data.optString("status", ""))) {
                 selesai = true;
@@ -230,7 +253,18 @@ public class TaxPaywallActivity extends AppCompatActivity {
             if (isFinishing()) return;
 
             if (error != null || data == null) {
-                tvStatus.setText(error != null ? error : "Status tidak dapat diperiksa.");
+                repository.cekPajakLunas((lunas, err) -> {
+                    if (isFinishing()) return;
+
+                    if (lunas) {
+                        selesai = true;
+                        stopPolling();
+                        bukaPortal();
+                        return;
+                    }
+
+                    tvStatus.setText("Tagihan belum dibayar. Pindai QRIS lalu coba lagi.");
+                });
                 return;
             }
 

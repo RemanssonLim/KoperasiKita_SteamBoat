@@ -392,7 +392,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="8dp"
                             android:gravity="center"
-                            android:text="Simpanan"
+                            android:text="Notifikasi"
                             android:textColor="@color/kk_text_primary"
                             android:textSize="11sp"
                             android:textStyle="bold" />
@@ -653,7 +653,20 @@
                             android:textColor="@color/kk_text_primary"
                             android:textSize="11sp"
                             android:textStyle="bold" />
-                    </LinearLayout>
+                                    <View
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_weight="1"
+                    android:layout_marginStart="3dp"
+                    android:layout_marginEnd="3dp" />
+
+                <View
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_weight="1"
+                    android:layout_marginStart="3dp" />
+
+</LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
             </LinearLayout>

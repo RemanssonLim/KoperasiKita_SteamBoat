@@ -111,6 +111,14 @@ public class OrdersAdapter extends
                         : "Pembeli: " + pembeli + "\nPenjual: " + penjual
         );
 
+        holder.tvOrderParties.append(
+                "\n" + order.getPengambilan()
+                        + " · " + order.getLokasiAmbil()
+                        + (order.getJamAmbil() == null || order.getJamAmbil().isEmpty()
+                        ? ""
+                        : " · " + order.getJamAmbil())
+        );
+
         holder.tvOrderTotal.setText(
                 KoperasiDemoRepository.formatRupiah(order.getTotalPrice())
         );

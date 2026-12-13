@@ -15,6 +15,33 @@ export default function PublicTax() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [receipt, setReceipt] = useState(null);
+  const [cekPesan, setCekPesan] = useState("");
+
+  const cekStatus = async () => {
+    setCekPesan("Memeriksa status pembayaran...");
+
+    try {
+      const data = await apiRequest(
+        `/v2/public/pajak/${encodeURIComponent(token)}`,
+        { auth: false }
+      );
+
+      setTagihan(data);
+
+      if (data.status === "paid" || data.bisaDibayar === false) {
+        setReceipt({
+          total: data.total,
+          referensi: data.kode || data.referensi || "Sudah dibayar",
+        });
+        setCekPesan("");
+        return;
+      }
+
+      setCekPesan("Pembayaran belum diterima. Selesaikan pembayaran lalu cek lagi.");
+    } catch (err) {
+      setCekPesan(err?.message || "Status pembayaran belum dapat diperiksa.");
+    }
+  };
 
   useEffect(() => {
     let aktif = true;
@@ -92,7 +119,7 @@ export default function PublicTax() {
           </div>
           <div>
             <strong>KoperasiKita</strong>
-            <span>Pajak Bulanan · Simulasi internal</span>
+            <span>Iuran Bulanan</span>
           </div>
         </div>
 
@@ -137,21 +164,32 @@ export default function PublicTax() {
             {error && <p className="public-pay-alert">{error}</p>}
 
             {tagihan.bisaDibayar ? (
-              <button
-                type="button"
-                className="public-pay-button"
-                onClick={bayar}
-                disabled={busy}
-              >
-                {busy ? "Memproses..." : "Konfirmasi Pembayaran Pajak"}
-              </button>
+              <>
+                <button
+                  type="button"
+                  className="public-pay-button"
+                  onClick={bayar}
+                  disabled={busy}
+                >
+                  {busy ? "Memproses..." : "Konfirmasi Pembayaran Pajak"}
+                </button>
+
+                <button
+                  type="button"
+                  className="public-pay-check"
+                  onClick={cekStatus}
+                >
+                  Cek Status Pembayaran
+                </button>
+
+                {cekPesan && <p className="public-pay-hint">{cekPesan}</p>}
+              </>
             ) : (
               <p className="public-pay-alert">Tagihan ini sudah lunas.</p>
             )}
 
             <p className="public-pay-hint">
-              Pajak bulanan adalah simulasi internal KoperasiKita, bukan pajak
-              resmi.
+              Iuran bulanan dikelola oleh KoperasiKita.
             </p>
           </>
         )}

@@ -324,3 +324,26 @@
   font-size: 0.84rem;
   line-height: 1.5;
 }
+
+/* TOMBOL CEK STATUS PEMBAYARAN */
+.public-pay-check {
+  width: 100%;
+  margin-top: 12px;
+  border: 1px solid #cfe6dd;
+  border-radius: 12px;
+  padding: 12px;
+  background: #f2fbf7;
+  color: #0b6b56;
+  font-weight: 800;
+  font-size: 0.84rem;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.15s ease;
+}
+
+.public-pay-check:hover {
+  background: #e3f6ee;
+}
+
+.public-pay-check:active {
+  transform: scale(0.99);
+}

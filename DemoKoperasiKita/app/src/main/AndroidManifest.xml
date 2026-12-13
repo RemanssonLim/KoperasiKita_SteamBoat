@@ -57,6 +57,10 @@
             android:name=".ui.tax.TaxPaywallActivity"
             android:exported="false" />
 
+        <activity
+            android:name=".AdminActivity"
+            android:exported="false" />
+
     </application>
 
 </manifest>

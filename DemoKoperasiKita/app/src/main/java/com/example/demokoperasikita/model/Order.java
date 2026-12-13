@@ -23,6 +23,9 @@ public class Order {
     private int jumlahPesanan = 1;
     private boolean bisaDiselesaikan;
     private boolean bisaDibatalkan;
+    private String pengambilan = "Ambil di lapak";
+    private String lokasiAmbil = "Gedung A";
+    private String jamAmbil = "";
 
     public Order() {}
 
@@ -77,5 +80,11 @@ public class Order {
     public boolean isBisaDiselesaikan() { return bisaDiselesaikan; }
     public void setBisaDiselesaikan(boolean bisaDiselesaikan) { this.bisaDiselesaikan = bisaDiselesaikan; }
     public boolean isBisaDibatalkan() { return bisaDibatalkan; }
+    public String getPengambilan() { return pengambilan; }
+    public void setPengambilan(String v) { this.pengambilan = v; }
+    public String getLokasiAmbil() { return lokasiAmbil; }
+    public void setLokasiAmbil(String v) { this.lokasiAmbil = v; }
+    public String getJamAmbil() { return jamAmbil; }
+    public void setJamAmbil(String v) { this.jamAmbil = v; }
     public void setBisaDibatalkan(boolean bisaDibatalkan) { this.bisaDibatalkan = bisaDibatalkan; }
 }

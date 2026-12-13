@@ -134,6 +134,8 @@ public class ProfileFragment extends Fragment {
                 R.id.tvProfileNik
         );
 
+        tvProfileNik.setVisibility(View.GONE);
+
         tvProfileNim = view.findViewById(
                 R.id.tvProfileNim
         );

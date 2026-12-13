@@ -52,6 +52,7 @@ public class KoperasiDemoRepository {
     private final MutableLiveData<List<TenantRegistration>> eventTenants =
             new MutableLiveData<>(new ArrayList<>());
     private volatile String namaLapakSaya = "";
+    private final java.util.Set<String> lapakSayaIds = new java.util.HashSet<>();
     private final MutableLiveData<List<Loan>> loans =
             new MutableLiveData<>(new ArrayList<>());
     private final MutableLiveData<List<Mutation>> mutations =
@@ -121,6 +122,7 @@ public class KoperasiDemoRepository {
     public LiveData<List<EventItem>> getEvents() { return events; }
     public LiveData<List<TenantRegistration>> getEventTenants() { return eventTenants; }
     public String getNamaLapakSaya() { return namaLapakSaya; }
+    public boolean isLapakSaya(String lapakId) { return lapakId != null && lapakSayaIds.contains(lapakId); }
     public LiveData<List<Loan>> getLoans() { return loans; }
     public LiveData<List<Mutation>> getMutations() { return mutations; }
     public LiveData<CooperativePool> getCooperativePool() { return cooperativePool; }
@@ -129,6 +131,41 @@ public class KoperasiDemoRepository {
     // ==========================================
     // AUTENTIKASI
     // ==========================================
+
+    public void loginAdmin(String email, String password, ResultCallback callback) {
+        JSONObject body = new JSONObject();
+
+        try {
+            body.put("email", email);
+            body.put("password", password);
+        } catch (Exception ignored) {
+        }
+
+        api.post("/api/auth/login", body, result -> {
+            if (!result.isSuccess()) {
+                callback.onDone(result.error(), null);
+                return;
+            }
+
+            JSONObject user = result.body.optJSONObject("user");
+            String token = result.body.optString("token", "");
+
+            if (token.isEmpty()) {
+                callback.onDone("Respons admin tidak lengkap.", null);
+                return;
+            }
+
+            SessionStore.save(
+                    KoperasiApp.context(),
+                    token,
+                    user != null ? user.optString("id", "") : "",
+                    user != null ? user.optString("email", email) : email,
+                    user != null ? user.optString("nama", "Admin") : "Admin"
+            );
+
+            callback.onDone(null, "Login admin berhasil.");
+        });
+    }
 
     public void login(String email, String password, ResultCallback callback) {
         JSONObject body = new JSONObject();
@@ -302,9 +339,20 @@ public class KoperasiDemoRepository {
         JSONArray lapakRows = body.optJSONArray("lapak");
 
         if (lapakRows != null && lapakRows.length() > 0) {
+            lapakSayaIds.clear();
+
+            for (int i = 0; i < lapakRows.length(); i++) {
+                JSONObject lapak = lapakRows.optJSONObject(i);
+
+                if (lapak != null) {
+                    lapakSayaIds.add(lapak.optString("id", ""));
+                }
+            }
+
             JSONObject lapak = lapakRows.optJSONObject(0);
             namaLapakSaya = lapak != null ? lapak.optString("nama", "") : "";
         } else {
+            lapakSayaIds.clear();
             namaLapakSaya = "";
         }
 
@@ -404,6 +452,9 @@ public class KoperasiDemoRepository {
                 order.setKode(row.optString("kode", row.optString("id", "")));
                 order.setGrup(grup);
                 order.setMetode(row.optString("metode", "koperasipay"));
+                order.setPengambilan(row.optString("pengambilan", "Ambil di lapak"));
+                order.setLokasiAmbil(row.optString("lokasiAmbil", "Gedung A"));
+                order.setJamAmbil(row.optString("jamAmbil", ""));
                 order.setReferensi(row.optString("referensi", ""));
                 order.setTanggal(row.optString("tanggal", ""));
                 order.setBisaDiselesaikan(row.optBoolean("bisaDiselesaikan", false));
@@ -424,7 +475,7 @@ public class KoperasiDemoRepository {
                     induk = grupMap.get(grup);
                     induk.setTotalPrice(induk.getTotalPrice() + order.getTotalPrice());
                     induk.setJumlahPesanan(induk.getJumlahPesanan() + 1);
-                    induk.setItemTitle("Checkout Bersama · " + induk.getJumlahPesanan() + " pesanan");
+                    induk.setItemTitle("Checkout Bersama Â· " + induk.getJumlahPesanan() + " pesanan");
                     induk.setBisaDiselesaikan(induk.isBisaDiselesaikan() && order.isBisaDiselesaikan());
                     induk.setBisaDibatalkan(induk.isBisaDibatalkan() || order.isBisaDibatalkan());
                 }
@@ -451,7 +502,7 @@ public class KoperasiDemoRepository {
                     induk.setStatus("DIBAYAR_TERTAHAN");
                 }
 
-                induk.setItemTitle("Checkout Bersama · "
+                induk.setItemTitle("Checkout Bersama Â· "
                         + Math.max(1, induk.getJumlahPesanan()) + " pesanan");
 
                 orderList.add(induk);
@@ -766,7 +817,7 @@ public class KoperasiDemoRepository {
         JSONObject body = new JSONObject();
 
         try {
-            body.put("jumlah", Math.max(1, jumlah));
+            body.put("jumlah", Math.max(0, jumlah));
         } catch (Exception ignored) {
         }
 
@@ -794,10 +845,23 @@ public class KoperasiDemoRepository {
     }
 
     public void checkoutAllCart(String metode, ResultCallback callback) {
+        checkoutAllCart(metode, "Ambil di lapak", "Gedung A", "08:00 - 16:00", callback);
+    }
+
+    public void checkoutAllCart(
+            String metode,
+            String pengambilan,
+            String lokasiAmbil,
+            String jamAmbil,
+            ResultCallback callback
+    ) {
         JSONObject body = new JSONObject();
 
         try {
             body.put("metode", "qris".equalsIgnoreCase(metode) ? "qris" : "koperasipay");
+            body.put("pengambilan", pengambilan);
+            body.put("lokasiAmbil", lokasiAmbil);
+            body.put("jamAmbil", jamAmbil);
         } catch (Exception ignored) {
         }
 
@@ -819,11 +883,25 @@ public class KoperasiDemoRepository {
     }
 
     public void checkoutLapakCart(String lapakId, String metode, ResultCallback callback) {
+        checkoutLapakCart(lapakId, metode, "Ambil di lapak", "Gedung A", "08:00 - 16:00", callback);
+    }
+
+    public void checkoutLapakCart(
+            String lapakId,
+            String metode,
+            String pengambilan,
+            String lokasiAmbil,
+            String jamAmbil,
+            ResultCallback callback
+    ) {
         JSONObject body = new JSONObject();
 
         try {
             body.put("lapakId", lapakId);
             body.put("metode", "qris".equalsIgnoreCase(metode) ? "qris" : "koperasipay");
+            body.put("pengambilan", pengambilan);
+            body.put("lokasiAmbil", lokasiAmbil);
+            body.put("jamAmbil", jamAmbil);
         } catch (Exception ignored) {
         }
 
@@ -849,13 +927,25 @@ public class KoperasiDemoRepository {
     // ==========================================
 
     public void buyMarketplaceItem(MarketplaceItem item, int quantity, ResultCallback callback) {
-        buyMarketplaceItem(item, quantity, "koperasipay", callback);
+        buyMarketplaceItem(item, quantity, "koperasipay", "Ambil di lapak", "Gedung A", "08:00 - 16:00", callback);
     }
 
     public void buyMarketplaceItem(
             MarketplaceItem item,
             int quantity,
             String metode,
+            ResultCallback callback
+    ) {
+        buyMarketplaceItem(item, quantity, metode, "Ambil di lapak", "Gedung A", "08:00 - 16:00", callback);
+    }
+
+    public void buyMarketplaceItem(
+            MarketplaceItem item,
+            int quantity,
+            String metode,
+            String pengambilan,
+            String lokasiAmbil,
+            String jamAmbil,
             ResultCallback callback
     ) {
         User user = currentUser.getValue();
@@ -878,6 +968,9 @@ public class KoperasiDemoRepository {
             body.put("produkId", item.getId());
             body.put("jumlah", qty);
             body.put("metode", qris ? "qris" : "koperasipay");
+            body.put("pengambilan", pengambilan);
+            body.put("lokasiAmbil", lokasiAmbil);
+            body.put("jamAmbil", jamAmbil);
         } catch (Exception ignored) {
         }
 
@@ -1106,8 +1199,19 @@ public class KoperasiDemoRepository {
         });
     }
 
-    public void cancelGroupOrder(Order order, ResultCallback callback) {
-        if (order == null || !order.isGrup()) {
+    public void cancelAllOrders(ResultCallback callback) {
+        api.post("/api/v2/student/orders/batal-semua", new JSONObject(), result -> {
+            if (!result.isSuccess()) {
+                callback.onDone(result.error(), null);
+                return;
+            }
+
+            loadDashboard((error, info) ->
+                    callback.onDone(error, "Semua pesanan berhasil dibatalkan."));
+        });
+    }
+
+    public void cancelGroupOrder(Order order, ResultCallback callback) {        if (order == null || !order.isGrup()) {
             cancelOrder(order == null ? "" : order.getId(), callback);
             return;
         }
@@ -1239,6 +1343,22 @@ public class KoperasiDemoRepository {
         String grup = "";
         String token = "";
 
+        if (qr.contains("/bayar-pajak/")) {
+            String tokenPajak = qr.split("/bayar-pajak/")[1].split("[?#]")[0];
+
+            api.post("/api/v2/public/pajak/" + tokenPajak + "/confirm",
+                    new JSONObject(), result -> {
+                        if (!result.isSuccess()) {
+                            callback.onDone(result.error(), null);
+                            return;
+                        }
+
+                        loadDashboard((error, info) ->
+                                callback.onDone(error, "Iuran bulanan berhasil dibayar."));
+                    });
+            return;
+        }
+
         if (qr.startsWith("KOPERASIKITA-QRIS:")) {
             try {
                 JSONObject payload = new JSONObject(
@@ -1300,8 +1420,33 @@ public class KoperasiDemoRepository {
         });
     }
 
-    public void checkPajakPublic(String token, JsonCallback callback) {
-        api.get("/api/v2/public/pajak/" + token, result -> {
+    /** True jika tidak ada lagi tagihan iuran yang belum dibayar. */
+    public void cekPajakLunas(PaidCallback callback) {
+        api.get("/api/v2/student/pajak", result -> {
+            if (!result.isSuccess()) {
+                callback.onResult(false, result.error());
+                return;
+            }
+
+            org.json.JSONArray rows = result.body.optJSONArray("tagihan");
+            boolean lunas = true;
+
+            if (rows != null) {
+                for (int i = 0; i < rows.length(); i++) {
+                    org.json.JSONObject row = rows.optJSONObject(i);
+
+                    if (row != null && "unpaid".equals(row.optString("status"))) {
+                        lunas = false;
+                        break;
+                    }
+                }
+            }
+
+            callback.onResult(lunas, null);
+        });
+    }
+
+    public void checkPajakPublic(String token, JsonCallback callback) {        api.get("/api/v2/public/pajak/" + token, result -> {
             if (!result.isSuccess()) {
                 callback.onResult(null, result.error());
                 return;

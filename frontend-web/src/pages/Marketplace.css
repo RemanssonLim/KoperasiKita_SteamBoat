@@ -47,7 +47,7 @@
   background: #ede5f6;
 }
 
-/* KARTU ESCROW */
+/* KARTU PEMBAYARAN AMAN */
 
 .market-escrow-grid {
   display: grid;
@@ -426,7 +426,7 @@
   color: white;
 }
 
-/* CATATAN DEMO */
+/* CATATAN PEMBAYARAN */
 
 .market-demo-note {
   padding: 12px;

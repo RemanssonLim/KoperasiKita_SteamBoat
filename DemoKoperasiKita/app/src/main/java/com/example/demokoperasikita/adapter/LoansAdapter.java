@@ -378,7 +378,7 @@ public class LoansAdapter extends
                 break;
         }
 
-        // Tampilan data nyata: sembunyikan bagian khusus simulasi.
+        // Tampilan data nyata: sembunyikan bagian khusus data lama.
         holder.tvLoanTierTitle.setText("Pinjaman Dana Darurat");
         holder.tvLoanSummary.setText(
                 "Status: " + holder.tvLoanStatusBadge.getText()

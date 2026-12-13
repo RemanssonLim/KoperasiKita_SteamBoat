@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import {
   CheckCircle2,
@@ -25,6 +25,59 @@ export default function PublicPayment() {
   const [error, setError] = useState("");
   const [paid, setPaid] = useState(false);
   const [receipt, setReceipt] = useState(null);
+  const [cekPesan, setCekPesan] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  const konfirmasiPembayaran = async () => {
+    setBusy(true);
+    setCekPesan("");
+
+    try {
+      const hasil = await apiRequest(
+        `/v2/public/qris/${encodeURIComponent(token)}/confirm`,
+        { method: "POST", auth: false, body: {} }
+      );
+
+      setPaid(true);
+      setReceipt({
+        kode: hasil.kode || order?.kode,
+        total: hasil.total || order?.total,
+        referensi: hasil.referensi || "Sudah dibayar"
+      });
+    } catch (err) {
+      setCekPesan(err?.message || "Gagal mengonfirmasi pembayaran.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const cekStatusPembayaran = async () => {
+    setCekPesan("Memeriksa status pembayaran...");
+
+    try {
+      const data = await apiRequest(
+        `/v2/public/qris/${encodeURIComponent(token)}`,
+        { auth: false }
+      );
+
+      setOrder(data);
+
+      if (["confirmed", "completed"].includes(data.status)) {
+        setPaid(true);
+        setReceipt({
+          kode: data.kode,
+          total: data.total,
+          referensi: data.referensi || "Sudah dibayar"
+        });
+        setCekPesan("");
+        return;
+      }
+
+      setCekPesan("Pembayaran belum diterima. Selesaikan scan QRIS lalu cek lagi.");
+    } catch (err) {
+      setCekPesan(err?.message || "Status pembayaran belum dapat diperiksa.");
+    }
+  };
 
   useEffect(() => {
     let aktif = true;
@@ -113,7 +166,7 @@ export default function PublicPayment() {
           </div>
           <div>
             <strong>KoperasiKita</strong>
-            <span>Pembayaran QRIS · Simulasi internal</span>
+            <span>Pembayaran QRIS</span>
           </div>
         </div>
 
@@ -146,7 +199,7 @@ export default function PublicPayment() {
                   <div>
                     <strong>{item.nama}</strong>
                     <span>
-                      {item.jumlah}× {rupiah(item.harga)}
+                      {item.jumlah}Ã— {rupiah(item.harga)}
                     </span>
                   </div>
                   <strong>{rupiah(item.subtotal)}</strong>
@@ -157,11 +210,11 @@ export default function PublicPayment() {
             <div className="public-pay-meta">
               <div>
                 <MapPin size={15} />
-                <span>{order.lokasiAmbil || order.lapak || "-"}</span>
+                <span>{order.lokasiAmbil || "Gedung A"}</span>
               </div>
               <div>
                 <Clock size={15} />
-                <span>{order.jamAmbil || "Sesuai kesepakatan"}</span>
+                <span>{order.jamAmbil || "08:00 - 16:00"}</span>
               </div>
               <div>
                 <ShieldCheck size={15} />
@@ -180,18 +233,41 @@ export default function PublicPayment() {
                 Pesanan ini sudah dibayar atau tidak dapat dibayar lagi.
               </p>
             ) : (
-              <div className="public-pay-qris-note">
-                <strong>Pembayaran QRIS</strong>
-                <p>
-                  Pindai QR ini dari menu <b>Bayar QRIS</b> di aplikasi
-                  KoperasiKita. Pembayaran tercatat otomatis setelah dikonfirmasi
-                  lewat aplikasi.
-                </p>
-              </div>
+              <>
+                <div className="public-pay-qris-note">
+                  <strong>Pembayaran QRIS</strong>
+                  <p>
+                    Pindai QR ini dari menu <b>Scan QRIS</b> di KoperasiPay.
+                    Pembayaran tercatat otomatis setelah dikonfirmasi lewat
+                    aplikasi.
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  className="public-pay-button"
+                  onClick={konfirmasiPembayaran}
+                  disabled={busy}
+                >
+                  {busy ? "Memproses..." : "Konfirmasi Pembayaran"}
+                </button>
+
+                <button
+                  type="button"
+                  className="public-pay-check"
+                  onClick={cekStatusPembayaran}
+                >
+                  Cek Status Pembayaran
+                </button>
+
+                {cekPesan && (
+                  <p className="public-pay-hint">{cekPesan}</p>
+                )}
+              </>
             )}
 
             <p className="public-pay-hint">
-              QRIS ini adalah simulasi internal KoperasiKita, bukan QRIS berlisensi.
+              Pembayaran diverifikasi otomatis oleh sistem KoperasiKita.
             </p>
           </>
         ) : (

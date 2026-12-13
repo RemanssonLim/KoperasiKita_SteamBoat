@@ -4,6 +4,7 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -225,15 +226,112 @@ public class CartFragment extends Fragment {
                 ? "Bayar produk dari lapak ini saja. Produk lapak lain tetap di keranjang."
                 : "Bayar seluruh produk dari " + hitungLapak(items) + " lapak dalam satu transaksi?";
 
-        PilihPembayaran.tampilkan(
-                requireContext(),
-                judul,
-                pesan,
-                metode -> checkout(satuan, lapakId, metode)
-        );
+        new AlertDialog.Builder(requireContext())
+                .setTitle("Metode Pengambilan")
+                .setItems(new String[]{
+                        "Ambil di lapak (Gedung A)",
+                        "COD / ketemuan"
+                }, (dialog, which) -> {
+                    if (which == 0) {
+                        PilihPembayaran.tampilkan(
+                                requireContext(),
+                                judul,
+                                pesan,
+                                metode -> checkout(
+                                        satuan,
+                                        lapakId,
+                                        metode,
+                                        "Ambil di lapak",
+                                        "Gedung A",
+                                        "08:00 - 16:00"
+                                )
+                        );
+                    } else {
+                        mintaDetailCod(satuan, lapakId, judul, pesan);
+                    }
+                })
+                .setNegativeButton("Batal", null)
+                .show();
     }
 
-    private void checkout(boolean satuan, String lapakId, String metode) {
+    private void mintaDetailCod(
+            boolean satuan,
+            String lapakId,
+            String judul,
+            String pesan
+    ) {
+        LinearLayout container = new LinearLayout(requireContext());
+        container.setOrientation(LinearLayout.VERTICAL);
+
+        int pad = (int) (20 * getResources().getDisplayMetrics().density);
+        container.setPadding(pad, pad / 2, pad, 0);
+
+        EditText etLokasi = new EditText(requireContext());
+        etLokasi.setHint("Lokasi ketemuan");
+        container.addView(etLokasi);
+
+        EditText etJam = new EditText(requireContext());
+        etJam.setHint("Jam (08:00 - 16:00)");
+        container.addView(etJam);
+
+        AlertDialog dialog = new AlertDialog.Builder(requireContext())
+                .setTitle("Detail COD")
+                .setView(container)
+                .setPositiveButton("Lanjut", null)
+                .setNegativeButton("Batal", null)
+                .create();
+
+        dialog.setOnShowListener(ignored -> dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+                .setOnClickListener(v -> {
+                    String lokasi = etLokasi.getText().toString().trim();
+                    String jam = etJam.getText().toString().trim();
+
+                    if (lokasi.isEmpty()) {
+                        etLokasi.setError("Lokasi wajib diisi");
+                        return;
+                    }
+
+                    if (!jam.matches("^([01]?\\d|2[0-3]):[0-5]\\d$")) {
+                        etJam.setError("Format jam HH:MM");
+                        return;
+                    }
+
+                    int menit = Integer.parseInt(jam.split(":")[0]) * 60
+                            + Integer.parseInt(jam.split(":")[1]);
+
+                    if (menit < 8 * 60 || menit > 16 * 60) {
+                        etJam.setError("Jam 08:00 - 16:00");
+                        return;
+                    }
+
+                    dialog.dismiss();
+
+                    PilihPembayaran.tampilkan(
+                            requireContext(),
+                            judul,
+                            pesan,
+                            metode -> checkout(
+                                    satuan,
+                                    lapakId,
+                                    metode,
+                                    "COD / ketemuan",
+                                    lokasi,
+                                    jam
+                            )
+                    );
+                }));
+
+        dialog.show();
+    }
+
+    private void checkout(
+            boolean satuan,
+            String lapakId,
+            String metode,
+            String pengambilan,
+            String lokasi,
+            String jam
+    ) {
         busy = true;
 
         KoperasiDemoRepository.ResultCallback callback = (error, info) -> {
@@ -254,9 +352,9 @@ public class CartFragment extends Fragment {
         };
 
         if (satuan) {
-            repository.checkoutLapakCart(lapakId, metode, callback);
+            repository.checkoutLapakCart(lapakId, metode, pengambilan, lokasi, jam, callback);
         } else {
-            repository.checkoutAllCart(metode, callback);
+            repository.checkoutAllCart(metode, pengambilan, lokasi, jam, callback);
         }
     }
 }

@@ -6046,3 +6046,44 @@
 }
 
 .student-order-head .module-status{padding:4px 10px 4px 18px!important;}
+
+/* Tombol batalkan semua pesanan */
+.student-order-bulk {
+  display: flex;
+  justify-content: flex-end;
+  margin: 10px 0 4px;
+}
+
+.student-secondary.danger {
+  color: #b91c1c;
+  border-color: #fecaca;
+  background: #fef2f2;
+}
+
+.student-secondary.danger:hover {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+/* Perbaikan label email profil */
+.student-account-email {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin: 12px 0 16px;
+}
+
+.student-account-email span {
+  color: #7b8794;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.student-account-email strong {
+  color: #101828;
+  font-size: 0.95rem;
+  font-weight: 700;
+  word-break: break-all;
+}

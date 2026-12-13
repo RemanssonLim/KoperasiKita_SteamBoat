@@ -1,8 +1,10 @@
 package com.example.demokoperasikita.adapter;
 
 import android.view.LayoutInflater;
+import android.view.inputmethod.EditorInfo;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.TextView;
 
@@ -134,26 +136,71 @@ public class CartAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         holder.tvName.setText(safe(item.getNama(), "Produk"));
         holder.tvSeller.setText(safe(item.getPenjual(), "Penjual"));
         holder.tvPrice.setText(KoperasiDemoRepository.formatRupiah(item.getHarga()));
-        holder.tvQty.setText(String.valueOf(item.getJumlah()));
         holder.tvSubtotal.setText(KoperasiDemoRepository.formatRupiah(item.getSubtotal()));
 
-        holder.tvQty.setTextColor(
+        holder.etQty.setOnFocusChangeListener(null);
+        holder.etQty.setText(String.valueOf(item.getJumlah()));
+        holder.etQty.setSelection(holder.etQty.getText().length());
+        holder.etQty.setTextColor(
                 item.getJumlah() == 0
                         ? holder.itemView.getContext().getResources().getColor(R.color.kk_placeholder, null)
                         : holder.itemView.getContext().getResources().getColor(R.color.kk_text_primary, null)
         );
 
+        holder.etQty.setOnFocusChangeListener((v, hasFocus) -> {
+            if (!hasFocus) simpanQty(holder, item);
+        });
+
+        holder.etQty.setOnEditorActionListener((v, actionId, event) -> {
+            if (actionId == EditorInfo.IME_ACTION_DONE) {
+                simpanQty(holder, item);
+                v.clearFocus();
+                return true;
+            }
+
+            return false;
+        });
+
         holder.btnMinus.setOnClickListener(v -> {
-            if (listener != null) listener.onQtyChange(item, Math.max(0, item.getJumlah() - 1));
+            if (listener == null) return;
+
+            int qty = bacaQty(holder.etQty, item);
+            listener.onQtyChange(item, Math.max(0, qty - 1));
         });
 
         holder.btnPlus.setOnClickListener(v -> {
-            if (listener != null) listener.onQtyChange(item, item.getJumlah() + 1);
+            if (listener == null) return;
+
+            int qty = bacaQty(holder.etQty, item);
+            listener.onQtyChange(item, Math.min(item.getStok(), qty + 1));
         });
 
         holder.btnRemove.setOnClickListener(v -> {
             if (listener != null) listener.onRemove(item);
         });
+    }
+
+    private int bacaQty(EditText input, CartItem item) {
+        String teks = input.getText() == null ? "" : input.getText().toString().trim();
+
+        if (teks.isEmpty()) return 0;
+
+        try {
+            return Math.max(0, Math.min(item.getStok(), Integer.parseInt(teks)));
+        } catch (Exception error) {
+            return item.getJumlah();
+        }
+    }
+
+    private void simpanQty(ItemHolder holder, CartItem item) {
+        int qty = bacaQty(holder.etQty, item);
+
+        holder.etQty.setText(String.valueOf(qty));
+        holder.etQty.setSelection(holder.etQty.getText().length());
+
+        if (qty == item.getJumlah()) return;
+
+        if (listener != null) listener.onQtyChange(item, qty);
     }
 
     private String safe(String value, String fallback) {
@@ -192,7 +239,7 @@ public class CartAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         TextView tvName;
         TextView tvSeller;
         TextView tvPrice;
-        TextView tvQty;
+        EditText etQty;
         TextView tvSubtotal;
 
         MaterialButton btnMinus;
@@ -207,7 +254,7 @@ public class CartAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
             tvName = itemView.findViewById(R.id.tvCartName);
             tvSeller = itemView.findViewById(R.id.tvCartSeller);
             tvPrice = itemView.findViewById(R.id.tvCartPrice);
-            tvQty = itemView.findViewById(R.id.tvCartQty);
+            etQty = itemView.findViewById(R.id.etCartQty);
             tvSubtotal = itemView.findViewById(R.id.tvCartSubtotal);
             btnMinus = itemView.findViewById(R.id.btnCartMinus);
             btnPlus = itemView.findViewById(R.id.btnCartPlus);
