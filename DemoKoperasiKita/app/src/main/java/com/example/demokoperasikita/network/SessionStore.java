@@ -35,6 +35,14 @@ public final class SessionStore {
         return prefs(context).getString(KEY_TOKEN, null);
     }
 
+    public static String nama(Context context) {
+        return prefs(context).getString(KEY_NAME, "");
+    }
+
+    public static String email(Context context) {
+        return prefs(context).getString(KEY_EMAIL, "");
+    }
+
     public static boolean hasSession(Context context) {
         String token = token(context);
         return token != null && !token.trim().isEmpty();
