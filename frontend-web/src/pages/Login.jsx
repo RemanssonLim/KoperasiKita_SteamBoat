@@ -385,53 +385,11 @@ export default function Login() {
 
           <div className="brand-content">
 
-            <svg
+            <img
               className="brand-logo"
-              viewBox="0 0 100 115"
-            >
-
-              <defs>
-
-                <linearGradient
-                  id="shieldGradient"
-                  x1="0"
-                  y1="0"
-                  x2="1"
-                  y2="1"
-                >
-
-                  <stop
-                    offset="0%"
-                    stopColor="#00D5B8"
-                  />
-
-                  <stop
-                    offset="100%"
-                    stopColor="#007F78"
-                  />
-
-                </linearGradient>
-
-              </defs>
-
-              <path
-                d="M50 5 Q70 17 94 20 L94 55
-                   Q94 85 50 109
-                   Q6 85 6 55 L6 20 Q30 17 50 5Z"
-                fill="url(#shieldGradient)"
-                stroke="white"
-                strokeWidth="5"
-              />
-
-              <path
-                d="M28 55 L44 71 L73 41"
-                fill="none"
-                stroke="white"
-                strokeWidth="8"
-                strokeLinejoin="round"
-              />
-
-            </svg>
+              src="/logo-mark.png"
+              alt="KoperasiKita"
+            />
 
             <div className="brand-text">
 

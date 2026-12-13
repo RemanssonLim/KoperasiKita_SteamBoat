@@ -33,6 +33,14 @@
   color: #fff;
   display: grid;
   place-items: center;
+  overflow: hidden;
+}
+
+.public-pay-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
 }
 
 .public-pay-brand strong {

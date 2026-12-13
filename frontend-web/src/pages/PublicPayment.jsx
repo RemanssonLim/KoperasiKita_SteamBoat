@@ -161,9 +161,7 @@ export default function PublicPayment() {
     <div className="public-pay-page">
       <section className="public-pay-card">
         <div className="public-pay-brand">
-          <div className="public-pay-logo">
-            <ShieldCheck size={30} />
-          </div>
+          <div className="public-pay-logo"><img src="/logo-mark.png" alt="KoperasiKita" /></div>
           <div>
             <strong>KoperasiKita</strong>
             <span>Pembayaran QRIS</span>

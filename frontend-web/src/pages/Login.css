@@ -47,9 +47,10 @@
 }
 
 .brand-logo {
-  width: 75px;
-  height: 90px;
+  width: 84px;
+  height: 84px;
   flex-shrink: 0;
+  border-radius: 20px;
 }
 
 .brand-text {

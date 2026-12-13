@@ -134,27 +134,7 @@ const formProdukKosong = (lapakId = "") => ({
 function Logo() {
   return (
     <div className="student-brand">
-      <svg viewBox="0 0 100 115" aria-hidden="true">
-        <defs>
-          <linearGradient id="studentLogo" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#00d5b8" />
-            <stop offset="100%" stopColor="#007f78" />
-          </linearGradient>
-        </defs>
-        <path
-          d="M50 5 Q70 17 94 20 L94 55 Q94 85 50 109 Q6 85 6 55 L6 20 Q30 17 50 5Z"
-          fill="url(#studentLogo)"
-          stroke="white"
-          strokeWidth="5"
-        />
-        <path
-          d="M28 55 L44 71 L73 41"
-          fill="none"
-          stroke="white"
-          strokeWidth="8"
-          strokeLinejoin="round"
-        />
-      </svg>
+      <img src="/logo-mark.png" alt="KoperasiKita" />
       <div>
         <strong>KoperasiKita</strong>
         <span>Portal Mahasiswa</span>

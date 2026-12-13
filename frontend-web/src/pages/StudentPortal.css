@@ -1,5 +1,5 @@
-/* =========================================================
-   Portal Mahasiswa — memakai palet & bahasa visual KoperasiKita
+﻿/* =========================================================
+   Portal Mahasiswa â€” memakai palet & bahasa visual KoperasiKita
    ========================================================= */
 
 .student-auth-page {
@@ -29,10 +29,12 @@
   margin-bottom: 20px;
 }
 
-.student-brand svg {
+.student-brand img {
   width: 44px;
-  height: 50px;
+  height: 44px;
   flex: none;
+  border-radius: 11px;
+  object-fit: contain;
 }
 
 .student-brand strong {
@@ -2259,7 +2261,7 @@
     color: #9fc9bf;
   }
 
-  .student-sidebar .student-brand svg {
+  .student-sidebar .student-brand img {
     filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.18));
   }
 
@@ -2353,7 +2355,7 @@
     align-items: center;
   }
 
-  .student-sidebar .student-brand svg {
+  .student-sidebar .student-brand img {
     width: 48px;
     height: 58px;
   }
@@ -2760,7 +2762,7 @@
     padding: 4px 0 18px;
   }
 
-  .student-sidebar.collapsed .student-brand svg {
+  .student-sidebar.collapsed .student-brand img {
     width: 35px;
     height: 43px;
   }
@@ -3492,7 +3494,7 @@
 }
 
 /* =========================
-   KATALOG FINAL — PROPORSIONAL
+   KATALOG FINAL â€” PROPORSIONAL
 ========================= */
 .student-filter-panel {
   background: linear-gradient(180deg, #ffffff, #fbfdfc);
@@ -3703,7 +3705,7 @@
 }
 
 /* =========================================================
-   REFRESH 2026 — SHELL, PESANAN, DAN WORKSPACE LAPAK
+   REFRESH 2026 â€” SHELL, PESANAN, DAN WORKSPACE LAPAK
    ========================================================= */
 
 .student-shell {
@@ -3800,7 +3802,7 @@
     gap: 13px;
   }
 
-  .student-sidebar .student-brand svg {
+  .student-sidebar .student-brand img {
     width: 46px;
     height: 54px;
   }
@@ -4243,7 +4245,7 @@
 }
 
 .seller-head-meta-item + .seller-head-meta-item::before {
-  content: "•";
+  content: "â€¢";
   margin-right: 8px;
   color: #c3d4cd;
 }
