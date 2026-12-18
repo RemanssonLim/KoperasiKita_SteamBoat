@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <!-- NOTIFIKASI -->
+
+    <item
+        android:id="@+id/action_notification"
+        android:icon="@drawable/ic_kk_notification"
+        android:title="Notifikasi"
+        app:showAsAction="always" />
+
+    <!-- LOGOUT -->
+
+    <item
+        android:id="@+id/action_logout"
+        android:title="Keluar"
+        app:showAsAction="never" />
+
+</menu>

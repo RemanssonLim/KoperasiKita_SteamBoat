@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- TEMA UTAMA APLIKASI -->
+
+    <style name="Base.Theme.DemoKoperasiKita"
+        parent="Theme.Material3.DayNight.NoActionBar">
+
+        <item name="colorPrimary">@color/primary</item>
+        <item name="colorPrimaryDark">@color/primary_dark</item>
+        <item name="colorSecondary">@color/secondary</item>
+        <item name="android:windowBackground">@color/bg_slate</item>
+
+    </style>
+
+    <style name="Theme.DemoKoperasiKita"
+        parent="Base.Theme.DemoKoperasiKita" />
+
+    <!-- TEMA KHUSUS POPUP TOOLBAR -->
+
+    <style name="ThemeOverlay.KoperasiKita.Popup"
+        parent="ThemeOverlay.AppCompat.Light">
+
+        <item name="android:colorBackground">#FFFFFF</item>
+        <item name="android:textColorPrimary">#101328</item>
+        <item name="android:textColorSecondary">#62697B</item>
+        <item name="colorSurface">#FFFFFF</item>
+        <item name="colorOnSurface">#101328</item>
+        <item name="colorControlNormal">#005456</item>
+
+    </style>
+
+</resources>

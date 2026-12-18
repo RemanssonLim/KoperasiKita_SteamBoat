@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- WARNA UTAMA -->
+    <color name="kk_teal">#005456</color>
+    <color name="kk_teal_dark">#003F42</color>
+    <color name="kk_teal_light">#007F78</color>
+
+    <!-- WARNA BAWAH SPLASH -->
+    <color name="kk_splash_bottom">#269A8E</color>
+
+    <!-- HIJAU AKSEN (nama lama dipertahankan agar kompatibel) -->
+    <color name="kk_purple">#0B7A5E</color>
+    <color name="kk_purple_secondary">#159B78</color>
+    <color name="kk_purple_dark">#065C48</color>
+    <color name="kk_purple_soft">#D9F3E9</color>
+
+    <!-- MINT -->
+    <color name="kk_mint">#D4F0E7</color>
+    <color name="kk_mint_light">#E9F8F3</color>
+
+    <!-- BACKGROUND -->
+    <color name="kk_background">#EEF2F8</color>
+    <color name="kk_surface">#F9F9FC</color>
+    <color name="kk_white">#FFFFFF</color>
+
+    <!-- TEKS -->
+    <color name="kk_text_primary">#101328</color>
+    <color name="kk_text_secondary">#62697B</color>
+    <color name="kk_placeholder">#81899B</color>
+
+    <!-- INPUT -->
+    <color name="kk_input">#F4F5FA</color>
+    <color name="kk_border">#C5C9DF</color>
+
+    <!-- STATUS -->
+    <color name="kk_success">#006B53</color>
+    <color name="kk_success_bg">#D5F6DE</color>
+
+    <color name="kk_pending">#946200</color>
+    <color name="kk_pending_bg">#FFF1BD</color>
+
+    <color name="kk_error">#B91C1C</color>
+    <color name="kk_error_bg">#FEE2E2</color>
+
+</resources>

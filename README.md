@@ -1,0 +1,139 @@
+# KoperasiKita
+
+Aplikasi koperasi mahasiswa berbasis web untuk marketplace, dompet digital, event kampus, dan pinjaman darurat. Terdiri dari portal mahasiswa dan panel admin yang memakai satu backend dan satu database.
+
+## Teknologi
+
+- **Frontend:** React 19, Vite, React Router
+- **Backend:** Node.js, Express, JWT, bcrypt
+- **Database:** MySQL (nama tabel dan kolom berbahasa Indonesia)
+- **Android:** folder `DemoKoperasiKita` (aplikasi anggota yang memakai API yang sama)
+
+## Menjalankan aplikasi
+
+Pastikan MySQL aktif, lalu dari folder utama:
+
+```powershell
+npm.cmd install
+node scripts/setup-v2.js
+npm.cmd run build
+npm.cmd start
+```
+
+Buka:
+
+| Halaman | Alamat |
+|---|---|
+| Portal mahasiswa | http://localhost:3000/mahasiswa |
+| Panel admin | http://localhost:3000/admin |
+| Demo QRIS publik | http://localhost:3000/bayar/demo-qris-001 |
+| Health check API | http://localhost:3000/api/health |
+
+Untuk pengembangan frontend dengan hot reload:
+
+```powershell
+npm.cmd run dev
+```
+
+Vite berjalan di `http://localhost:5173` dan meneruskan `/api` serta `/uploads` ke backend di port `3000`.
+
+## Akun tester
+
+### Admin
+
+| Peran | Email | Kata sandi |
+|---|---|---|
+| Ketua Koperasi | `admin@koperasikita.id` | `admin123` |
+| Bendahara | `admin2@koperasikita.id` | `admin12345` |
+
+### Mahasiswa
+
+Semua akun mahasiswa memakai kata sandi `mahasiswa123`.
+
+| Nama | NIM | Email |
+|---|---|---|
+| Budi Sandira | 2532001 | budi.sandira@student.univ.ac.id |
+| Irwan Bulolo | 2532002 | irwan.bulolo@student.univ.ac.id |
+| Pari Wijaya | 2532003 | pari.wijaya@student.univ.ac.id |
+| Reza Gultom | 2532004 | reza.gultom@student.univ.ac.id |
+| Albert Hans | 2532005 | albert.hans@student.univ.ac.id |
+| Juan Sanjaya | 2532006 | juan.sanjaya@student.univ.ac.id |
+| Pandi Dita | 2532007 | pandi.dita@student.univ.ac.id |
+| Alex Henouch | 2532008 | alex.henouch@student.univ.ac.id |
+| Putri Sari | 2532009 | putri.sari@student.univ.ac.id |
+| Mahasiswa Uji | 2532011 | smoke.test@student.univ.ac.id |
+
+Semua akun di atas sudah berstatus **TERVERIFIKASI** dan dapat langsung
+dipakai. Untuk menguji alur pendaftaran baru, tambahkan satu data master
+mahasiswa dari panel admin (menu Master Mahasiswa), lalu daftar dengan
+NIM dan email kampus tersebut.
+
+## Fitur utama
+
+- Pendaftaran mahasiswa dengan NIM dan email kampus, lalu persetujuan admin.
+- Katalog 40 produk dari 9 lapak, pencarian, filter, dan pengurutan.
+- Keranjang, checkout multi-item per lapak, dan pengurangan stok transaksional.
+- Pembayaran KoperasiPay, QRIS internal, dan transfer manual.
+- Halaman QRIS publik yang dapat dibuka dari kamera ponsel.
+- Riwayat pesanan, pembatalan, refund saldo, dan pengembalian stok.
+- Lapak Saya untuk menambah, mengubah, dan menghapus produk.
+- KoperasiPay dengan riwayat mutasi, pencarian, sembunyikan saldo, dan top up saldo langsung tanpa OTP.
+- Event tenant dan pengajuan dana darurat.
+- Profil mahasiswa dengan kalender agenda dan agenda otomatis dari transaksi.
+- Panel admin untuk verifikasi anggota, pesanan, tenant, pinjaman, dan audit log.
+
+## Struktur proyek
+
+```text
+KoperasiKita_SteamBoat/
+├── databases/          skema dan seed SQL
+├── docs/               panduan aplikasi (PDF)
+├── frontend-web/       aplikasi React
+├── scripts/            setup database, seed, smoke test, generator PDF
+├── src/                backend Express dan seluruh API
+├── DemoKoperasiKita/   aplikasi Android
+├── server.js           entry point backend
+├── vite.config.mjs     konfigurasi frontend
+└── package.json        satu-satunya manifest dependency
+```
+
+## Perintah penting
+
+| Perintah | Fungsi |
+|---|---|
+| `npm.cmd start` | Menjalankan backend dan menyajikan hasil build |
+| `npm.cmd run dev` | Menjalankan Vite untuk pengembangan |
+| `npm.cmd run build` | Build frontend ke `frontend-web/dist` |
+| `npm.cmd run setup` | Menyiapkan skema (bila belum ada) dan data demo |
+| `npm.cmd run secret` | Membuat `JWT_SECRET` acak untuk `.env` |
+| `npm.cmd run lint` | Memeriksa kode frontend dengan oxlint |
+| `npm.cmd run test` | Menjalankan smoke test API |
+| `npm.cmd run test:qris` | Menguji alur QRIS (membuat lalu membersihkan pesanan uji) |
+| `npm.cmd run pdf` | Membuat ulang panduan PDF |
+
+## Aplikasi Android
+
+Aplikasi Android memakai backend dan database yang sama dengan web
+(`/api/v2`), bukan data contoh. Panduan perintah lengkap ada di
+`COMMAND_ANDROID.txt`.
+
+```powershell
+adb reverse tcp:3000 tcp:3000
+cd DemoKoperasiKita
+.\gradlew.bat installDebug
+```
+
+Untuk HP fisik, ubah `API_BASE_URL` di
+`DemoKoperasiKita/app/build.gradle` menjadi IP LAN komputer, lalu build ulang.
+
+## Catatan
+
+- QRIS pada aplikasi ini masih simulasi internal, bukan QRIS berlisensi.
+- Untuk menerima uang nyata, gunakan payment gateway resmi.
+- Fitur OTP dan reset kata sandi mandiri telah dihapus; top up saldo diproses langsung setelah login.
+- Isi `PUBLIC_APP_URL` di `.env` dengan IP LAN atau domain agar QR bisa dibuka dari ponsel.
+- Salin `.env.example` menjadi `.env` sebelum menjalankan aplikasi.
+- Database lama yang masih memakai nama kolom Inggris diselaraskan otomatis
+  oleh `npm.cmd run setup` (tanpa menghapus data).
+- Pesan kesalahan di web ditampilkan sebagai inline alert. Dialog hanya dipakai untuk konfirmasi tindakan yang tidak dapat dibatalkan.
+- Panduan lengkap ada di `docs/KoperasiKita_Panduan_Aplikasi.pdf`.

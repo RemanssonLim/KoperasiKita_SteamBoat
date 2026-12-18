@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- BERANDA -->
+
+    <item
+        android:id="@+id/navigation_home"
+        android:icon="@drawable/ic_home"
+        android:title="Beranda" />
+
+    <!-- MARKETPLACE -->
+
+    <item
+        android:id="@+id/navigation_marketplace"
+        android:icon="@drawable/ic_marketplace"
+        android:title="Katalog" />
+
+    <!-- KERANJANG -->
+
+    <item
+        android:id="@+id/navigation_cart"
+        android:icon="@drawable/ic_cart"
+        android:title="Keranjang" />
+
+    <!-- TENANT / EVENT -->
+
+    <item
+        android:id="@+id/navigation_tenant"
+        android:icon="@drawable/ic_kk_store"
+        android:title="Tenant" />
+
+    <!-- PINJAMAN (dibuka dari menu Beranda) -->
+
+    <!-- PROFIL -->
+
+    <item
+        android:id="@+id/navigation_profile"
+        android:icon="@drawable/ic_profile"
+        android:title="Profil" />
+
+</menu>

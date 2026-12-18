@@ -1,0 +1,528 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/kk_background"
+    android:fillViewport="true"
+    android:scrollbars="none"
+    tools:context=".ui.loans.LoanApplyFragment">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="18dp">
+
+        <!-- HEADER PLAFON -->
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_kk_balance_card"
+            android:orientation="vertical"
+            android:padding="20dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Limit Plafon Personal"
+                android:textColor="@color/kk_purple_soft"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/tvApplyLoanLimit"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Rp0"
+                android:textColor="@color/kk_white"
+                android:textSize="22sp"
+                android:textStyle="bold"
+                    android:autoSizeTextType="uniform"
+                    android:autoSizeMinTextSize="12sp"
+                    android:autoSizeMaxTextSize="22sp"
+                    android:maxLines="1"
+                    android:ellipsize="end"
+                tools:text="Rp100.000" />
+
+            <TextView
+                android:id="@+id/tvApplyLoanQualification"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Kualifikasi Anggota"
+                android:textColor="@color/kk_purple_soft"
+                android:textSize="13sp" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="16dp"
+                android:layout_marginBottom="14dp"
+                android:background="#40FFFFFF" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Batas plafon mengikuti tingkatan pinjaman, uang jaminan, dan simpanan wajib."
+                android:textColor="@color/kk_purple_soft"
+                android:textSize="12sp"
+                android:lineSpacingExtra="3dp" />
+
+        </LinearLayout>
+
+        <!-- STATUS KELAYAKAN -->
+
+        <TextView
+            android:id="@+id/tvApplyLoanEligibility"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:background="@drawable/bg_kk_info"
+            android:padding="14dp"
+            android:text="Memeriksa kelayakan anggota..."
+            android:textColor="@color/kk_teal"
+            android:textSize="12sp" />
+
+        <!-- PILIH TIER -->
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:layout_marginBottom="12dp"
+            android:text="Pilih Tier Pinjaman"
+            android:visibility="gone"
+            android:textColor="@color/kk_text_primary"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <RadioGroup
+            android:id="@+id/rgLoanTier"
+            android:visibility="gone"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:checkedButton="@id/rbTier1">
+
+            <RadioButton
+                android:id="@+id/rbTier1"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="80dp"
+                android:layout_marginBottom="10dp"
+                android:background="@drawable/bg_kk_category"
+                android:buttonTint="@color/kk_teal"
+                android:padding="14dp"
+                android:text="Tier 1 - Maks. Rp100.000\nTanpa bunga"
+                android:textColor="@color/kk_text_primary"
+                android:textSize="13sp"
+                android:lineSpacingExtra="4dp" />
+
+            <RadioButton
+                android:id="@+id/rbTier2"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="80dp"
+                android:layout_marginBottom="10dp"
+                android:background="@drawable/bg_kk_category"
+                android:buttonTint="@color/kk_teal"
+                android:padding="14dp"
+                android:text="Tier 2 - Maks. Rp300.000\nTanpa bunga\nSyarat: Lunas 2x Tier 1"
+                android:textColor="@color/kk_text_primary"
+                android:textSize="13sp"
+                android:lineSpacingExtra="4dp" />
+
+            <RadioButton
+                android:id="@+id/rbTier3"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="80dp"
+                android:background="@drawable/bg_kk_category"
+                android:buttonTint="@color/kk_teal"
+                android:padding="14dp"
+                android:text="Tier 3 - Maks. Rp500.000\nTanpa bunga\nSyarat: Lunas 3x Tier 2"
+                android:textColor="@color/kk_text_primary"
+                android:textSize="13sp"
+                android:lineSpacingExtra="4dp" />
+
+        </RadioGroup>
+
+        <!-- NOMINAL -->
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:layout_marginBottom="12dp"
+            android:text="Nominal Pinjaman"
+            android:textColor="@color/kk_text_primary"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_kk_dialog"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/tilLoanAmount"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="Nominal Pokok"
+                app:boxBackgroundMode="outline"
+                app:boxStrokeColor="@color/kk_teal"
+                app:prefixText="Rp "
+                app:boxCornerRadiusTopStart="10dp"
+                app:boxCornerRadiusTopEnd="10dp"
+                app:boxCornerRadiusBottomStart="10dp"
+                app:boxCornerRadiusBottomEnd="10dp">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etLoanAmount"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="58dp"
+                    android:inputType="numberDecimal"
+                    android:text="100000"
+                    android:textColor="@color/kk_text_primary"
+                    android:textSize="22sp"
+                    android:textStyle="bold" />
+
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <TextView
+                android:id="@+id/tvSelectedTierLimit"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="Estimasi batas plafon: Rp0"
+                android:textColor="@color/kk_text_secondary"
+                android:textSize="12sp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="Minimal pengajuan Rp20.000"
+                android:textColor="@color/kk_teal"
+                android:textSize="12sp" />
+
+        </LinearLayout>
+
+        <!-- TENOR -->
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:layout_marginBottom="12dp"
+            android:text="Pilih Tenor Cicilan"
+            android:visibility="gone"
+            android:textColor="@color/kk_text_primary"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <RadioGroup
+            android:id="@+id/rgLoanTenor"
+            android:visibility="gone"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:checkedButton="@id/rbTenor1">
+
+            <RadioButton
+                android:id="@+id/rbTenor1"
+                android:layout_width="0dp"
+                android:layout_height="52dp"
+                android:layout_weight="1"
+                android:layout_marginEnd="4dp"
+                android:background="@drawable/bg_kk_category"
+                android:button="@null"
+                android:gravity="center"
+                android:text="1 Bulan"
+                android:textColor="@color/kk_text_primary"
+                android:textStyle="bold" />
+
+            <RadioButton
+                android:id="@+id/rbTenor2"
+                android:layout_width="0dp"
+                android:layout_height="52dp"
+                android:layout_weight="1"
+                android:layout_marginStart="4dp"
+                android:layout_marginEnd="4dp"
+                android:background="@drawable/bg_kk_category"
+                android:button="@null"
+                android:gravity="center"
+                android:text="2 Bulan"
+                android:textColor="@color/kk_text_primary"
+                android:textStyle="bold" />
+
+            <RadioButton
+                android:id="@+id/rbTenor3"
+                android:layout_width="0dp"
+                android:layout_height="52dp"
+                android:layout_weight="1"
+                android:layout_marginStart="4dp"
+                android:background="@drawable/bg_kk_category"
+                android:button="@null"
+                android:gravity="center"
+                android:text="3 Bulan"
+                android:textColor="@color/kk_text_primary"
+                android:textStyle="bold" />
+
+        </RadioGroup>
+
+        <!-- RINGKASAN -->
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:layout_marginBottom="12dp"
+            android:text="Ringkasan Pinjaman"
+            android:textColor="@color/kk_text_primary"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_kk_dialog"
+            android:orientation="vertical"
+            android:padding="18dp">
+
+            <!-- POKOK -->
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Pokok Pinjaman"
+                    android:textColor="@color/kk_text_secondary"
+                    android:textSize="13sp" />
+
+                <TextView
+                    android:id="@+id/tvApplyPrincipal"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Rp0"
+                    android:textColor="@color/kk_text_primary"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+            </LinearLayout>
+
+            <!-- BUNGA BULANAN -->
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Biaya Admin"
+                    android:textColor="@color/kk_text_secondary"
+                    android:textSize="13sp" />
+
+                <TextView
+                    android:id="@+id/tvApplyInterestRate"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="0%"
+                    android:textColor="@color/kk_text_primary"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+            </LinearLayout>
+
+            <!-- TOTAL BUNGA -->
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Total Biaya Admin"
+                    android:textColor="@color/kk_text_secondary"
+                    android:textSize="13sp" />
+
+                <TextView
+                    android:id="@+id/tvApplyTotalInterest"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Rp0"
+                    android:textColor="@color/kk_text_primary"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="18dp"
+                android:layout_marginBottom="16dp"
+                android:background="@color/kk_border" />
+
+            <!-- TOTAL PENGEMBALIAN -->
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Total Pengembalian"
+                    android:textColor="@color/kk_text_primary"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvApplyTotalRepay"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Rp0"
+                    android:textColor="@color/kk_text_primary"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+
+            </LinearLayout>
+
+            <!-- ESTIMASI CICILAN -->
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="18dp"
+                android:background="@drawable/bg_kk_info"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Dana Diterima"
+                    android:textColor="@color/kk_teal"
+                    android:textSize="13sp" />
+
+                <TextView
+                    android:id="@+id/tvApplyMonthlyInstallment"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="Rp0"
+                    android:textColor="@color/kk_teal"
+                    android:textSize="20sp"
+                    android:autoSizeTextType="uniform"
+                    android:autoSizeMinTextSize="10sp"
+                    android:autoSizeMaxTextSize="20sp"
+                    android:maxLines="1"
+                    android:ellipsize="end"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvLoanSimulation"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="Tier 1 • Tenor 1 bulan"
+                    android:textColor="@color/kk_text_secondary"
+                    android:textSize="12sp" />
+
+            </LinearLayout>
+
+        </LinearLayout>
+
+        <!-- INFORMASI DEMO -->
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:background="@drawable/bg_kk_info"
+            android:padding="14dp"
+            android:text="Tanpa biaya admin. Dana dicairkan penuh dan pengembalian sebesar pokok pinjaman."
+            android:textColor="@color/kk_teal"
+            android:textSize="12sp"
+            android:lineSpacingExtra="4dp" />
+
+        <!-- CHECKBOX -->
+
+        <CheckBox
+            android:id="@+id/cbLoanAgreement"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:buttonTint="@color/kk_teal"
+            android:text="Saya telah membaca rincian pinjaman dan biaya admin."
+            android:textColor="@color/kk_text_primary"
+            android:textSize="12sp" />
+
+        <!-- TOMBOL AJUKAN -->
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnSubmitLoan"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="56dp"
+            android:layout_marginTop="14dp"
+            android:backgroundTint="@color/kk_purple"
+            android:text="Ajukan Pinjaman"
+            android:textAllCaps="false"
+            android:textColor="@color/kk_white"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            android:enabled="false"
+            app:cornerRadius="12dp" />
+
+        <!-- TOMBOL KEMBALI -->
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnCancelLoan"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="50dp"
+            android:layout_marginTop="8dp"
+            android:text="Kembali"
+            android:textAllCaps="false"
+            android:textColor="@color/kk_teal"
+            app:strokeColor="@color/kk_border"
+            app:cornerRadius="12dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:layout_marginBottom="12dp"
+            android:gravity="center"
+            android:text="KoperasiKita"
+            android:textColor="@color/kk_text_secondary"
+            android:textSize="11sp" />
+
+    </LinearLayout>
+
+</ScrollView>

@@ -1,0 +1,728 @@
+/* HALAMAN DATA ANGGOTA */
+
+.anggota-page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+/* TAB NAVIGASI */
+
+.anggota-tabs {
+  display: flex;
+  gap: 8px;
+  padding: 6px;
+  background: #f9fafc;
+  border: 1px solid #d6e0ee;
+  border-radius: 12px;
+}
+
+.anggota-tabs button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 12px 22px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  font-size: 14px;
+  font-weight: 600;
+  color: #64748b;
+  cursor: pointer;
+}
+
+.anggota-tabs button.active {
+  background: #159b78;
+  color: white;
+}
+
+.anggota-tabs button:not(.active):hover {
+  background: #ede5f6;
+}
+
+.kyc-count {
+  background: #ffffff35;
+  border-radius: 20px;
+  padding: 3px 8px;
+  font-size: 11px;
+}
+
+.anggota-tabs button:not(.active) .kyc-count {
+  background: #ede5f6;
+  color: #0b7a5e;
+}
+
+/* SEARCH DAN FILTER */
+
+.anggota-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.anggota-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 200px;
+  height: 43px;
+  padding: 0 14px;
+  background: #f9fafc;
+  border: 1px solid #c5cedd;
+  border-radius: 9px;
+  color: #64748b;
+}
+
+.anggota-search input {
+  width: 100%;
+  background: transparent;
+  border: none;
+  outline: none;
+  font-size: 13px;
+  color: #101328;
+}
+
+.anggota-search:focus-within {
+  border-color: #159b78;
+}
+
+.anggota-filter {
+  min-width: 155px;
+  height: 43px;
+  padding: 0 12px;
+  border: 1px solid #c5cedd;
+  border-radius: 9px;
+  background: #f9fafc;
+  color: #101328;
+  font-size: 13px;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+/* TOMBOL UTAMA */
+
+.anggota-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 43px;
+  padding: 10px 18px;
+  background: #159b78;
+  color: white;
+  border: none;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.anggota-primary:hover {
+  background: #159b78;
+}
+
+/* TABEL DATA */
+
+.anggota-table-card {
+  background: #f9fafc;
+  border: 1px solid #d6e0ee;
+  border-radius: 14px;
+  padding: 16px;
+  box-shadow: 0 4px 10px #1e293b08;
+  min-width: 0;
+}
+
+.anggota-table-scroll {
+  overflow-x: auto;
+}
+
+.anggota-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 13px;
+}
+
+.anggota-table thead th {
+  background: #e7ebf3;
+  padding: 13px 11px;
+  color: #101328;
+  font-weight: 700;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.anggota-table thead th:first-child {
+  border-radius: 8px 0 0 8px;
+}
+
+.anggota-table thead th:last-child {
+  border-radius: 0 8px 8px 0;
+}
+
+.anggota-table tbody td {
+  padding: 15px 11px;
+  border-bottom: 1px solid #e2e8f0;
+  vertical-align: middle;
+}
+
+.anggota-table tbody tr:hover {
+  background: #f2f5fa;
+}
+
+.anggota-table-footer {
+  padding: 17px 2px 2px;
+  color: #64748b;
+  font-size: 12px;
+}
+
+/* EMPTY STATE */
+
+.anggota-empty {
+  min-height: 260px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  text-align: center;
+  gap: 10px;
+  padding: 20px;
+}
+
+.anggota-empty svg {
+  color: #b5c0d1;
+  stroke-width: 1.5px;
+}
+
+.anggota-empty h3 {
+  font-size: 16px;
+  color: #657084;
+}
+
+.anggota-empty p {
+  font-size: 13px;
+  color: #788397;
+  line-height: 1.5;
+}
+
+/* STATUS ANGGOTA */
+
+.anggota-status {
+  display: inline-block;
+  padding: 5px 13px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.anggota-status.aktif {
+  background: #d5f6de;
+  color: #087b29;
+}
+
+.anggota-status.menunggu {
+  background: #fff1bd;
+  color: #946200;
+}
+
+.anggota-status.ditolak {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.anggota-status.nonaktif {
+  background: #e5e7eb;
+  color: #64748b;
+}
+
+/* ICON AKSI */
+
+.anggota-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.anggota-actions button {
+  display: flex;
+  align-items: center;
+  background: transparent;
+  border: none;
+  color: #159b78;
+  cursor: pointer;
+}
+
+.anggota-actions button:hover {
+  color: #006b53;
+}
+
+/* RINGKASAN KYC */
+
+.kyc-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 15px;
+}
+
+.kyc-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 100px;
+  padding: 20px;
+  border-radius: 14px;
+  border: 1px solid white;
+}
+
+.kyc-card.pending {
+  background: #fff5d9;
+  color: #946200;
+}
+
+.kyc-card.approved {
+  background: #dff4ea;
+  color: #006b53;
+}
+
+.kyc-card.rejected {
+  background: #fbe5e8;
+  color: #b91c1c;
+}
+
+.kyc-card p {
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.kyc-card strong {
+  font-size: 27px;
+}
+
+.kyc-title {
+  font-size: 18px;
+  margin-bottom: 16px;
+}
+
+.kyc-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.kyc-actions button {
+  padding: 7px 11px;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.kyc-review {
+  border: 1px solid #159b78;
+  background: transparent;
+  color: #159b78;
+}
+
+.kyc-approve {
+  border: 1px solid #0db223;
+  background: #0db223;
+  color: white;
+}
+
+.kyc-reject {
+  border: 1px solid #dc2626;
+  background: transparent;
+  color: #dc2626;
+}
+
+/* MODAL */
+
+.anggota-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(16, 19, 40, 0.45);
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 1000;
+}
+
+.anggota-modal {
+  width: 100%;
+  max-width: 490px;
+  max-height: 90dvh;
+  overflow-y: auto;
+  padding: 26px;
+  border-radius: 17px;
+  background: #ffffff;
+  box-shadow: 0 20px 60px #00000020;
+}
+
+.anggota-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+
+.anggota-modal-header h2 {
+  font-size: 22px;
+  color: #101328;
+}
+
+.anggota-modal-header button {
+  background: transparent;
+  border: none;
+  color: #64748b;
+  cursor: pointer;
+}
+
+/* FORM ANGGOTA */
+
+.anggota-form {
+  display: flex;
+  flex-direction: column;
+}
+
+.anggota-form label {
+  color: #101328;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 7px;
+}
+
+.anggota-form input,
+.anggota-form select {
+  width: 100%;
+  min-height: 41px;
+  background: #f4f5fa;
+  border: 1px solid #c5c9df;
+  border-radius: 8px;
+  padding: 10px 13px;
+  margin-bottom: 16px;
+  font-size: 13px;
+  font-family: inherit;
+  color: #101328;
+  outline: none;
+}
+
+.anggota-form input:focus,
+.anggota-form select:focus {
+  border-color: #159b78;
+}
+
+.anggota-modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.anggota-cancel {
+  border: 1px solid #c5c9df;
+  border-radius: 8px;
+  padding: 10px 20px;
+  background: white;
+  color: #64748b;
+  cursor: pointer;
+}
+
+/* DETAIL ANGGOTA */
+
+.anggota-detail-avatar {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: #dff4ea;
+  color: #006b53;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 12px;
+}
+
+.anggota-detail-name {
+  text-align: center;
+  font-size: 20px;
+  margin-bottom: 22px;
+}
+
+.anggota-detail-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.anggota-detail-list > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 13px 0;
+  border-bottom: 1px solid #e2e8f0;
+  font-size: 13px;
+}
+
+.anggota-detail-list span {
+  color: #64748b;
+}
+
+.anggota-detail-list strong {
+  color: #101328;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.detail-close {
+  width: 100%;
+  margin-top: 24px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 1050px) {
+  .anggota-toolbar {
+    flex-wrap: wrap;
+  }
+
+  .anggota-search {
+    flex-basis: 100%;
+  }
+
+  .anggota-filter,
+  .anggota-toolbar .anggota-primary {
+    flex: 1;
+  }
+
+  .kyc-card {
+    padding: 13px;
+    gap: 10px;
+  }
+}
+
+@media (max-width: 700px) {
+  .anggota-tabs {
+    flex-wrap: wrap;
+  }
+
+  .anggota-tabs button {
+    flex: 1;
+    padding: 10px;
+    font-size: 12px;
+  }
+
+  .kyc-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .anggota-modal {
+    padding: 20px;
+  }
+}
+
+/* DETAIL MAHASISWA - LEBIH JELAS */
+.anggota-modal-subtitle {
+  margin: 4px 0 0;
+  color: #7b8794;
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+
+.anggota-detail-profile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0 16px;
+}
+
+.anggota-detail-avatar {
+  width: 84px;
+  height: 84px;
+  border-radius: 28px;
+  background: linear-gradient(135deg, #e5f7ef, #d5f0e6);
+  color: #00876a;
+  display: grid;
+  place-items: center;
+  border: 3px solid #ffffff;
+  box-shadow: 0 8px 22px rgba(13, 63, 54, 0.12);
+}
+
+.anggota-detail-name {
+  margin: 0;
+  font-size: 1.2rem;
+  color: #1f2d3a;
+  text-align: center;
+}
+
+.anggota-detail-badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 5px 11px;
+  background: #fff8e8;
+  color: #8a6100;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.anggota-detail-badge.verified {
+  background: #e5f7ef;
+  color: #067a52;
+}
+
+.anggota-detail-badge.rejected {
+  background: #fdecec;
+  color: #c0392b;
+}
+
+.anggota-detail-list {
+  border: 1px solid #e8efec;
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.anggota-detail-list > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 11px 14px;
+  border-bottom: 1px solid #eef3f1;
+}
+
+.anggota-detail-list > div:last-child {
+  border-bottom: 0;
+}
+
+.anggota-detail-list span {
+  color: #7b8794;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.anggota-detail-list strong {
+  color: #1f2d3a;
+  font-size: 0.82rem;
+  text-align: right;
+  word-break: break-word;
+}
+
+.anggota-detail-note {
+  display: flex;
+  gap: 9px;
+  align-items: flex-start;
+  margin-top: 12px;
+  border: 1px solid #cfe6dd;
+  background: #f2faf6;
+  border-radius: 11px;
+  padding: 11px 13px;
+  color: #2f6a5a;
+}
+
+.anggota-detail-note p {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+.anggota-detail-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.anggota-detail-approve,
+.anggota-detail-reject,
+.anggota-detail-close {
+  width: 100%;
+  min-height: 44px;
+  border-radius: 11px;
+  border: 0;
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+}
+
+.anggota-detail-approve {
+  background: linear-gradient(135deg, #00876a, #006b53);
+  color: #ffffff;
+  box-shadow: 0 10px 24px rgba(0, 107, 83, 0.24);
+}
+
+.anggota-detail-reject {
+  background: #ffffff;
+  color: #c0392b;
+  border: 1.5px solid #efc5c1;
+}
+
+.anggota-detail-close {
+  background: #f1f5f3;
+  color: #5c6a75;
+}
+
+.anggota-detail-approve:hover,
+.anggota-detail-reject:hover,
+.anggota-detail-close:hover {
+  transform: translateY(-1px);
+}
+
+.anggota-detail-approve:disabled,
+.anggota-detail-reject:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Tombol muat ulang data anggota + animasi saat memuat */
+.anggota-refresh-row {
+  display: flex;
+  justify-content: flex-end;
+  margin: -6px 0 12px;
+}
+
+.anggota-refresh-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid #cfded8;
+  background: #ffffff;
+  color: #0b7a5e;
+  border-radius: 11px;
+  padding: 9px 14px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.anggota-refresh-btn:hover:not(:disabled) {
+  background: #eef8f4;
+  border-color: #9fd1bd;
+}
+
+.anggota-refresh-btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.anggota-refresh-btn .spin {
+  animation: anggota-spin 0.9s linear infinite;
+}
+
+@keyframes anggota-spin {
+  to { transform: rotate(360deg); }
+}

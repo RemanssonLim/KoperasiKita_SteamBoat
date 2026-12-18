@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/navigation_home">
+
+    <!-- BERANDA -->
+
+    <fragment
+        android:id="@+id/navigation_home"
+        android:name="com.example.demokoperasikita.ui.home.HomeFragment"
+        android:label="Beranda"
+        tools:layout="@layout/fragment_home" />
+
+    <!-- MARKETPLACE -->
+
+    <fragment
+        android:id="@+id/navigation_marketplace"
+        android:name="com.example.demokoperasikita.ui.marketplace.MarketplaceFragment"
+        android:label="Katalog"
+        tools:layout="@layout/fragment_marketplace" />
+
+    <!-- KERANJANG -->
+
+    <fragment
+        android:id="@+id/navigation_cart"
+        android:name="com.example.demokoperasikita.ui.cart.CartFragment"
+        android:label="Keranjang"
+        tools:layout="@layout/fragment_cart" />
+
+    <!-- DOMPET KOPERASIPAY -->
+
+    <fragment
+        android:id="@+id/navigation_wallet"
+        android:name="com.example.demokoperasikita.ui.wallet.WalletFragment"
+        android:label="KoperasiPay"
+        tools:layout="@layout/fragment_wallet" />
+
+    <!-- EVENT TENANT -->
+
+    <fragment
+        android:id="@+id/navigation_tenant"
+        android:name="com.example.demokoperasikita.ui.event.EventTenantFragment"
+        android:label="Event Tenant"
+        tools:layout="@layout/fragment_event" />
+
+    <!-- LAPAK SAYA -->
+
+    <fragment
+        android:id="@+id/lapakSayaFragment"
+        android:name="com.example.demokoperasikita.ui.lapak.LapakSayaFragment"
+        android:label="Lapak Saya"
+        tools:layout="@layout/fragment_lapak_saya" />
+
+    <!-- PINJAMAN -->
+
+    <fragment
+        android:id="@+id/navigation_loans"
+        android:name="com.example.demokoperasikita.ui.loans.LoansFragment"
+        android:label="Dana Darurat"
+        tools:layout="@layout/fragment_loans" />
+
+    <!-- PROFIL -->
+
+    <fragment
+        android:id="@+id/navigation_profile"
+        android:name="com.example.demokoperasikita.ui.profile.ProfileFragment"
+        android:label="Profil Saya"
+        tools:layout="@layout/fragment_profile" />
+
+    <!-- VERIFIKASI KYC -->
+
+    <fragment
+        android:id="@+id/kycVerificationFragment"
+        android:name="com.example.demokoperasikita.ui.kyc.KycVerificationFragment"
+        android:label="Aktivasi &amp; Verifikasi KYC"
+        tools:layout="@layout/fragment_kyc_verification" />
+
+    <!-- BUKA LAPAK -->
+
+    <fragment
+        android:id="@+id/addItemFragment"
+        android:name="com.example.demokoperasikita.ui.marketplace.AddItemFragment"
+        android:label="Tambah Produk"
+        tools:layout="@layout/fragment_add_item" />
+
+    <!-- PESANAN DAN ESCROW -->
+
+    <fragment
+        android:id="@+id/ordersFragment"
+        android:name="com.example.demokoperasikita.ui.marketplace.OrdersFragment"
+        android:label="Pesanan"
+        tools:layout="@layout/fragment_orders" />
+
+    <!-- TOP UP -->
+
+    <fragment
+        android:id="@+id/topUpFragment"
+        android:name="com.example.demokoperasikita.ui.wallet.TopUpFragment"
+        android:label="Top-Up KoperasiPay"
+        tools:layout="@layout/fragment_top_up" />
+
+    <!-- PENGAJUAN PINJAMAN -->
+
+    <fragment
+        android:id="@+id/loanApplyFragment"
+        android:name="com.example.demokoperasikita.ui.loans.LoanApplyFragment"
+        android:label="Pengajuan Pinjaman Darurat"
+        tools:layout="@layout/fragment_loan_apply" />
+
+    <!-- SIMPANAN ANGGOTA - STEP 10 -->
+
+    <fragment
+        android:id="@+id/savingsFragment"
+        android:name="com.example.demokoperasikita.ui.savings.SavingsFragment"
+        android:label="Simpanan Anggota"
+        tools:layout="@layout/fragment_savings" />
+
+    <fragment
+        android:id="@+id/transactionHistoryFragment"
+        android:name="com.example.demokoperasikita.ui.history.TransactionHistoryFragment"
+        android:label="Riwayat Transaksi"
+        tools:layout="@layout/fragment_transaction_history" />
+
+</navigation>
